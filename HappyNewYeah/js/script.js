@@ -1328,7 +1328,7 @@ function updatePortraitFireworks(timeStep, speed) {
 		rk.x = rk.startX + (rk.targetX - rk.startX) * ease + Math.sin(t * Math.PI) * 10;
 		rk.y = rk.startY + (rk.targetY - rk.startY) * ease;
 
-		if (Math.random() < 0.72) {
+		if (Math.random() < 0.38) {
 			Spark.add(rk.x, rk.y, COLOR.Gold, Math.PI + (Math.random() - 0.5) * 0.7, 0.8 + Math.random() * 1.4, 340 + Math.random() * 220);
 		}
 

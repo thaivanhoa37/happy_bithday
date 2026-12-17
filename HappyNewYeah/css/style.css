@@ -1053,3 +1053,33 @@ body {
 		height: 120px;
 	}
 }
+
+/* ===== TỐI ƯU HIỆU NĂNG: bỏ làm mờ nền (backdrop-filter) trên các lớp nằm đè lên canvas pháo hoa ===== */
+.fw-title-pill,
+.btn,
+.fw-dock,
+.fw-composer-form,
+.fw-toast,
+.wish-text {
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+.fw-dock { background: rgba(14, 17, 36, 0.92) !important; }
+.btn { background-color: rgba(18, 22, 44, 0.78); }
+.wish-text { background-color: rgba(20, 22, 48, 0.72); }
+.fw-composer-form { background: rgba(15, 18, 38, 0.95) !important; }
+.fw-countdown-overlay {
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+	background: rgba(4, 6, 18, 0.7) !important;
+}
+
+/* Cực quang: bỏ blur 42px + animation liên tục (rất nặng GPU) */
+.sky-aurora {
+	filter: none !important;
+	animation: none !important;
+}
+
+/* Tự bật khi FPS thấp */
+.fw-perf-lite .sky-stars,
+.fw-perf-lite .sky-aurora { animation: none !important; }

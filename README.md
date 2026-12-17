@@ -120,10 +120,24 @@ Project sử dụng Firebase Realtime Database (cấu hình tập trung tại `j
       "$christmasId": {
         ".write": true
       }
+    },
+    "books": {
+      ".read": true,
+      "$bookId": {
+        ".write": true
+      }
     }
   }
 }
 ```
+
+## ✨ Tính năng mở rộng
+
+- **Pháo tên bạn** (phím `N`): người xem tự gõ tên (≤14 ký tự) và bắn pháo chữ lên trời — `HappyNewYeah/js/fw-extras.js`.
+- **Pháo cả nhóm chân dung** (phím `G`): bắn nối tiếp tất cả ảnh chân dung (tối đa 6) — hiện khi có ≥ 2 ảnh.
+- **Đếm ngược giao thừa**: 10 giây cuối có giọng đọc 10-9-8… + tiếng bíp rồi bắn salvo ~9 giây (bật âm thanh để nghe).
+- **Trình tạo lời chúc**: nút "Tạo lời chúc" ở các trang Sinh nhật / Pháo hoa / Giáng sinh; kho mẫu chỉnh trong `js/wish-generator.js` (chạy offline, không gọi AI online).
+- **Cuốn Sổ Kỷ Niệm**: tab "Đã Tạo" → gom nhiều thiệp vào một link `book.html?id=...` (chỉ xem). Cần rule `books` ở trên.
 
 ## 📄 License
 

@@ -1198,8 +1198,8 @@
                 showToast("Số điểm ảnh quá ít — hãy giảm thanh Lọc nền hoặc chọn ảnh rõ nét hơn!", "warning");
                 return;
             }
-            if (fwConfig.portraitFireworks.length >= 4) {
-                showToast("Tối đa 4 chân dung điểm ảnh để tải nhanh & mượt nhất!", "warning");
+            if (fwConfig.portraitFireworks.length >= 6) {
+                showToast("Tối đa 6 chân dung điểm ảnh để tải nhanh & mượt nhất!", "warning");
                 return;
             }
             const name = document.getElementById("fwPortraitName").value.trim() || `Chân dung #${fwConfig.portraitFireworks.length + 1}`;
@@ -2190,8 +2190,9 @@
 
             const isBday = item.type === "birthday";
             const isXmas = item.type === "christmas";
-            const iconClass = isBday ? "icon-pink" : isXmas ? "icon-christmas" : "icon-orange";
-            const faIcon = isBday ? "fa-cake-candles" : isXmas ? "fa-tree" : "fa-fire-flame-curved";
+            const isBook = item.type === "book";
+            const iconClass = isBook ? "icon-purple" : isBday ? "icon-pink" : isXmas ? "icon-christmas" : "icon-orange";
+            const faIcon = isBook ? "fa-book-open" : isBday ? "fa-cake-candles" : isXmas ? "fa-tree" : "fa-fire-flame-curved";
 
             card.innerHTML = `
                 <div class="history-meta">
@@ -2228,7 +2229,8 @@
 
             card.querySelector('[data-act="copy"]').addEventListener("click", () => copyText(item.url));
             card.querySelector('[data-act="qr"]').addEventListener("click", () => openFestiveQrForLink(item.url, item.label, item.type));
-            card.querySelector('[data-act="load"]').addEventListener("click", () => loadHistoryIntoEditor(item));
+            if (item.type === "book") card.querySelector('[data-act="load"]')?.remove();
+            else card.querySelector('[data-act="load"]').addEventListener("click", () => loadHistoryIntoEditor(item));
             card.querySelector('[data-act="delete"]').addEventListener("click", async () => {
                 const ok = await showConfirm(`Xóa "${item.label}" khỏi lịch sử trình duyệt?`, "Xóa khỏi lịch sử");
                 if (!ok) return;
@@ -3552,6 +3554,32 @@
         });
     }
 
+    // ===== CROSS-MODULE BRIDGE (wish-generator.js, memory-book.js) =====
+    function initCelebrationBridge() {
+        window.CelebrationBridge = {
+            showToast,
+            copyText,
+            escapeHtml,
+            generateShortId,
+            buildRelativeUrl,
+            renderShareResult,
+            openFestiveQrForLink,
+            getHistory: () => historyItems,
+            addHistoryEntry,
+            renderHistory,
+            addBirthdayWish: (text) => addWish(text),
+            addFireworkWish: (text) => addFireworkWish(text),
+            addChristmasParagraph: (text) => {
+                const cur = Array.isArray(xmasData.greeting.paragraphs) ? xmasData.greeting.paragraphs.filter(Boolean) : [];
+                xmasData.greeting.paragraphs = [...cur, text];
+                saveXmasDraft();
+                syncXmasInputs();
+                updateChristmasLivePreview();
+            }
+        };
+        document.dispatchEvent(new CustomEvent("celebration-bridge-ready"));
+    }
+
     // ===== WIRE EVENTS & INIT =====
     function initEvents() {
         ["name", "age", "date", "title", "avatarUrl", "secretLetter", "fireworkLink", "customMusicUrl", "customMusicName", "customMusicStart"].forEach(
@@ -3798,6 +3826,7 @@
         updateHistoryBadge();
         initEvents();
         initQrFrameStudio();
+        initCelebrationBridge();
         syncXmasInputs();
         renderXmasGiftsEditor();
         initChristmasEvents();

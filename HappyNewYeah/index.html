@@ -131,6 +131,20 @@
 				</form>
 			</div>
 
+			<!-- Name Firework Bar (người xem tự gõ tên rồi bắn) -->
+			<div class="fw-composer remove" id="fwNameBar">
+				<form id="fwNameForm" class="fw-composer-form">
+					<input type="text" id="fwNameInput" maxlength="14" placeholder="Gõ tên bạn (tối đa 14 ký tự) rồi bắn lên trời... 🎆" autocomplete="off" />
+					<button type="submit" class="fw-composer-send">
+						<i class="fas fa-rocket"></i>
+						<span>Bắn!</span>
+					</button>
+					<button type="button" class="fw-composer-close" id="fwNameClose" aria-label="Đóng">
+						<i class="fas fa-xmark"></i>
+					</button>
+				</form>
+			</div>
+
 			<!-- Bottom Interactive Firework Launch Dock -->
 			<div class="fw-dock" id="fwDock">
 				<button type="button" class="dock-btn dock-btn-primary salvo-btn" title="Bắn loạt pháo hoa cực đại (Phím Space)">
@@ -144,6 +158,14 @@
 				<button type="button" class="dock-btn portrait-burst-btn remove" title="Bắn pháo hoa điểm ảnh chân dung (Phím I)">
 					<i class="fas fa-sparkles"></i>
 					<span>Pháo chân dung</span>
+				</button>
+				<button type="button" class="dock-btn name-burst-btn" title="Gõ tên bạn rồi bắn lên trời (Phím N)">
+					<i class="fas fa-signature"></i>
+					<span>Pháo tên bạn</span>
+				</button>
+				<button type="button" class="dock-btn group-portrait-btn remove" title="Bắn nối tiếp cả nhóm chân dung (Phím G)">
+					<i class="fas fa-users"></i>
+					<span>Pháo cả nhóm</span>
 				</button>
 				<button type="button" class="dock-btn composer-toggle-btn" title="Tự viết & thả lời chúc bay lên trời">
 					<i class="fas fa-pen-fancy"></i>
@@ -270,6 +292,7 @@
 	<script src="./js/Stage.js"></script>
 	<script src="./js/MyMath.js"></script>
 	<script src="./js/script.js"></script>
+	<script src="./js/fw-extras.js"></script>
 </body>
 
 </html>

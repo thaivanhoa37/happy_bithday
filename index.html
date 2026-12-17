@@ -830,9 +830,60 @@
                         <button type="button" class="pill-btn" data-filter="birthday"><i class="fas fa-cake-candles"></i> Sinh nhật</button>
                         <button type="button" class="pill-btn" data-filter="firework"><i class="fas fa-fire"></i> Pháo hoa</button>
                         <button type="button" class="pill-btn" data-filter="christmas"><i class="fas fa-tree"></i> Giáng sinh</button>
+                        <button type="button" class="pill-btn" data-filter="book"><i class="fas fa-book-open"></i> Sổ kỷ niệm</button>
                     </div>
 
                     <div id="historyList" class="history-list"></div>
+                </div>
+
+                <!-- Memory Book: gom nhiều thiệp vào 1 link -->
+                <div class="studio-card" id="memoryBookCard">
+                    <div class="section-heading">
+                        <span class="section-icon icon-purple"><i class="fas fa-book-open"></i></span>
+                        <div>
+                            <h2>Cuốn Sổ Kỷ Niệm</h2>
+                            <p>Gom nhiều thiệp (sinh nhật, pháo hoa, Giáng sinh…) của cùng một người vào <strong>một link duy nhất</strong>. Người nhận chỉ xem, không sửa được.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bookTitle"><i class="fas fa-heading"></i> Tên cuốn sổ</label>
+                            <input type="text" id="bookTitle" maxlength="60" placeholder="VD: Sổ kỷ niệm của Minh Anh">
+                        </div>
+                        <div class="form-group">
+                            <label for="bookRecipient"><i class="fas fa-heart"></i> Gửi tặng</label>
+                            <input type="text" id="bookRecipient" maxlength="40" placeholder="VD: Minh Anh">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookMessage"><i class="fas fa-feather-pointed"></i> Lời mở đầu <span class="opt">(tùy chọn)</span></label>
+                        <textarea id="bookMessage" rows="2" maxlength="300" placeholder="VD: Gom lại những khoảnh khắc mình đã dành tặng bạn trong năm nay 💖"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-list-check"></i> Chọn thiệp từ lịch sử đã tạo</label>
+                        <div id="bookPickList" class="dynamic-list"></div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bookExtraLabel">Thêm link khác <span class="opt">(tên)</span></label>
+                            <input type="text" id="bookExtraLabel" maxlength="50" placeholder="VD: Video kỷ niệm">
+                        </div>
+                        <div class="form-group">
+                            <label for="bookExtraUrl">Link <span class="opt">(https://…)</span></label>
+                            <input type="url" id="bookExtraUrl" placeholder="https://...">
+                        </div>
+                    </div>
+                    <button type="button" class="add-item-btn" id="btnBookAddExtra"><i class="fas fa-plus"></i> Thêm link vào danh sách</button>
+
+                    <div class="form-actions" style="margin-top:14px">
+                        <button type="button" class="primary-cta-btn cta-qr-studio" id="btnSaveBook">
+                            <i class="fas fa-book-open"></i><span>Tạo link Cuốn Sổ Kỷ Niệm</span>
+                        </button>
+                    </div>
+                    <div id="book-result" class="share-result-card hidden" aria-live="polite"></div>
                 </div>
 
                 <!-- 2-Step Festive QR & Frame Studio -->
@@ -1133,6 +1184,8 @@
     <script src="js/wish-templates.js"></script>
     <script src="js/media-player.js"></script>
     <script src="js/qr-frames.js"></script>
+    <script src="js/wish-generator.js"></script>
+    <script src="js/memory-book.js"></script>
     <script src="js/index.js"></script>
 </body>
 
