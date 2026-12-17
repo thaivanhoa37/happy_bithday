@@ -2719,17 +2719,39 @@
         });
     }
 
-    // ===== 2-STEP FESTIVE QR & FRAME STUDIO (TAB ĐÃ TẠO) =====
+    // ===== 2-STEP FESTIVE QR & CUSTOM JPG/PNG FRAME STUDIO (TAB ĐÃ TẠO) =====
     const qrStudioState = {
         url: "",
         caption: "Quét để mở thiệp chúc mừng ✨",
         userEditedCaption: false,
-        category: "christmas",
-        frameId: "xmas-classic",
-        qrColor: "#111827",
+        category: "all", // "custom" | "all" | "christmas" | "newyear" | "birthday" | "general"
+        frameId: "xmas-blender-tree",
+        qrColor: "auto",
         ratio: "portrait", // "portrait" (1080x1350) | "square" (1080x1080)
-        step2Open: false
+        step2Open: false,
+        // Custom uploaded JPG/PNG frame editor state
+        customImage: null,
+        customFileName: "",
+        qrX: 0.5,
+        qrY: 0.5,
+        qrScale: 0.42,
+        qrRotation: 0,
+        qrRadius: 18,
+        qrPadPct: 0.08,
+        qrWhiteBg: false,
+        qrShadow: false,
+        layerMode: "above", // "above" | "behind" (dưới khung PNG trong suốt)
+        showCaption: false,
+        captionColor: "#ffffff",
+        snapX: false,
+        snapY: false
     };
+
+    let lastCustomQrGeom = null;
+
+    function isCustomQrMode() {
+        return qrStudioState.category === "custom";
+    }
 
     function populateQrQuickLinkSelect() {
         const sel = document.getElementById("qrQuickLinkSelect");
@@ -2748,6 +2770,56 @@
         }
     }
 
+    function syncCustomSlidersUI() {
+        const setPair = (inputId, labelId, val, suffix) => {
+            const inp = document.getElementById(inputId);
+            const lbl = document.getElementById(labelId);
+            if (inp) inp.value = String(val);
+            if (lbl) lbl.textContent = `${val}${suffix}`;
+        };
+        setPair("qrCustomScale", "qrCustomScaleVal", Math.round(qrStudioState.qrScale * 100), "%");
+        setPair("qrCustomX", "qrCustomXVal", Math.round(qrStudioState.qrX * 100), "%");
+        setPair("qrCustomY", "qrCustomYVal", Math.round(qrStudioState.qrY * 100), "%");
+        setPair("qrCustomRot", "qrCustomRotVal", Math.round(qrStudioState.qrRotation), "°");
+        setPair("qrCustomRadius", "qrCustomRadiusVal", Math.round(qrStudioState.qrRadius), "px");
+        setPair("qrCustomPad", "qrCustomPadVal", Math.round(qrStudioState.qrPadPct * 100), "%");
+
+        const whiteBgEl = document.getElementById("qrCustomWhiteBg");
+        const shadowEl = document.getElementById("qrCustomShadow");
+        const showCapEl = document.getElementById("qrCustomShowCaption");
+        const capColorEl = document.getElementById("qrCustomCaptionColor");
+        if (whiteBgEl) whiteBgEl.checked = qrStudioState.qrWhiteBg;
+        if (shadowEl) shadowEl.checked = qrStudioState.qrShadow;
+        if (showCapEl) showCapEl.checked = qrStudioState.showCaption;
+        if (capColorEl) capColorEl.value = qrStudioState.captionColor;
+        document.getElementById("qrCustomCaptionColorRow")?.classList.toggle("hidden", !qrStudioState.showCaption);
+
+        document.querySelectorAll("#qrLayerModePills [data-qr-layer]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.qrLayer === qrStudioState.layerMode);
+        });
+    }
+
+    function syncQrModeVisibility() {
+        const customMode = isCustomQrMode();
+        const hasCustomImg = Boolean(qrStudioState.customImage);
+
+        document.getElementById("qrFrameGrid")?.classList.toggle("hidden", customMode);
+        document.getElementById("qrCustomFrameBox")?.classList.toggle("hidden", !customMode);
+        document.getElementById("qrCustomControlsBody")?.classList.toggle("hidden", !hasCustomImg);
+        document.getElementById("qrPresetRatioGroup")?.classList.toggle("hidden", customMode);
+        document.getElementById("qrStep2CaptionGroup")?.classList.toggle("hidden", customMode && !qrStudioState.showCaption);
+
+        const canvas = document.getElementById("qrLivePreviewCanvas");
+        if (canvas) {
+            canvas.classList.toggle("is-custom-interactive", customMode && hasCustomImg);
+        }
+
+        const badge = document.getElementById("qrPreviewModeBadge");
+        if (badge) {
+            badge.textContent = customMode && hasCustomImg ? "KÉO THẢ QR" : "LIVE";
+        }
+    }
+
     function renderQrCategoryTabs() {
         const container = document.getElementById("qrCategoryTabs");
         const cats = window.QR_FRAME_CATEGORIES || [];
@@ -2763,11 +2835,19 @@
             btn.innerHTML = `<span>${cat.icon}</span><span>${escapeHtml(cat.label)}</span>`;
             btn.addEventListener("click", () => {
                 qrStudioState.category = cat.id;
+                if (cat.id === "custom" || cat.id === "all") {
+                    renderQrCategoryTabs();
+                    syncQrModeVisibility();
+                    if (cat.id === "all") renderQrFrameGrid();
+                    updateQrLivePreview();
+                    return;
+                }
                 const firstInCat = (window.FRAMES_CONFIG || []).find((f) => f.category === cat.id);
                 if (firstInCat) {
-                    selectQrFrame(firstInCat.id);
+                    selectQrFrame(firstInCat.id, false);
                 } else {
                     renderQrCategoryTabs();
+                    syncQrModeVisibility();
                     renderQrFrameGrid();
                 }
             });
@@ -2777,32 +2857,41 @@
 
     function renderQrFrameGrid() {
         const grid = document.getElementById("qrFrameGrid");
-        const frames = (window.FRAMES_CONFIG || []).filter((f) => f.category === qrStudioState.category);
+        const allFrames = window.FRAMES_CONFIG || [];
+        const frames =
+            qrStudioState.category === "all"
+                ? allFrames
+                : allFrames.filter((f) => f.category === qrStudioState.category);
         if (!grid) return;
         grid.innerHTML = "";
 
         frames.forEach((frame) => {
             const card = document.createElement("button");
             card.type = "button";
-            card.className = "qr-frame-card" + (frame.id === qrStudioState.frameId ? " active" : "");
+            card.className = "qr-frame-card" + (!isCustomQrMode() && frame.id === qrStudioState.frameId ? " active" : "");
 
             const thumb = document.createElement("canvas");
-            thumb.width = 216;
-            thumb.height = 270;
-            window.renderFestiveQrToCanvas?.(thumb, {
-                frameId: frame.id,
-                text: qrStudioState.url || "https://happy-bithday-olive.vercel.app",
-                qrColor: qrStudioState.qrColor,
-                caption: "",
-                isThumbnail: true
-            });
+            thumb.width = 220;
+            thumb.height = 220;
+
+            const drawThumb = () => {
+                window.renderFestiveQrToCanvas?.(thumb, {
+                    frameId: frame.id,
+                    text: qrStudioState.url || "https://happy-bithday-olive.vercel.app",
+                    qrColor: qrStudioState.qrColor,
+                    caption: "",
+                    isThumbnail: true,
+                    onAssetLoaded: drawThumb
+                });
+            };
+            drawThumb();
 
             const nameEl = document.createElement("span");
             nameEl.className = "qr-frame-card-name";
             nameEl.textContent = frame.name;
 
             card.append(thumb, nameEl);
-            card.addEventListener("click", () => selectQrFrame(frame.id));
+            card.addEventListener("click", () => selectQrFrame(frame.id, true));
             grid.appendChild(card);
         });
     }
@@ -2817,22 +2906,28 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "qr-color-btn" + (p.color === qrStudioState.qrColor ? " active" : "");
-            btn.innerHTML = `<span class="qr-color-dot" style="background:${p.color};"></span><span>${escapeHtml(p.label)}</span>`;
+            const dotStyle =
+                p.color === "auto"
+                    ? "background: conic-gradient(#dc2626, #f59e0b, #10b981, #3b82f6, #ec4899, #dc2626);"
+                    : `background:${p.color};`;
+            btn.innerHTML = `<span class="qr-color-dot" style="${dotStyle}"></span><span>${escapeHtml(p.label)}</span>`;
             btn.addEventListener("click", () => {
                 qrStudioState.qrColor = p.color;
                 renderQrColorSwatches();
-                renderQrFrameGrid();
+                if (!isCustomQrMode()) renderQrFrameGrid();
                 updateQrLivePreview();
             });
             wrap.appendChild(btn);
         });
     }
 
-    function selectQrFrame(frameId) {
+    function selectQrFrame(frameId, keepAllCategory = false) {
         const frame = (window.FRAMES_CONFIG || []).find((f) => f.id === frameId);
         if (!frame) return;
         qrStudioState.frameId = frame.id;
-        qrStudioState.category = frame.category;
+        if (!keepAllCategory || qrStudioState.category !== "all") {
+            qrStudioState.category = frame.category;
+        }
 
         if (!qrStudioState.userEditedCaption) {
             qrStudioState.caption = frame.defaultCaption || "Quét để mở thiệp";
@@ -2842,6 +2937,7 @@
             if (c2) c2.value = qrStudioState.caption;
         }
 
+        syncQrModeVisibility();
         renderQrCategoryTabs();
         renderQrFrameGrid();
         updateQrLivePreview();
@@ -2849,7 +2945,79 @@
 
     function updateQrLivePreview() {
         const canvas = document.getElementById("qrLivePreviewCanvas");
-        if (!canvas || typeof window.renderFestiveQrToCanvas !== "function") return;
+        if (!canvas) return;
+        const labelEl = document.getElementById("qrActiveFrameLabel");
+        const dlLabel = document.getElementById("qrDownloadBtnLabel");
+
+        if (isCustomQrMode()) {
+            if (qrStudioState.customImage && typeof window.renderCustomFrameQrToCanvas === "function") {
+                const img = qrStudioState.customImage;
+                const nw = img.naturalWidth || img.width || 1080;
+                const nh = img.naturalHeight || img.height || 1080;
+                const previewMax = 620;
+                const scale = previewMax / Math.max(nw, nh);
+                const pw = Math.max(200, Math.round(nw * scale));
+                const ph = Math.max(200, Math.round(nh * scale));
+                if (canvas.width !== pw || canvas.height !== ph) {
+                    canvas.width = pw;
+                    canvas.height = ph;
+                }
+
+                if (labelEl) {
+                    labelEl.innerHTML = `<i class="fas fa-image"></i> ${escapeHtml(qrStudioState.customFileName || "Khung ảnh tự tải")} (${nw}×${nh})`;
+                }
+                if (dlLabel) {
+                    dlLabel.textContent = "Tải ảnh khung tự tải + QR (PNG)";
+                }
+
+                lastCustomQrGeom = window.renderCustomFrameQrToCanvas(canvas, {
+                    bgImage: img,
+                    text: qrStudioState.url || window.location.href,
+                    qrColor: qrStudioState.qrColor,
+                    qrX: qrStudioState.qrX,
+                    qrY: qrStudioState.qrY,
+                    qrScale: qrStudioState.qrScale,
+                    qrRotation: qrStudioState.qrRotation,
+                    qrRadius: qrStudioState.qrRadius,
+                    qrPadPct: qrStudioState.qrPadPct,
+                    qrShadow: qrStudioState.qrShadow,
+                    qrBgOpacity: qrStudioState.qrWhiteBg ? 1 : 0,
+                    layerMode: qrStudioState.layerMode,
+                    showCaption: qrStudioState.showCaption,
+                    caption: qrStudioState.caption,
+                    captionColor: qrStudioState.captionColor,
+                    showEditorOverlay: true,
+                    snapX: qrStudioState.snapX,
+                    snapY: qrStudioState.snapY
+                });
+            } else {
+                // Friendly prompt placeholder until user selects a JPG/PNG frame
+                canvas.width = 540;
+                canvas.height = 540;
+                const ctx = canvas.getContext("2d");
+                ctx.fillStyle = "#12172c";
+                ctx.fillRect(0, 0, 540, 540);
+                ctx.strokeStyle = "rgba(251,191,36,0.45)";
+                ctx.lineWidth = 3;
+                ctx.setLineDash([12, 8]);
+                ctx.strokeRect(26, 26, 488, 488);
+                ctx.setLineDash([]);
+                ctx.fillStyle = "#fde68a";
+                ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("Chưa chọn khung ảnh JPG / PNG", 270, 250);
+                ctx.fillStyle = "#94a3b8";
+                ctx.font = "500 16px 'Be Vietnam Pro', sans-serif";
+                ctx.fillText("Hãy bấm 'Chọn ảnh khung' ở bên trái để tải lên", 270, 290);
+                if (labelEl) labelEl.innerHTML = `<i class="fas fa-image"></i> Tự tải khung ảnh JPG / PNG`;
+                lastCustomQrGeom = null;
+            }
+            return;
+        }
+
+        if (typeof window.renderFestiveQrToCanvas !== "function") return;
+        lastCustomQrGeom = null;
+        if (dlLabel) dlLabel.textContent = "Tải ảnh khung + mã QR (PNG)";
 
         const isSquare = qrStudioState.ratio === "square";
         const targetW = 540;
@@ -2860,7 +3028,6 @@
         }
 
         const frame = (window.FRAMES_CONFIG || []).find((f) => f.id === qrStudioState.frameId) || (window.FRAMES_CONFIG || [])[0];
-        const labelEl = document.getElementById("qrActiveFrameLabel");
         if (labelEl && frame) {
             labelEl.innerHTML = `<i class="fas fa-sparkles"></i> ${escapeHtml(frame.name)}`;
         }
@@ -2870,8 +3037,171 @@
             text: qrStudioState.url || window.location.href,
             qrColor: qrStudioState.qrColor,
             caption: qrStudioState.caption,
-            isThumbnail: false
+            isThumbnail: false,
+            onAssetLoaded: () => updateQrLivePreview()
         });
+    }
+
+    function loadCustomFrameFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+            showToast("Vui lòng chọn tệp hình ảnh định dạng JPG, PNG hoặc WebP!", "warning");
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                qrStudioState.customImage = img;
+                qrStudioState.customFileName = file.name;
+                qrStudioState.category = "custom";
+                qrStudioState.qrX = 0.5;
+                qrStudioState.qrY = 0.5;
+                qrStudioState.qrScale = 0.42;
+                qrStudioState.qrRotation = 0;
+
+                // Auto-detect PNG transparency hint: keep "above" default, user can flip to "behind" in 1 click
+                const nameEl = document.getElementById("qrCustomFileName");
+                if (nameEl) {
+                    nameEl.textContent = `✓ Đã tải: ${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
+                }
+
+                // Ensure we have a URL so Step 2 opens cleanly right away
+                const urlInput = document.getElementById("qrStudioUrl");
+                if (urlInput && !urlInput.value.trim()) {
+                    const fallbackUrl = historyItems[0]?.url || window.location.href;
+                    urlInput.value = fallbackUrl;
+                    qrStudioState.url = fallbackUrl;
+                } else if (urlInput) {
+                    qrStudioState.url = urlInput.value.trim();
+                }
+
+                qrStudioState.step2Open = true;
+                document.getElementById("qrStep2Panel")?.classList.remove("hidden");
+                syncCustomSlidersUI();
+                renderQrCategoryTabs();
+                renderQrColorSwatches();
+                syncQrModeVisibility();
+                updateQrLivePreview();
+
+                setTimeout(() => {
+                    document.getElementById("qrStep2Panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }, 80);
+                showToast("Đã tải khung ảnh lên! Hãy kéo thả mã QR trực tiếp trên ảnh để căn chỉnh nhé 🖼️", "success", 3800);
+            };
+            img.onerror = () => showToast("Không đọc được tệp ảnh này, hãy thử ảnh khác!", "error");
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function initCustomCanvasPointerControls() {
+        const canvas = document.getElementById("qrLivePreviewCanvas");
+        if (!canvas) return;
+
+        let dragAction = null; // "move" | "resize" | null
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width,
+                y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height
+            };
+        }
+
+        function hitTestCustomQr(px, py) {
+            if (!isCustomQrMode() || !qrStudioState.customImage || !lastCustomQrGeom) return null;
+            const g = lastCustomQrGeom;
+            const dx = px - g.cx;
+            const dy = py - g.cy;
+            const cos = Math.cos(-g.rotRad);
+            const sin = Math.sin(-g.rotRad);
+            const lx = dx * cos - dy * sin;
+            const ly = dx * sin + dy * cos;
+
+            const distHandle = Math.hypot(lx - g.qrSize / 2, ly - g.qrSize / 2);
+            if (distHandle <= g.handleR * 1.55) return "resize";
+            if (Math.abs(lx) <= g.qrSize / 2 + 12 && Math.abs(ly) <= g.qrSize / 2 + 12) return "move";
+            return null;
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            if (!isCustomQrMode() || !qrStudioState.customImage) return;
+            const pt = getCanvasPoint(e);
+            const hit = hitTestCustomQr(pt.x, pt.y);
+            if (!hit) return;
+
+            dragAction = hit;
+            if (hit === "move" && lastCustomQrGeom) {
+                dragOffsetX = pt.x - lastCustomQrGeom.cx;
+                dragOffsetY = pt.y - lastCustomQrGeom.cy;
+            }
+            canvas.classList.add("is-dragging");
+            try {
+                canvas.setPointerCapture(e.pointerId);
+            } catch (_) {}
+            e.preventDefault();
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+            if (!isCustomQrMode() || !qrStudioState.customImage) return;
+            const pt = getCanvasPoint(e);
+
+            if (!dragAction) {
+                const hit = hitTestCustomQr(pt.x, pt.y);
+                canvas.classList.toggle("is-resize-hover", hit === "resize");
+                return;
+            }
+
+            if (dragAction === "move") {
+                let nx = (pt.x - dragOffsetX) / canvas.width;
+                let ny = (pt.y - dragOffsetY) / canvas.height;
+                nx = Math.max(0.05, Math.min(0.95, nx));
+                ny = Math.max(0.05, Math.min(0.95, ny));
+
+                // Magnetic center snap (±1.6% deadzone)
+                if (Math.abs(nx - 0.5) < 0.016) {
+                    nx = 0.5;
+                    qrStudioState.snapX = true;
+                } else {
+                    qrStudioState.snapX = false;
+                }
+                if (Math.abs(ny - 0.5) < 0.016) {
+                    ny = 0.5;
+                    qrStudioState.snapY = true;
+                } else {
+                    qrStudioState.snapY = false;
+                }
+
+                qrStudioState.qrX = nx;
+                qrStudioState.qrY = ny;
+                syncCustomSlidersUI();
+                updateQrLivePreview();
+            } else if (dragAction === "resize" && lastCustomQrGeom) {
+                const dist = Math.hypot(pt.x - lastCustomQrGeom.cx, pt.y - lastCustomQrGeom.cy);
+                const newSize = dist * Math.SQRT2;
+                const minDim = Math.min(canvas.width, canvas.height);
+                qrStudioState.qrScale = Math.max(0.14, Math.min(0.82, newSize / Math.max(1, minDim)));
+                syncCustomSlidersUI();
+                updateQrLivePreview();
+            }
+        });
+
+        function finishDrag(e) {
+            if (!dragAction) return;
+            dragAction = null;
+            qrStudioState.snapX = false;
+            qrStudioState.snapY = false;
+            canvas.classList.remove("is-dragging");
+            try {
+                if (e.pointerId != null) canvas.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+            updateQrLivePreview();
+        }
+
+        canvas.addEventListener("pointerup", finishDrag);
+        canvas.addEventListener("pointercancel", finishDrag);
     }
 
     function revealQrStep2(shouldScroll = true) {
@@ -2892,8 +3222,10 @@
         const step2 = document.getElementById("qrStep2Panel");
         step2?.classList.remove("hidden");
 
+        syncCustomSlidersUI();
         renderQrCategoryTabs();
-        renderQrFrameGrid();
+        syncQrModeVisibility();
+        if (!isCustomQrMode()) renderQrFrameGrid();
         renderQrColorSwatches();
         updateQrLivePreview();
 
@@ -2915,8 +3247,10 @@
             birthday: "birthday",
             firework: "newyear"
         };
-        const targetCat = catMap[itemType] || "general";
-        const firstFrame = (window.FRAMES_CONFIG || []).find((f) => f.category === targetCat) || (window.FRAMES_CONFIG || [])[0];
+        const targetCat = isCustomQrMode() && qrStudioState.customImage ? "custom" : catMap[itemType] || "general";
+        const firstFrame =
+            (window.FRAMES_CONFIG || []).find((f) => f.category === (catMap[itemType] || "general")) ||
+            (window.FRAMES_CONFIG || [])[0];
 
         qrStudioState.url = url || "";
         qrStudioState.category = targetCat;
@@ -2926,7 +3260,7 @@
             itemType === "birthday"
                 ? "Quét để mở thiệp sinh nhật 🎂"
                 : itemType === "christmas"
-                ? "Quét để mở thiệp Giáng sinh 🎄"
+                ? "Quét để mở thiệp Giáng sinh 3D 🎄"
                 : itemType === "firework"
                 ? "Quét để ngắm pháo hoa & lời chúc 🎆"
                 : firstFrame?.defaultCaption || "Quét để mở thiệp";
@@ -2941,16 +3275,19 @@
         setTimeout(() => {
             studioCard?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 80);
-        showToast(label ? `Đã nạp mã QR cho "${label}" — hãy chọn khung lễ hội bên dưới!` : "Đã tạo mã QR — hãy chọn khung lễ hội!", "success");
+        showToast(label ? `Đã nạp mã QR cho "${label}" — chọn khung có sẵn hoặc tự tải ảnh JPG/PNG!` : "Đã tạo mã QR!", "success");
     }
 
     function initQrFrameStudio() {
         populateQrQuickLinkSelect();
+        initCustomCanvasPointerControls();
 
         const urlInput = document.getElementById("qrStudioUrl");
         const cap1 = document.getElementById("qrStudioCaption");
         const cap2 = document.getElementById("qrStep2Caption");
         const quickSelect = document.getElementById("qrQuickLinkSelect");
+        const customFileInput = document.getElementById("qrCustomFrameInput");
+        const dropzone = document.getElementById("qrCustomDropzone");
 
         quickSelect?.addEventListener("change", () => {
             if (quickSelect.value === "") return;
@@ -2961,7 +3298,122 @@
 
         document.getElementById("btnGenerateFestiveQr")?.addEventListener("click", () => {
             revealQrStep2(true);
-            showToast("Đã tạo mã QR! Hãy chọn mẫu khung lễ hội yêu thích ở Bước 2 ✨", "success");
+            showToast("Đã tạo mã QR! Bạn có thể chọn mẫu có sẵn hoặc bấm 'Tự tải khung (JPG/PNG)' ✨", "success");
+        });
+
+        // File upload triggers (Step 1 pill + Step 2 dropzone + button + drag & drop file!)
+        customFileInput?.addEventListener("change", (e) => {
+            const f = e.target.files?.[0];
+            if (f) loadCustomFrameFile(f);
+            e.target.value = "";
+        });
+
+        document.getElementById("btnTriggerCustomFrameFile")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            customFileInput?.click();
+        });
+
+        dropzone?.addEventListener("click", () => customFileInput?.click());
+        dropzone?.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropzone.classList.add("is-dragover");
+        });
+        dropzone?.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
+        dropzone?.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropzone.classList.remove("is-dragover");
+            const f = e.dataTransfer?.files?.[0];
+            if (f) loadCustomFrameFile(f);
+        });
+
+        // Quick Center-Align & Reset buttons
+        document.getElementById("btnQrCenterBoth")?.addEventListener("click", () => {
+            qrStudioState.qrX = 0.5;
+            qrStudioState.qrY = 0.5;
+            syncCustomSlidersUI();
+            updateQrLivePreview();
+        });
+        document.getElementById("btnQrCenterX")?.addEventListener("click", () => {
+            qrStudioState.qrX = 0.5;
+            syncCustomSlidersUI();
+            updateQrLivePreview();
+        });
+        document.getElementById("btnQrCenterY")?.addEventListener("click", () => {
+            qrStudioState.qrY = 0.5;
+            syncCustomSlidersUI();
+            updateQrLivePreview();
+        });
+        document.getElementById("btnQrResetPos")?.addEventListener("click", () => {
+            qrStudioState.qrX = 0.5;
+            qrStudioState.qrY = 0.5;
+            qrStudioState.qrScale = 0.42;
+            qrStudioState.qrRotation = 0;
+            qrStudioState.qrRadius = 18;
+            qrStudioState.qrPadPct = 0.08;
+            qrStudioState.qrWhiteBg = false;
+            qrStudioState.qrShadow = false;
+            syncCustomSlidersUI();
+            updateQrLivePreview();
+        });
+
+        // Layer Mode (Above JPG/PNG vs Behind Transparent PNG)
+        document.querySelectorAll("#qrLayerModePills [data-qr-layer]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                qrStudioState.layerMode = btn.dataset.qrLayer;
+                syncCustomSlidersUI();
+                updateQrLivePreview();
+            });
+        });
+
+        // Precision Sliders & Checkboxes
+        document.getElementById("qrCustomScale")?.addEventListener("input", (e) => {
+            qrStudioState.qrScale = Number(e.target.value) / 100;
+            document.getElementById("qrCustomScaleVal").textContent = `${e.target.value}%`;
+            updateQrLivePreview();
+        });
+        document.getElementById("qrCustomX")?.addEventListener("input", (e) => {
+            qrStudioState.qrX = Number(e.target.value) / 100;
+            document.getElementById("qrCustomXVal").textContent = `${e.target.value}%`;
+            updateQrLivePreview();
+        });
+        document.getElementById("qrCustomY")?.addEventListener("input", (e) => {
+            qrStudioState.qrY = Number(e.target.value) / 100;
+            document.getElementById("qrCustomYVal").textContent = `${e.target.value}%`;
+            updateQrLivePreview();
+        });
+        document.getElementById("qrCustomRot")?.addEventListener("input", (e) => {
+            qrStudioState.qrRotation = Number(e.target.value);
+            document.getElementById("qrCustomRotVal").textContent = `${e.target.value}°`;
+            updateQrLivePreview();
+        });
+        document.getElementById("qrCustomRadius")?.addEventListener("input", (e) => {
+            qrStudioState.qrRadius = Number(e.target.value);
+            document.getElementById("qrCustomRadiusVal").textContent = `${e.target.value}px`;
+            updateQrLivePreview();
+        });
+        document.getElementById("qrCustomPad")?.addEventListener("input", (e) => {
+            qrStudioState.qrPadPct = Number(e.target.value) / 100;
+            document.getElementById("qrCustomPadVal").textContent = `${e.target.value}%`;
+            updateQrLivePreview();
+        });
+
+        document.getElementById("qrCustomWhiteBg")?.addEventListener("change", (e) => {
+            qrStudioState.qrWhiteBg = e.target.checked;
+            updateQrLivePreview();
+        });
+        document.getElementById("qrCustomShadow")?.addEventListener("change", (e) => {
+            qrStudioState.qrShadow = e.target.checked;
+            updateQrLivePreview();
+        });
+        document.getElementById("qrCustomShowCaption")?.addEventListener("change", (e) => {
+            qrStudioState.showCaption = e.target.checked;
+            syncQrModeVisibility();
+            syncCustomSlidersUI();
+            updateQrLivePreview();
+        });
+        document.getElementById("qrCustomCaptionColor")?.addEventListener("input", (e) => {
+            qrStudioState.captionColor = e.target.value;
+            updateQrLivePreview();
         });
 
         urlInput?.addEventListener("keydown", (e) => {
@@ -2998,6 +3450,7 @@
             });
         });
 
+        // High-Res PNG Export (handles BOTH Custom Uploaded JPG/PNG AND Built-in Presets!)
         document.getElementById("btnDownloadFramedQr")?.addEventListener("click", async () => {
             if (!qrStudioState.url) {
                 showToast("Chưa có nội dung mã QR để tải về!", "warning");
@@ -3010,19 +3463,64 @@
             } catch (_) {}
 
             const exportCanvas = document.createElement("canvas");
-            exportCanvas.width = 1080;
-            exportCanvas.height = qrStudioState.ratio === "square" ? 1080 : 1350;
+            let fileName = `qr-khung-${qrStudioState.frameId}.png`;
 
-            window.renderFestiveQrToCanvas?.(exportCanvas, {
-                frameId: qrStudioState.frameId,
-                text: qrStudioState.url,
-                qrColor: qrStudioState.qrColor,
-                caption: qrStudioState.caption,
-                isThumbnail: false
-            });
+            if (isCustomQrMode()) {
+                if (!qrStudioState.customImage) {
+                    showToast("Hãy tải lên một ảnh khung JPG / PNG trước khi xuất ảnh!", "warning");
+                    return;
+                }
+                const img = qrStudioState.customImage;
+                let ew = img.naturalWidth || img.width || 1080;
+                let eh = img.naturalHeight || img.height || 1080;
+                const maxSide = 2048;
+                const minSide = 1080;
+                if (Math.max(ew, eh) > maxSide) {
+                    const k = maxSide / Math.max(ew, eh);
+                    ew = Math.round(ew * k);
+                    eh = Math.round(eh * k);
+                } else if (Math.max(ew, eh) < minSide) {
+                    const k = minSide / Math.max(ew, eh);
+                    ew = Math.round(ew * k);
+                    eh = Math.round(eh * k);
+                }
+                exportCanvas.width = ew;
+                exportCanvas.height = eh;
+
+                window.renderCustomFrameQrToCanvas?.(exportCanvas, {
+                    bgImage: img,
+                    text: qrStudioState.url,
+                    qrColor: qrStudioState.qrColor,
+                    qrX: qrStudioState.qrX,
+                    qrY: qrStudioState.qrY,
+                    qrScale: qrStudioState.qrScale,
+                    qrRotation: qrStudioState.qrRotation,
+                    qrRadius: qrStudioState.qrRadius,
+                    qrPadPct: qrStudioState.qrPadPct,
+                    qrShadow: qrStudioState.qrShadow,
+                    qrBgOpacity: qrStudioState.qrWhiteBg ? 1 : 0,
+                    layerMode: qrStudioState.layerMode,
+                    showCaption: qrStudioState.showCaption,
+                    caption: qrStudioState.caption,
+                    captionColor: qrStudioState.captionColor,
+                    showEditorOverlay: false
+                });
+                fileName = "qr-khung-tu-tai.png";
+            } else {
+                exportCanvas.width = 1080;
+                exportCanvas.height = qrStudioState.ratio === "square" ? 1080 : 1350;
+
+                window.renderFestiveQrToCanvas?.(exportCanvas, {
+                    frameId: qrStudioState.frameId,
+                    text: qrStudioState.url,
+                    qrColor: qrStudioState.qrColor,
+                    caption: qrStudioState.caption,
+                    isThumbnail: false
+                });
+            }
 
             const link = document.createElement("a");
-            link.download = `qr-khung-${qrStudioState.frameId}.png`;
+            link.download = fileName;
             link.href = exportCanvas.toDataURL("image/png");
             link.click();
             showToast(`Đã tải ảnh khung + mã QR sắc nét (${exportCanvas.width}×${exportCanvas.height} PNG)! 🎉`, "success");
@@ -3033,13 +3531,20 @@
                 showToast("Chưa có nội dung mã QR để tải về!", "warning");
                 return;
             }
-            const dataUrl = window.exportRawQrDataUrl?.(qrStudioState.url, qrStudioState.qrColor, 1000);
+            const activeFrame = (window.FRAMES_CONFIG || []).find((f) => f.id === qrStudioState.frameId);
+            const rawColor =
+                !qrStudioState.qrColor || qrStudioState.qrColor === "auto"
+                    ? isCustomQrMode()
+                        ? "#111827"
+                        : activeFrame?.qrColor || "#111827"
+                    : qrStudioState.qrColor;
+            const dataUrl = window.exportRawQrDataUrl?.(qrStudioState.url, rawColor, 1000, true);
             if (!dataUrl) return;
             const link = document.createElement("a");
-            link.download = "qr-code-goc.png";
+            link.download = "qr-trong-suot.png";
             link.href = dataUrl;
             link.click();
-            showToast("Đã tải riêng mã QR gốc (1000×1000 PNG)!", "success");
+            showToast("Đã tải riêng mã QR PNG phông nền trong suốt (1000×1000)!", "success");
         });
 
         document.getElementById("btnCopyStudioQrUrl")?.addEventListener("click", () => {

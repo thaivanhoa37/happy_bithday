@@ -2,6 +2,8 @@
 <html lang="vi">
 
 <head>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Celebration Studio — Sinh Nhật, Pháo Hoa & Thiệp Giáng Sinh 3D</title>
@@ -839,7 +841,7 @@
                         <span class="section-icon icon-amber"><i class="fas fa-qrcode"></i></span>
                         <div>
                             <h2>Tạo Mã QR &amp; Chọn Khung Lễ Hội</h2>
-                            <p>Ghép mã QR sắc nét vào 12 mẫu khung Noel, Tết, Sinh nhật, Polaroid — xuất ảnh PNG độ phân giải cao (1080×1350) gửi Zalo/Messenger hoặc in dán hộp quà</p>
+                            <p>Chọn khung thiết kế tinh tế có sẵn hoặc <strong>tự tải khung ảnh JPG / PNG của riêng bạn</strong> lên rồi kéo thả, căn chỉnh vị trí &amp; kích thước mã QR trực tiếp trên ảnh!</p>
                         </div>
                     </div>
 
@@ -868,26 +870,121 @@
                         <div class="qr-step1-actions">
                             <button type="button" class="primary-cta-btn compact-btn cta-qr-studio" id="btnGenerateFestiveQr">
                                 <i class="fas fa-qrcode"></i>
-                                <span>Tạo mã QR &amp; Chọn khung lễ hội</span>
+                                <span>Tạo mã QR &amp; Chọn khung</span>
                             </button>
-                            <span class="qr-step1-hint"><i class="fas fa-shield-check"></i> Xử lý 100% offline trên trình duyệt • Quét cực nhạy</span>
+                            <label class="outline-btn compact-outline-btn qr-quick-upload-trigger" title="Tải khung ảnh JPG hoặc PNG từ máy lên để chèn QR vào giữa">
+                                <i class="fas fa-image"></i>
+                                <span>Tải khung JPG / PNG của bạn</span>
+                                <input type="file" id="qrCustomFrameInput" accept="image/png,image/jpeg,image/webp" class="hidden">
+                            </label>
+                            <span class="qr-step1-hint"><i class="fas fa-shield-check"></i> 100% offline • Xuất ảnh giữ nguyên độ nét</span>
                         </div>
                     </div>
 
-                    <!-- STEP 2: CHOOSE FESTIVE FRAME & EXPORT PNG -->
+                    <!-- STEP 2: CHOOSE FESTIVE FRAME OR EDIT ON UPLOADED JPG/PNG -->
                     <div id="qrStep2Panel" class="qr-step2-panel hidden">
-                        <div class="qr-step-badge qr-step-badge-2"><span>Bước 2</span> Chọn khung lễ hội, tùy chỉnh màu QR &amp; tải ảnh PNG</div>
+                        <div class="qr-step-badge qr-step-badge-2"><span>Bước 2</span> Chọn khung có sẵn hoặc tự tải khung JPG / PNG &amp; kéo thả vị trí QR</div>
 
                         <div class="qr-step2-layout">
-                            <!-- Left: Category Tabs, 12 Frame Thumbnails, QR Color & Ratio Controls -->
+                            <!-- Left: Category Tabs, Presets Grid OR Custom JPG/PNG Editor -->
                             <div class="qr-frames-controls">
                                 <div class="qr-cat-tabs" id="qrCategoryTabs" role="tablist" aria-label="Danh mục khung lễ hội"></div>
 
+                                <!-- Preset Frame Grid (hidden when in Custom Upload tab) -->
                                 <div class="qr-frame-grid" id="qrFrameGrid"></div>
 
+                                <!-- Custom Uploaded JPG / PNG Frame Workbench -->
+                                <div id="qrCustomFrameBox" class="qr-custom-box hidden">
+                                    <div id="qrCustomDropzone" class="qr-dropzone">
+                                        <i class="fas fa-cloud-arrow-up"></i>
+                                        <div>
+                                            <strong id="qrCustomFileName">Kéo thả hoặc bấm để tải khung ảnh JPG / PNG của bạn</strong>
+                                            <p>Hỗ trợ cả ảnh JPG thông thường lẫn khung PNG trong suốt (đục lỗ ở giữa)</p>
+                                        </div>
+                                        <button type="button" class="secondary-mini-btn" id="btnTriggerCustomFrameFile">
+                                            <i class="fas fa-folder-open"></i> Chọn ảnh khung
+                                        </button>
+                                    </div>
+
+                                    <div id="qrCustomControlsBody" class="qr-custom-controls hidden">
+                                        <div class="qr-drag-tip">
+                                            <i class="fas fa-hand-pointer"></i>
+                                            <span><strong>Mẹo:</strong> Kéo trực tiếp mã QR trên ảnh xem trước bên phải để di chuyển (tự hút căn giữa), hoặc kéo <strong>chấm hồng góc dưới-phải</strong> để chỉnh to/nhỏ!</span>
+                                        </div>
+
+                                        <!-- Quick Align Buttons -->
+                                        <div class="qr-align-bar">
+                                            <button type="button" class="pill-btn" id="btnQrCenterBoth" title="Đặt QR chính giữa khung ảnh"><i class="fas fa-crosshairs"></i> Chính giữa</button>
+                                            <button type="button" class="pill-btn" id="btnQrCenterX" title="Căn giữa theo chiều ngang"><i class="fas fa-arrows-left-right"></i> Giữa ngang</button>
+                                            <button type="button" class="pill-btn" id="btnQrCenterY" title="Căn giữa theo chiều dọc"><i class="fas fa-arrows-up-down"></i> Giữa dọc</button>
+                                            <button type="button" class="pill-btn" id="btnQrResetPos" title="Đặt lại vị trí & kích thước mặc định"><i class="fas fa-rotate-left"></i> Đặt lại</button>
+                                        </div>
+
+                                        <!-- Layer Mode (Above JPG vs Behind Transparent PNG) -->
+                                        <div class="form-group" style="margin-top: 12px; margin-bottom: 12px;">
+                                            <label><i class="fas fa-layer-group"></i> Thứ tự lớp QR trên khung ảnh</label>
+                                            <div class="qr-ratio-pills" id="qrLayerModePills">
+                                                <button type="button" class="pill-btn active" data-qr-layer="above">QR nằm TRÊN ảnh (JPG / PNG)</button>
+                                                <button type="button" class="pill-btn" data-qr-layer="behind">QR nằm DƯỚI khung PNG trong suốt</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Precision Sliders -->
+                                        <div class="qr-sliders-grid">
+                                            <div class="form-group">
+                                                <label for="qrCustomScale">Kích thước QR: <strong id="qrCustomScaleVal">42%</strong></label>
+                                                <input type="range" id="qrCustomScale" min="14" max="82" value="42" class="portrait-range">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="qrCustomRadius">Bo góc viền trắng: <strong id="qrCustomRadiusVal">18px</strong></label>
+                                                <input type="range" id="qrCustomRadius" min="0" max="44" value="18" class="portrait-range">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="qrCustomX">Vị trí ngang (X): <strong id="qrCustomXVal">50%</strong></label>
+                                                <input type="range" id="qrCustomX" min="5" max="95" value="50" class="portrait-range">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="qrCustomY">Vị trí dọc (Y): <strong id="qrCustomYVal">50%</strong></label>
+                                                <input type="range" id="qrCustomY" min="5" max="95" value="50" class="portrait-range">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="qrCustomRot">Góc xoay nhẹ: <strong id="qrCustomRotVal">0°</strong></label>
+                                                <input type="range" id="qrCustomRot" min="-30" max="30" value="0" class="portrait-range">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="qrCustomPad">Viền trắng bảo vệ QR: <strong id="qrCustomPadVal">8%</strong></label>
+                                                <input type="range" id="qrCustomPad" min="3" max="16" value="8" class="portrait-range">
+                                            </div>
+                                        </div>
+
+                                        <div class="qr-custom-toggles">
+                                            <label class="toggle-switch-row">
+                                                <input type="checkbox" id="qrCustomWhiteBg">
+                                                <span>Thêm nền trắng lót dưới QR <small style="color: var(--text-muted);">(mặc định QR nền trong suốt PNG)</small></span>
+                                            </label>
+                                            <label class="toggle-switch-row">
+                                                <input type="checkbox" id="qrCustomShadow">
+                                                <span>Đổ bóng nhẹ cho QR</span>
+                                            </label>
+                                            <label class="toggle-switch-row">
+                                                <input type="checkbox" id="qrCustomShowCaption">
+                                                <span>Chèn thêm dòng chữ ghi chú dưới QR</span>
+                                            </label>
+                                        </div>
+
+                                        <div id="qrCustomCaptionColorRow" class="form-group hidden" style="margin-top: 8px; margin-bottom: 0;">
+                                            <label for="qrCustomCaptionColor">Màu chữ ghi chú trên khung ảnh</label>
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                <input type="color" id="qrCustomCaptionColor" value="#ffffff" style="width: 44px; height: 34px; border: none; border-radius: 8px; cursor: pointer; background: transparent;">
+                                                <span style="font-size: 0.78rem; color: var(--text-secondary);">Chọn màu tương phản với nền ảnh của bạn</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="qr-customize-strip">
-                                    <div class="form-group">
-                                        <label for="qrStep2Caption"><i class="fas fa-pen"></i> Sửa nhanh dòng chữ dưới mã QR</label>
+                                    <div class="form-group" id="qrStep2CaptionGroup">
+                                        <label for="qrStep2Caption"><i class="fas fa-pen"></i> Dòng chữ ghi chú dưới mã QR</label>
                                         <input type="text" id="qrStep2Caption" maxlength="65" placeholder="VD: Chúc mừng năm mới! / Mở thiệp sinh nhật">
                                     </div>
 
@@ -896,8 +993,8 @@
                                             <label><i class="fas fa-palette"></i> Màu mã QR (tương phản cao)</label>
                                             <div class="qr-color-swatches" id="qrColorSwatches"></div>
                                         </div>
-                                        <div class="form-group" style="margin-bottom: 0;">
-                                            <label><i class="fas fa-expand"></i> Tỉ lệ ảnh xuất PNG</label>
+                                        <div class="form-group" id="qrPresetRatioGroup" style="margin-bottom: 0;">
+                                            <label><i class="fas fa-expand"></i> Tỉ lệ khung mẫu PNG</label>
                                             <div class="qr-ratio-pills" id="qrRatioPills">
                                                 <button type="button" class="pill-btn active" data-qr-ratio="portrait">4:5 (1080×1350)</button>
                                                 <button type="button" class="pill-btn" data-qr-ratio="square">1:1 (1080×1080)</button>
@@ -907,11 +1004,11 @@
                                 </div>
                             </div>
 
-                            <!-- Right: Crisp Live Preview & Export Actions -->
+                            <!-- Right: Interactive Live Preview Canvas & Export Actions -->
                             <div class="qr-preview-panel">
                                 <div class="qr-preview-header">
-                                    <span id="qrActiveFrameLabel"><i class="fas fa-sparkles"></i> Cổ điển Đỏ – Xanh thông</span>
-                                    <span class="live-dot">LIVE</span>
+                                    <span id="qrActiveFrameLabel"><i class="fas fa-sparkles"></i> Noel 3D Cây Thông Vàng</span>
+                                    <span class="live-dot" id="qrPreviewModeBadge">LIVE</span>
                                 </div>
 
                                 <div class="qr-preview-canvas-wrap">
@@ -921,11 +1018,11 @@
                                 <div class="qr-export-actions">
                                     <button type="button" class="primary-cta-btn compact-btn cta-qr-studio" id="btnDownloadFramedQr">
                                         <i class="fas fa-download"></i>
-                                        <span>Tải ảnh khung + mã QR (PNG)</span>
+                                        <span id="qrDownloadBtnLabel">Tải ảnh khung + mã QR (PNG)</span>
                                     </button>
                                     <div class="qr-export-secondary">
-                                        <button type="button" class="outline-btn compact-outline-btn" id="btnDownloadRawQr">
-                                            <i class="fas fa-qrcode"></i> Tải riêng mã QR
+                                        <button type="button" class="outline-btn compact-outline-btn" id="btnDownloadRawQr" title="Tải riêng mã QR PNG phông nền trong suốt">
+                                            <i class="fas fa-qrcode"></i> Tải QR PNG trong suốt
                                         </button>
                                         <button type="button" class="outline-btn compact-outline-btn" id="btnCopyStudioQrUrl">
                                             <i class="fas fa-copy"></i> Copy Link
