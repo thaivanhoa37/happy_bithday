@@ -288,6 +288,10 @@ const Stage = (function StageFactory(window, document, Ticker) {
 	};
 	// handle interaction
 	Stage.mouseHandler = function mouseHandler(evt) {
+		// Ignore pointer events on HUD controls / modals so buttons don't double-fire on canvas
+		if (evt.target && evt.target.closest && evt.target.closest(".controls, .menu, .help-modal, .fw-toast, .fw-title-pill, .fw-dock, .fw-composer, .fw-countdown-overlay")) {
+			return;
+		}
 		// Prevent mouse events from firing immediately after touch events
 		if (Date.now() - lastTouchTimestamp < 500) {
 			return;
@@ -306,6 +310,9 @@ const Stage = (function StageFactory(window, document, Ticker) {
 		});
 	};
 	Stage.touchHandler = function touchHandler(evt) {
+		if (evt.target && evt.target.closest && evt.target.closest(".controls, .menu, .help-modal, .fw-toast, .fw-title-pill, .fw-dock, .fw-composer, .fw-countdown-overlay")) {
+			return;
+		}
 		lastTouchTimestamp = Date.now();
 
 		// Set generic event type

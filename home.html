@@ -1,69 +1,184 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 
 <head>
     <meta charset="utf-8">
-    <title>Happy Birthday</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chúc Mừng Sinh Nhật ✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/home.css">
 </head>
 
 <body>
-    <!-- Overlay yêu cầu xoay ngang điện thoại -->
+    <!-- Dismissible Portrait Orientation Hint for Small Mobile Screens -->
     <div class="rotate-overlay" id="rotateOverlay">
         <div class="rotate-content">
             <div class="rotate-icon">📱</div>
             <div class="rotate-arrow">↻</div>
-            <p>Vui lòng xoay ngang điện thoại<br>để xem nội dung</p>
+            <h3>Xoay ngang để trải nghiệm đã mắt hơn!</h3>
+            <p>Hiệu ứng chữ hạt & trái tim sẽ hiển thị rộng và đẹp nhất ở màn hình ngang.</p>
+            <button type="button" class="rotate-dismiss-btn" id="dismissRotateBtn">
+                Vẫn xem màn hình dọc
+            </button>
         </div>
     </div>
 
+    <!-- Background Rain Matrix Canvas -->
     <canvas id="rainCanvas"></canvas>
+
+    <!-- Floating Sparkles / Snowflakes -->
+    <div class="snowflakes" id="snowflakes" aria-hidden="true"></div>
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confettiCanvas"></canvas>
 
     <!-- Audio Element -->
     <audio id="backgroundMusic" loop preload="auto"></audio>
 
-    <!-- Letter/Envelope Button -->
-    <a href="HappyNewYeah/index.html" class="letter-btn" id="letterBtn" title="Mở bức thư">
-        <i class="fas fa-envelope"></i>
-    </a>
+    <!-- Top Floating Glass HUD -->
+    <header class="hud-bar" id="hudBar">
+        <div class="hud-group hud-left">
+            <button type="button" class="hud-btn hud-btn-accent" id="cardBtn" title="Mở thiệp sinh nhật & thổi nến">
+                <i class="fas fa-envelope-open-text"></i>
+                <span class="hud-label">Thiệp & Nến</span>
+            </button>
+            <a href="HappyNewYeah/index.html" class="hud-btn hud-btn-firework" id="letterBtn" title="Mở màn pháo hoa đặc biệt">
+                <i class="fas fa-fire-flame-curved"></i>
+                <span class="hud-label">Pháo Hoa</span>
+            </a>
+        </div>
 
-    <!-- Music Control -->
-    <div class="music-control" id="musicControl">
-        <i class="fas fa-music"></i>
-        <span id="musicStatus">Nhạc đang phát</span>
+        <div class="hud-group hud-right">
+            <button type="button" class="hud-btn music-control" id="musicControl" title="Bật / Tắt nhạc nền">
+                <span class="eq-bars" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </span>
+                <i class="fas fa-music music-icon-fallback"></i>
+                <span id="musicStatus" class="hud-label">Nhạc nền</span>
+            </button>
+            <button type="button" class="hud-btn hud-icon-only" id="confettiBtn" title="Bắn pháo giấy chúc mừng">
+                <i class="fas fa-wand-magic-sparkles"></i>
+            </button>
+            <button type="button" class="hud-btn hud-icon-only" id="skipHeartBtn" title="Chuyển nhanh đến trái tim">
+                <i class="fas fa-heart"></i>
+            </button>
+            <button type="button" class="hud-btn hud-icon-only" id="replayBtn" title="Xem lại từ đầu">
+                <i class="fas fa-rotate-right"></i>
+            </button>
+            <button type="button" class="hud-btn hud-icon-only" id="fullscreenBtn" title="Toàn màn hình">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Welcome Gift Splash Veil (ensures crisp audio autoplay & full countdown visibility) -->
+    <div class="gift-overlay" id="giftOverlay">
+        <div class="gift-card">
+            <div class="gift-avatar-ring" id="giftAvatarRing">
+                <img id="giftAvatarImg" class="hidden" alt="Ảnh sinh nhật">
+                <span class="gift-emoji" id="giftEmoji">🎁</span>
+            </div>
+            <p class="gift-kicker" id="giftKicker">Đang chuẩn bị món quà đặc biệt...</p>
+            <h1 class="gift-recipient" id="giftRecipient">Chúc Mừng Sinh Nhật</h1>
+            <p class="gift-meta" id="giftMeta"></p>
+
+            <button type="button" class="open-gift-btn" id="openGiftBtn" disabled>
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Đang tải dữ liệu...</span>
+            </button>
+            <button type="button" class="open-silent-btn hidden" id="openSilentBtn">
+                Mở không bật nhạc
+            </button>
+        </div>
     </div>
 
-    <!-- Tap Instruction -->
-    <div class="tap-instruction" id="tapInstruction">
-        <i class="fas fa-hand-pointer"></i><br>
-        Chạm vào màn hình để phát nhạc
+    <!-- Heart Finale Center Wish Carousel -->
+    <div class="heart-wish-stage hidden" id="heartWishStage">
+        <div class="heart-wish-card">
+            <p class="heart-wish-text" id="heartWishText"></p>
+            <div class="heart-wish-nav" id="heartWishNav">
+                <button type="button" class="wish-nav-btn" id="prevWishBtn" aria-label="Lời chúc trước">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span class="wish-counter" id="wishCounter">1 / 1</span>
+                <button type="button" class="wish-nav-btn" id="nextWishBtn" aria-label="Lời chúc tiếp">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- Floating Elements -->
-    <!-- Floating Elements -->
-    <div class="snowflakes" id="snowflakes"></div>
+    <!-- Interactive Birthday Card, Secret Letter & Blow Candles Modal -->
+    <div class="card-modal hidden" id="birthdayCardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+        <div class="card-modal-backdrop" id="cardModalBackdrop"></div>
+        <div class="card-modal-dialog">
+            <button type="button" class="card-modal-close" id="closeCardModalBtn" aria-label="Đóng thiệp">
+                <i class="fas fa-xmark"></i>
+            </button>
 
-    <!-- Firebase SDK -->
+            <div class="card-hero">
+                <div class="card-avatar" id="cardAvatarWrap">
+                    <img id="cardAvatarImg" class="hidden" alt="Ảnh kỷ niệm">
+                    <span id="cardAvatarFallback">🎂</span>
+                </div>
+                <span class="card-badge" id="cardAgeBadge">HAPPY 22+</span>
+                <h2 id="cardModalTitle">Chúc Mừng Sinh Nhật</h2>
+                <p class="card-date-line" id="cardDateLine"></p>
+            </div>
+
+            <!-- Interactive Blow-Out Candles Cake Widget -->
+            <div class="cake-widget" id="cakeWidget">
+                <div class="mini-cake" id="miniCake" role="button" tabindex="0" title="Nhấn để thổi nến!">
+                    <div class="candles-row">
+                        <div class="candle"><span class="flame"></span><span class="smoke"></span></div>
+                        <div class="candle"><span class="flame"></span><span class="smoke"></span></div>
+                        <div class="candle"><span class="flame"></span><span class="smoke"></span></div>
+                    </div>
+                    <div class="cake-icing"></div>
+                    <div class="cake-body"></div>
+                    <div class="cake-plate"></div>
+                </div>
+                <p class="cake-status" id="cakeStatus">Nhắm mắt ước một điều thật đẹp rồi thổi nến nhé ✨</p>
+                <button type="button" class="blow-candle-btn" id="blowCandleBtn">
+                    <i class="fas fa-wind"></i> Thổi nến & Ước nguyện!
+                </button>
+            </div>
+
+            <!-- Secret Letter (only shown if creator provided one) -->
+            <div class="secret-letter-box hidden" id="secretLetterBox">
+                <h3><i class="fas fa-feather-pointed"></i> Bức thư bí mật gửi bạn</h3>
+                <p class="secret-letter-content" id="secretLetterContent"></p>
+            </div>
+
+            <!-- All Wishes List -->
+            <div class="card-wishes-box" id="cardWishesBox">
+                <h3><i class="fas fa-heart"></i> Những lời chúc dành cho bạn</h3>
+                <ul id="cardWishesList"></ul>
+            </div>
+
+            <div class="card-modal-footer">
+                <a href="HappyNewYeah/index.html" class="card-firework-cta" id="cardFireworkLink">
+                    <i class="fas fa-fire-flame-curved"></i> Mở Màn Pháo Hoa Rực Rỡ
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subtle Floating Status Toast -->
+    <div class="home-toast hidden" id="homeToast" aria-live="polite"></div>
+
+    <!-- Firebase SDK + Shared Config + Themes + Birthday Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyAIR8Yor7nuBf1KB7fV3gJEnSO25L0p9Y0",
-            authDomain: "happy-birthday-9cff4.firebaseapp.com",
-            databaseURL: "https://happy-birthday-9cff4-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "happy-birthday-9cff4",
-            storageBucket: "happy-birthday-9cff4.firebasestorage.app",
-            messagingSenderId: "110574701082",
-            appId: "1:110574701082:web:ca30d7244c8c8010bf5fa3"
-        };
-        firebase.initializeApp(firebaseConfig);
-        window.db = firebase.database();
-    </script>
-
+    <script src="js/firebase-config.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/media-player.js"></script>
     <script src="js/home.js"></script>
-    <script src="js/home-animation.js"></script>
     <script src="js/home-effects.js"></script>
+    <script src="js/home-animation.js"></script>
 </body>
 
 </html>

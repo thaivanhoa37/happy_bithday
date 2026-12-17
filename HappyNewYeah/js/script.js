@@ -63,95 +63,151 @@ const trailsStage = new Stage("trails-canvas");
 const mainStage = new Stage("main-canvas");
 const stages = [trailsStage, mainStage];
 
-const randomWords = [""];
+const CURRENT_YEAR = new Date().getFullYear();
+let randomWords = [String(CURRENT_YEAR), "HAPPY", "LOVE"];
 const wordDotsMap = {};
-randomWords.forEach((word) => {
-	wordDotsMap[word] = MyMath.literalLattice(word, 3, "Gabriola,华文琥珀", "90px");
-});
+let portraitFireworks = [];
+let portraitFireworkIndex = 0;
+let portraitAutoTimerId = null;
+const portraitRockets = [];
+const portraitParticles = [];
 
-// Ảnh dùng cho hiệu ứng nổ (hiển thị hình ảnh ngẫu nhiên tại điểm nổ)
-// Mặc định - sẽ được ghi đè nếu có dữ liệu từ Firebase
-let imageSources = [
-	"./images/image1.jpeg",
-	"./images/image2.jpeg",
-	"./images/image3.jpeg",
-	"./images/image4.jpeg",
-	"./images/image5.jpeg",
-];
+// Ảnh dùng cho hiệu ứng nổ & bay lên (sẽ được tải từ Firebase hoặc bản nháp local)
+let imageSources = [];
 
-// Lời chúc mặc định - sẽ được ghi đè nếu có dữ liệu từ Firebase
+// Lời chúc mặc định - năm tự động theo hiện tại, sẽ được ghi đè nếu có dữ liệu từ Firebase
 let WISH_MESSAGES = [
-	"Chúc mừng năm mới 2025! 🎆",
-	"An khang thịnh vượng! ✨",
-	"Vạn sự như ý! 🌟",
-	"Năm mới bình an! ❤️",
-	"Sức khỏe dồi dào! 💪",
-	"Hạnh phúc tràn đầy! 😊",
+	`Chúc mừng năm mới ${CURRENT_YEAR}! 🎆`,
+	"An khang thịnh vượng — Vạn sự như ý! ✨",
+	"Sức khỏe dồi dào, bình an trọn vẹn! 🌟",
+	"Mọi điều ước đêm nay đều thành hiện thực! 💖",
+	"Hạnh phúc tràn đầy, tỏa sáng rực rỡ! 🎉",
 ];
 
-// Video từ Catbox.moe - sẽ được ghi đè nếu có dữ liệu từ Firebase
+// Video từ Catbox.moe / MP4 - sẽ được ghi đè nếu có dữ liệu từ Firebase
 let videoSources = [];
+let customFireworkTitle = "";
+let fireworkExtraConfig = {
+	skyTheme: "midnight",
+	defaultShell: "Random",
+	countdownMode: "none",
+	countdownTarget: null,
+	openingSalvo: true,
+	musicUrl: null,
+	musicStartSeconds: 0,
+};
 
 // Flag để biết đã load xong Firebase data chưa
 let firebaseDataLoaded = false;
 
-// Hàm load dữ liệu từ Firebase
-async function loadFireworkDataFromFirebase() {
-	try {
-		const urlParams = new URLSearchParams(window.location.search);
-		const firebaseId = urlParams.get('id');
-
-		if (!firebaseId) {
-			console.log('[HappyNewYear] Không có ID trong URL, dùng dữ liệu mặc định');
-			return false;
-		}
-
-		console.log('[HappyNewYear] Đang tải dữ liệu từ Firebase với ID:', firebaseId);
-
-		const snapshot = await window.db.ref('fireworks/' + firebaseId).once('value');
-		const data = snapshot.val();
-
-		if (!data) {
-			console.log('[HappyNewYear] Không tìm thấy dữ liệu với ID:', firebaseId);
-			return false;
-		}
-
-		console.log('[HappyNewYear] Đã tải dữ liệu từ Firebase:', data);
-
-		// Ghi đè lời chúc nếu có
-		if (data.wishes && Array.isArray(data.wishes) && data.wishes.length > 0) {
-			WISH_MESSAGES = data.wishes;
-			console.log('[HappyNewYear] Đã cập nhật', data.wishes.length, 'lời chúc từ Firebase');
-		}
-
-		// Ghi đè ảnh nếu có
-		if (data.images && Array.isArray(data.images) && data.images.length > 0) {
-			imageSources = data.images;
-			console.log('[HappyNewYear] Đã cập nhật', data.images.length, 'ảnh từ Firebase');
-		}
-
-		// Ghi đè video nếu có
-		if (data.videos && Array.isArray(data.videos) && data.videos.length > 0) {
-			videoSources = data.videos;
-			console.log('[HappyNewYear] Đã cập nhật', data.videos.length, 'video từ Firebase');
-		}
-
-		firebaseDataLoaded = true;
-		return true;
-
-	} catch (error) {
-		console.error('[HappyNewYear] Lỗi khi tải dữ liệu từ Firebase:', error);
-		return false;
+function applyCustomFireworkTitle(title) {
+	if (!title || !String(title).trim()) return;
+	customFireworkTitle = String(title).trim();
+	document.title = customFireworkTitle;
+	const pill = document.getElementById("fwTitlePill");
+	if (pill) {
+		pill.textContent = customFireworkTitle;
+		pill.classList.remove("remove");
 	}
 }
 
-// Load dữ liệu Firebase khi trang được tải (async)
-loadFireworkDataFromFirebase().then(loaded => {
-	if (loaded) {
-		// Preload lại ảnh mới từ Firebase
-		preloadImages();
+// Chế độ CHỈ XEM khi mở link pháo hoa chia sẻ (?id=... hoặc ?view=1):
+// Ẩn nút về Studio và ẩn thanh tự viết/thả lời chúc để người nhận chỉ xem nội dung người tạo gửi.
+const FW_URL_PARAMS = new URLSearchParams(window.location.search);
+const FW_IS_SHARED_VIEW = Boolean(FW_URL_PARAMS.get("id") || FW_URL_PARAMS.get("view") === "1");
+
+function applyFireworkReadOnlyMode() {
+	if (!FW_IS_SHARED_VIEW) return;
+	document.getElementById("fwStudioHomeBtn")?.remove();
+	document.querySelector(".composer-toggle-btn")?.remove();
+	document.getElementById("fwComposerBar")?.remove();
+}
+applyFireworkReadOnlyMode();
+
+// Hàm load dữ liệu từ Firebase hoặc bản nháp local (?preview=local)
+async function loadFireworkDataFromFirebase() {
+	try {
+		const urlParams = new URLSearchParams(window.location.search);
+		const firebaseId = urlParams.get("id");
+		const previewMode = urlParams.get("preview");
+
+		if (previewMode === "local") {
+			const localTitle = localStorage.getItem("happynewyear_title") || "";
+			const localWishes = JSON.parse(localStorage.getItem("happynewyear_wishes") || "[]").filter(Boolean);
+			const localImages = JSON.parse(localStorage.getItem("happynewyear_images") || "[]").filter(
+				(u) => u && !u.startsWith("data:image")
+			);
+			const localVideos = JSON.parse(localStorage.getItem("happynewyear_videos") || "[]").filter(Boolean);
+			const localCfg = JSON.parse(localStorage.getItem("happynewyear_config_v2") || "{}");
+
+			if (localTitle) applyCustomFireworkTitle(localTitle);
+			if (localWishes.length > 0) WISH_MESSAGES = localWishes;
+			if (localImages.length > 0) imageSources = localImages;
+			if (localVideos.length > 0) videoSources = localVideos;
+			if (Array.isArray(localCfg.skyWords) && localCfg.skyWords.length > 0) {
+				randomWords = localCfg.skyWords;
+			}
+			if (Array.isArray(localCfg.portraitFireworks) && localCfg.portraitFireworks.length > 0) {
+				portraitFireworks = localCfg.portraitFireworks;
+			}
+			fireworkExtraConfig = Object.assign({}, fireworkExtraConfig, {
+				skyTheme: localCfg.skyTheme || "midnight",
+				defaultShell: localCfg.defaultShell || "Random",
+				countdownMode: localCfg.countdownMode || "none",
+				countdownTarget: localCfg.countdownTarget || null,
+				openingSalvo: localCfg.openingSalvo !== false,
+				musicUrl: localCfg.musicUrl || null,
+				musicStartSeconds: Number(localCfg.musicStartSeconds) || 0,
+			});
+			firebaseDataLoaded = true;
+			return true;
+		}
+
+		if (!firebaseId || !window.db) {
+			return false;
+		}
+
+		// Giới hạn thời gian chờ 4 giây để không treo màn hình loading
+		const snapshot = await Promise.race([
+			window.db.ref("fireworks/" + firebaseId).once("value"),
+			new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase timeout")), 4000)),
+		]);
+		const data = snapshot.val();
+
+		if (!data) {
+			console.warn("[Firework] Không tìm thấy dữ liệu với ID:", firebaseId);
+			return false;
+		}
+
+		if (data.title) applyCustomFireworkTitle(data.title);
+		if (data.wishes && Array.isArray(data.wishes) && data.wishes.length > 0) WISH_MESSAGES = data.wishes;
+		if (data.images && Array.isArray(data.images) && data.images.length > 0) imageSources = data.images;
+		if (data.videos && Array.isArray(data.videos) && data.videos.length > 0) videoSources = data.videos;
+		if (Array.isArray(data.skyWords) && data.skyWords.length > 0) randomWords = data.skyWords;
+		if (data.portraitFireworks) {
+			const pfList = Array.isArray(data.portraitFireworks)
+				? data.portraitFireworks
+				: Object.values(data.portraitFireworks);
+			if (pfList.length > 0) portraitFireworks = pfList.filter((item) => item && item.d);
+		}
+
+		fireworkExtraConfig = Object.assign({}, fireworkExtraConfig, {
+			skyTheme: data.skyTheme || "midnight",
+			defaultShell: data.defaultShell || "Random",
+			countdownMode: data.countdownMode || "none",
+			countdownTarget: data.countdownTarget || null,
+			openingSalvo: data.openingSalvo !== false,
+			musicUrl: data.musicUrl || null,
+			musicStartSeconds: Number(data.musicStartSeconds) || 0,
+		});
+
+		firebaseDataLoaded = true;
+		return true;
+	} catch (error) {
+		console.error("[Firework] Lỗi khi tải dữ liệu:", error);
+		return false;
 	}
-});
+}
 const loadedImages = [];
 const imageBursts = [];
 // Sau 10s kể từ khi bắt đầu show mới cho phép xuất hiện ảnh trong pháo
@@ -450,55 +506,60 @@ const finaleSelector = () => store.state.config.finale;
 const skyLightingSelector = () => +store.state.config.skyLighting;
 const scaleFactorSelector = () => store.state.config.scaleFactor;
 
-// Help Content
+// Help Content (Vietnamese)
 const helpContent = {
+	skyTheme: {
+		header: "Khung cảnh bầu trời",
+		body: "Thay đổi không gian bầu trời đêm phía sau màn pháo hoa (Đêm Sao, Đêm Phố Thị có đường chân trời ánh đèn, Bắc Cực Quang, Đêm Hoa Anh Đào, Dạ Tiệc Hoàng Kim).",
+	},
 	shellType: {
-		header: "烟花类型",
-		body: "你要放的烟花的类型，选择“随机（Random）”可以获得非常好的体验！",
+		header: "Loại pháo hoa",
+		body: "Chọn kiểu dáng pháo hoa sẽ bắn lên bầu trời. Chọn “Random” để hòa trộn đa dạng các hiệu ứng đẹp mắt nhất!",
 	},
 	shellSize: {
-		header: "烟花大小",
-		body: "烟花越大绽放范围就越大，但是烟花越大，设备所需的性能也会增多，大的烟花可能导致你的设备卡顿。",
+		header: "Kích thước pháo hoa",
+		body: "Kích thước càng lớn thì vùng nổ càng hoành tráng, tuy nhiên sẽ cần thiết bị mạnh hơn để giữ khung hình mượt mà.",
 	},
 	quality: {
-		header: "画质",
-		body: "如果动画运行不流畅，你可以试试降低画质。画质越高，烟花绽放后的火花数量就越多，但高画质可能导致你的设备卡顿。",
+		header: "Chất lượng đồ họa",
+		body: "Nếu thấy giật lag trên điện thoại, hãy giảm chất lượng xuống “Thấp” hoặc “Bình thường”. Chế độ “Cao” tạo nhiều tia sáng rực rỡ nhất.",
 	},
 	skyLighting: {
-		header: "照亮天空",
-		body: "烟花爆炸时，背景会被照亮。如果你的屏幕看起来太亮了，可以把它改成“暗”或者“不”。",
+		header: "Độ sáng bầu trời",
+		body: "Điều chỉnh mức độ ánh sáng phản chiếu lên nền trời đêm mỗi khi pháo hoa bung nở.",
 	},
 	scaleFactor: {
-		header: "缩放",
-		body: "使你与烟花离得更近或更远。对于较大的烟花，你可以选择更小的缩放值，尤其是在手机或平板电脑上。",
+		header: "Tỷ lệ thu phóng",
+		body: "Phóng to hoặc thu nhỏ góc nhìn toàn cảnh pháo hoa. Hữu ích khi xem trên màn hình lớn hoặc điện thoại.",
 	},
 	wordShell: {
-		header: "文字烟花",
-		body: "开启后，会出现烟花形状的文字。例如：新年快乐、心想事成等等",
+		header: "Pháo hoa chữ",
+		body: "Cho phép xen kẽ những quả pháo hoa bung nổ thành hình chữ nghệ thuật trên bầu trời.",
 	},
 	autoLaunch: {
-		header: "自动放烟花",
-		body: "开启后你就可以坐在你的设备屏幕前面欣赏烟花了，你也可以关闭它，但关闭后你就只能通过点击屏幕的方式来放烟花。",
+		header: "Tự động bắn pháo",
+		body: "Khi bật, pháo hoa sẽ tự động bắn liên tục. Nếu tắt, bạn có thể tự chạm vào bất kỳ điểm nào trên bầu trời để bắn pháo thủ công.",
 	},
 	finaleMode: {
-		header: "同时放更多的烟花",
-		body: "可以在同一时间自动放出更多的烟花（但需要开启先开启“自动放烟花”）。",
+		header: "Bắn liên hoàn cực đại",
+		body: "Tăng cường mật độ bắn nhiều quả pháo cùng lúc như màn kết thúc đại tiệc (cần bật Tự động bắn pháo).",
 	},
 	hideControls: {
-		header: "隐藏控制按钮",
-		body: "隐藏屏幕顶部的按钮。如果你要截图，或者需要一个无缝的体验，你就可以将按钮隐藏，隐藏按钮后你仍然可以在右上角打开设置。",
+		header: "Ẩn thanh điều khiển",
+		body: "Ẩn thanh công cụ phía trên để ngắm trọn bầu trời đêm. Di chuột lên mép trên màn hình để hiện lại.",
 	},
 	fullscreen: {
-		header: "全屏",
-		body: "切换至全屏模式",
+		header: "Toàn màn hình",
+		body: "Chuyển đổi chế độ hiển thị tràn viền toàn màn hình.",
 	},
 	longExposure: {
-		header: "保留烟花的火花",
-		body: "可以保留烟花留下的火花",
+		header: "Lưu vệt sáng dài",
+		body: "Giữ lại vệt sáng phơi sáng lâu trên bầu trời giống kỹ thuật chụp ảnh pháo hoa chuyên nghiệp.",
 	},
 };
 
 const nodeKeyToHelpKey = {
+	skyThemeLabel: "skyTheme",
 	shellTypeLabel: "shellType",
 	shellSizeLabel: "shellSize",
 	qualityLabel: "quality",
@@ -516,15 +577,45 @@ const nodeKeyToHelpKey = {
 const appNodes = {
 	stageContainer: ".stage-container",
 	canvasContainer: ".canvas-container",
+	skyBackdrop: "#skyBackdrop",
+	skyThemeSelect: "#skyThemeSelect",
+	skyThemeLabel: ".sky-theme-label",
 	wishesLayer: "#wishes-layer",
 	controls: ".controls",
+	fwDock: "#fwDock",
+	fwComposerBar: "#fwComposerBar",
+	fwLiveWishForm: "#fwLiveWishForm",
+	fwLiveWishInput: "#fwLiveWishInput",
+	fwComposerClose: "#fwComposerClose",
+	fwCountdownOverlay: "#fwCountdownOverlay",
+	fwCountdownKicker: "#fwCountdownKicker",
+	fwCountdownDisplay: "#fwCountdownDisplay",
+	fwCountdownSub: "#fwCountdownSub",
+	fwCountdownSkipBtn: "#fwCountdownSkipBtn",
 	menu: ".menu",
 	menuInnerWrap: ".menu__inner-wrap",
 	pauseBtn: ".pause-btn",
 	pauseBtnSVG: ".pause-btn use",
 	soundBtn: ".sound-btn",
 	soundBtnSVG: ".sound-btn use",
+	fwMusicBtn: ".fw-music-btn",
 	stopWishesBtn: ".stop-wishes-btn",
+	salvoBtn: ".salvo-btn",
+	wordBurstBtn: ".word-burst-btn",
+	portraitBurstBtn: ".portrait-burst-btn",
+	composerToggleBtn: ".composer-toggle-btn",
+	quickShellBtn: ".quick-shell-btn",
+	quickShellLabel: "#quickShellLabel",
+	skyCycleBtn: ".sky-cycle-btn",
+	skyCycleLabel: "#skyCycleLabel",
+	countdownDemoBtn: ".countdown-demo-btn",
+	reset3dBtn: ".reset-3d-btn",
+	snapshotBtn: ".snapshot-btn",
+	fullscreenHudBtn: ".fullscreen-hud-btn",
+	settingsBtn: ".settings-btn",
+	closeMenuBtn: ".close-menu-btn",
+	fwLoading: "#fwLoading",
+	fwToast: "#fwToast",
 	shellType: ".shell-type",
 	shellTypeLabel: ".shell-type-label",
 	shellSize: ".shell-size", //烟花大小
@@ -577,12 +668,14 @@ function renderApp(state) {
 	appNodes.soundBtnSVG.setAttribute("href", soundBtnIcon);
 	appNodes.soundBtnSVG.setAttribute("xlink:href", soundBtnIcon);
 	appNodes.controls.classList.toggle("hide", state.menuOpen || state.config.hideControls);
+	appNodes.fwDock?.classList.toggle("hide", state.menuOpen || state.config.hideControls);
 	appNodes.canvasContainer.classList.toggle("blur", state.menuOpen);
 	appNodes.menu.classList.toggle("hide", !state.menuOpen);
 	appNodes.finaleModeFormOption.style.opacity = state.config.autoLaunch ? 1 : 0.32;
 
 	appNodes.quality.value = state.config.quality;
 	appNodes.shellType.value = state.config.shell;
+	if (appNodes.quickShellLabel) appNodes.quickShellLabel.textContent = state.config.shell;
 	appNodes.shellSize.value = state.config.size;
 	appNodes.wordShell.checked = state.config.wordShell;
 	appNodes.autoLaunch.checked = state.config.autoLaunch;
@@ -629,307 +722,24 @@ function handleStateChange(state, prevState) {
 
 store.subscribe(handleStateChange);
 
-// ===== LỜI CHÚC BAY TRÊN TRỜI (OVERLAY TRÊN CANVAS) =====
-// (WISH_MESSAGES đã được khai báo ở đầu file và sẽ được ghi đè bởi Firebase)
-
-// Sinh 1 câu chúc bay lên
-function spawnWishMessage() {
-	const layer = appNodes.wishesLayer;
-	if (!layer) return;
-
-	const text = WISH_MESSAGES[(Math.random() * WISH_MESSAGES.length) | 0];
-
-	// Wrapper chịu trách nhiệm animation bay (transform translate)
-	const wrapper = document.createElement("div");
-	wrapper.className = "wish-wrapper wish-animate";
-
-	// Inner là phần text, chịu trách nhiệm xoay / scale bằng tay
-	const inner = document.createElement("div");
-	inner.className = "wish-text";
-	inner.textContent = text;
-	wrapper.appendChild(inner);
-
-	// Vị trí ngang ngẫu nhiên - responsive cho mobile
-	const isMobile = window.innerWidth <= 768;
-	const minX = isMobile ? 10 : 15; // Mobile: rộng hơn một chút
-	const maxX = isMobile ? 90 : 85;
-	const leftPercent = minX + Math.random() * (maxX - minX);
-	wrapper.style.left = leftPercent + "%";
-
-	// Thời gian bay (6–10s)
-	const duration = 6 + Math.random() * 4;
-	wrapper.style.animationDuration = duration + "s";
-
-	// Cho phép thao tác tay trên inner - xoay/thu phóng toàn bộ không gian (3D camera)
-	inner.addEventListener("pointerdown", (e) => {
-		if (isDraggingWish) return; // Tránh nhiều drag cùng lúc
-		isDraggingWish = true;
-		dragStartX = e.clientX;
-		dragStartY = e.clientY;
-		dragStartRotationX = globalWishRotationX;
-		dragStartRotationY = globalWishRotationY;
-		dragStartScale = globalWishScale;
-
-		// Reset vận tốc và tracking
-		velocityX = 0;
-		velocityY = 0;
-		lastMoveX = e.clientX;
-		lastMoveY = e.clientY;
-		lastMoveTime = Date.now();
-
-		// Tắt transition khi đang drag để giảm lag
-		if (appNodes.wishesLayer) {
-			appNodes.wishesLayer.classList.add('dragging');
-		}
-
-		inner.setPointerCapture(e.pointerId);
-		e.stopPropagation();
-		e.preventDefault();
-	});
-
-	inner.addEventListener("pointermove", (e) => {
-		if (!isDraggingWish) return;
-
-		const currentTime = Date.now();
-		const dx = e.clientX - dragStartX;
-		const dy = e.clientY - dragStartY;
-
-		// Tính vận tốc dựa trên sự thay đổi vị trí giữa các frame (giống OrbitControls)
-		if (lastMoveTime > 0) {
-			const deltaTime = Math.max(1, currentTime - lastMoveTime); // Tránh chia cho 0
-			const deltaX = e.clientX - lastMoveX;
-			const deltaY = e.clientY - lastMoveY;
-
-			// Vận tốc tính bằng độ thay đổi góc mỗi frame
-			velocityX = (-deltaY * 0.3) * (16 / deltaTime); // Normalize về 60fps
-			velocityY = (deltaX * 0.3) * (16 / deltaTime);
-		}
-
-		lastMoveX = e.clientX;
-		lastMoveY = e.clientY;
-		lastMoveTime = currentTime;
-
-		// Xoay theo trục Y (trái phải) khi kéo ngang - giống OrbitControls
-		globalWishRotationY = dragStartRotationY + dx * 0.3;
-		// Xoay theo trục X (lên xuống) khi kéo dọc - giống OrbitControls
-		globalWishRotationX = Math.max(-60, Math.min(60, dragStartRotationX - dy * 0.3));
-
-		// Thu phóng: giảm sensitivity để tránh conflict với xoay
-		globalWishScale = Math.max(0.5, Math.min(2, dragStartScale + dy * -0.002));
-
-		updateGlobalWishTransform();
-	});
-
-	function endDrag(e) {
-		if (!isDraggingWish) return;
-		isDraggingWish = false;
-
-		// Bật lại transition khi kết thúc drag
-		if (appNodes.wishesLayer) {
-			appNodes.wishesLayer.classList.remove('dragging');
-		}
-
-		// Bắt đầu damping animation nếu có vận tốc (giống OrbitControls)
-		if (Math.abs(velocityX) > 0.1 || Math.abs(velocityY) > 0.1) {
-			dampingAnimation();
-		} else {
-			velocityX = 0;
-			velocityY = 0;
-		}
-
-		if (e.pointerId != null) {
-			try {
-				inner.releasePointerCapture(e.pointerId);
-			} catch (err) { }
-		}
-	}
-
-	inner.addEventListener("pointerup", endDrag);
-	inner.addEventListener("pointercancel", endDrag);
-
-	layer.appendChild(wrapper);
-
-	// Xóa DOM sau khi bay xong
-	setTimeout(() => {
-		if (wrapper.parentNode === layer) layer.removeChild(wrapper);
-	}, (duration + 0.5) * 1000);
+// ===== TOAST HELPER =====
+let fwToastTimer = null;
+function showFwToast(message, duration = 2400) {
+	if (!appNodes.fwToast) return;
+	appNodes.fwToast.textContent = message;
+	appNodes.fwToast.classList.add("show");
+	clearTimeout(fwToastTimer);
+	fwToastTimer = setTimeout(() => {
+		appNodes.fwToast.classList.remove("show");
+	}, duration);
 }
 
-// Sinh 1 ảnh bay lên cùng câu chúc
-function spawnWishImage() {
-	const layer = appNodes.wishesLayer;
-	if (!layer) return;
+// ===== LỜI CHÚC BAY TRÊN TRỜI (OVERLAY 3D TRÊN CANVAS) =====
+const WISH_TEXT_VARIANTS = ["", "wish-text--gold", "wish-text--lavender"];
 
-	// Kiểm tra xem có ảnh đã load chưa
-	if (!loadedImages.length) return;
-
-	// Random chọn 1 ảnh từ mảng
-	const img = loadedImages[(Math.random() * loadedImages.length) | 0];
-	if (!img) return;
-
-	// Wrapper chịu trách nhiệm animation bay
-	const wrapper = document.createElement("div");
-	wrapper.className = "wish-image-wrapper wish-animate";
-
-	// Tạo thẻ img
-	const imgElement = document.createElement("img");
-	imgElement.className = "wish-image";
-	imgElement.src = img.src;
-	imgElement.alt = "Wish Image";
-	wrapper.appendChild(imgElement);
-
-	// Vị trí ngang ngẫu nhiên (khác với câu chúc một chút) - responsive cho mobile
-	const isMobile = window.innerWidth <= 768;
-	const minX = isMobile ? 5 : 10; // Mobile: rộng hơn
-	const maxX = isMobile ? 95 : 90;
-	const leftPercent = minX + Math.random() * (maxX - minX);
-	wrapper.style.left = leftPercent + "%";
-
-	// Thời gian bay (6–10s) - tương tự câu chúc
-	const duration = 6 + Math.random() * 4;
-	wrapper.style.animationDuration = duration + "s";
-
-	// Cho phép thao tác tay trên ảnh - xoay/thu phóng toàn bộ không gian (3D camera)
-	imgElement.addEventListener("pointerdown", (e) => {
-		if (isDraggingWish) return; // Tránh nhiều drag cùng lúc
-		isDraggingWish = true;
-		dragStartX = e.clientX;
-		dragStartY = e.clientY;
-		dragStartRotationX = globalWishRotationX;
-		dragStartRotationY = globalWishRotationY;
-		dragStartScale = globalWishScale;
-
-		// Reset vận tốc và tracking
-		velocityX = 0;
-		velocityY = 0;
-		lastMoveX = e.clientX;
-		lastMoveY = e.clientY;
-		lastMoveTime = Date.now();
-
-		// Tắt transition khi đang drag để giảm lag
-		if (appNodes.wishesLayer) {
-			appNodes.wishesLayer.classList.add('dragging');
-		}
-
-		imgElement.setPointerCapture(e.pointerId);
-		e.stopPropagation();
-		e.preventDefault();
-	});
-
-	imgElement.addEventListener("pointermove", (e) => {
-		if (!isDraggingWish) return;
-
-		const currentTime = Date.now();
-		const dx = e.clientX - dragStartX;
-		const dy = e.clientY - dragStartY;
-
-		// Tính vận tốc dựa trên sự thay đổi vị trí giữa các frame (giống OrbitControls)
-		if (lastMoveTime > 0) {
-			const deltaTime = Math.max(1, currentTime - lastMoveTime); // Tránh chia cho 0
-			const deltaX = e.clientX - lastMoveX;
-			const deltaY = e.clientY - lastMoveY;
-
-			// Vận tốc tính bằng độ thay đổi góc mỗi frame
-			velocityX = (-deltaY * 0.3) * (16 / deltaTime); // Normalize về 60fps
-			velocityY = (deltaX * 0.3) * (16 / deltaTime);
-		}
-
-		lastMoveX = e.clientX;
-		lastMoveY = e.clientY;
-		lastMoveTime = currentTime;
-
-		// Xoay theo trục Y (trái phải) khi kéo ngang - giống OrbitControls
-		globalWishRotationY = dragStartRotationY + dx * 0.3;
-		// Xoay theo trục X (lên xuống) khi kéo dọc - giống OrbitControls
-		globalWishRotationX = Math.max(-60, Math.min(60, dragStartRotationX - dy * 0.3));
-
-		// Thu phóng: giảm sensitivity để tránh conflict với xoay
-		globalWishScale = Math.max(0.5, Math.min(2, dragStartScale + dy * -0.002));
-
-		updateGlobalWishTransform();
-	});
-
-	function endDrag(e) {
-		if (!isDraggingWish) return;
-		isDraggingWish = false;
-
-		// Bật lại transition khi kết thúc drag
-		if (appNodes.wishesLayer) {
-			appNodes.wishesLayer.classList.remove('dragging');
-		}
-
-		// Bắt đầu damping animation nếu có vận tốc (giống OrbitControls)
-		if (Math.abs(velocityX) > 0.1 || Math.abs(velocityY) > 0.1) {
-			dampingAnimation();
-		} else {
-			velocityX = 0;
-			velocityY = 0;
-		}
-
-		if (e.pointerId != null) {
-			try {
-				imgElement.releasePointerCapture(e.pointerId);
-			} catch (err) { }
-		}
-	}
-
-	imgElement.addEventListener("pointerup", endDrag);
-	imgElement.addEventListener("pointercancel", endDrag);
-
-	layer.appendChild(wrapper);
-
-	// Xóa DOM sau khi bay xong
-	setTimeout(() => {
-		if (wrapper.parentNode === layer) layer.removeChild(wrapper);
-	}, (duration + 0.5) * 1000);
-}
-
-// Sinh 1 video bay lên cùng câu chúc
-function spawnWishVideo() {
-	const layer = appNodes.wishesLayer;
-	if (!layer) return;
-
-	// Kiểm tra xem có video đã load chưa
-	if (!videoSources.length) return;
-
-	// Random chọn 1 video từ mảng
-	const videoUrl = videoSources[(Math.random() * videoSources.length) | 0];
-	if (!videoUrl) return;
-
-	// Wrapper chịu trách nhiệm animation bay
-	const wrapper = document.createElement("div");
-	wrapper.className = "wish-video-wrapper wish-animate";
-
-	// Tạo thẻ video
-	const videoElement = document.createElement("video");
-	videoElement.className = "wish-video";
-	videoElement.src = videoUrl;
-	videoElement.autoplay = true;
-	videoElement.loop = true;
-	videoElement.muted = true;
-	videoElement.playsInline = true;
-	videoElement.crossOrigin = "anonymous";
-
-	// Bắt đầu phát video
-	videoElement.play().catch(e => {
-		console.warn('[HappyNewYear] Không thể tự động phát video:', e);
-	});
-
-	wrapper.appendChild(videoElement);
-
-	// Vị trí ngang ngẫu nhiên - responsive cho mobile
-	const isMobile = window.innerWidth <= 768;
-	const minX = isMobile ? 5 : 10;
-	const maxX = isMobile ? 95 : 90;
-	const leftPercent = minX + Math.random() * (maxX - minX);
-	wrapper.style.left = leftPercent + "%";
-
-	// Thời gian bay (6–10s) - tương tự câu chúc
-	const duration = 6 + Math.random() * 4;
-	wrapper.style.animationDuration = duration + "s";
-
-	// Cho phép thao tác tay trên video - xoay/thu phóng toàn bộ không gian (3D camera)
-	videoElement.addEventListener("pointerdown", (e) => {
+// Helper gắn thao tác kéo xoay 3D chung cho text, ảnh và video (tránh lặp code)
+function attachWish3DDrag(targetEl) {
+	targetEl.addEventListener("pointerdown", (e) => {
 		if (isDraggingWish) return;
 		isDraggingWish = true;
 		dragStartX = e.clientX;
@@ -945,28 +755,25 @@ function spawnWishVideo() {
 		lastMoveTime = Date.now();
 
 		if (appNodes.wishesLayer) {
-			appNodes.wishesLayer.classList.add('dragging');
+			appNodes.wishesLayer.classList.add("dragging");
 		}
-
-		videoElement.setPointerCapture(e.pointerId);
+		try {
+			targetEl.setPointerCapture(e.pointerId);
+		} catch (_) {}
 		e.stopPropagation();
 		e.preventDefault();
 	});
 
-	videoElement.addEventListener("pointermove", (e) => {
+	targetEl.addEventListener("pointermove", (e) => {
 		if (!isDraggingWish) return;
-
 		const currentTime = Date.now();
 		const dx = e.clientX - dragStartX;
 		const dy = e.clientY - dragStartY;
 
 		if (lastMoveTime > 0) {
 			const deltaTime = Math.max(1, currentTime - lastMoveTime);
-			const deltaX = e.clientX - lastMoveX;
-			const deltaY = e.clientY - lastMoveY;
-
-			velocityX = (-deltaY * 0.3) * (16 / deltaTime);
-			velocityY = (deltaX * 0.3) * (16 / deltaTime);
+			velocityX = -((e.clientY - lastMoveY) * 0.3) * (16 / deltaTime);
+			velocityY = ((e.clientX - lastMoveX) * 0.3) * (16 / deltaTime);
 		}
 
 		lastMoveX = e.clientX;
@@ -983,36 +790,131 @@ function spawnWishVideo() {
 	function endDrag(e) {
 		if (!isDraggingWish) return;
 		isDraggingWish = false;
-
 		if (appNodes.wishesLayer) {
-			appNodes.wishesLayer.classList.remove('dragging');
+			appNodes.wishesLayer.classList.remove("dragging");
 		}
-
 		if (Math.abs(velocityX) > 0.1 || Math.abs(velocityY) > 0.1) {
 			dampingAnimation();
 		} else {
 			velocityX = 0;
 			velocityY = 0;
 		}
-
 		if (e.pointerId != null) {
 			try {
-				videoElement.releasePointerCapture(e.pointerId);
-			} catch (err) { }
+				targetEl.releasePointerCapture(e.pointerId);
+			} catch (_) {}
 		}
 	}
 
-	videoElement.addEventListener("pointerup", endDrag);
-	videoElement.addEventListener("pointercancel", endDrag);
+	targetEl.addEventListener("pointerup", endDrag);
+	targetEl.addEventListener("pointercancel", endDrag);
+}
 
+// Sinh 1 câu chúc bay lên
+function spawnWishMessage() {
+	const layer = appNodes.wishesLayer;
+	if (!layer || !WISH_MESSAGES.length) return;
+
+	const text = WISH_MESSAGES[(Math.random() * WISH_MESSAGES.length) | 0];
+	const variant = WISH_TEXT_VARIANTS[(Math.random() * WISH_TEXT_VARIANTS.length) | 0];
+
+	const wrapper = document.createElement("div");
+	wrapper.className = "wish-wrapper wish-animate";
+
+	const inner = document.createElement("div");
+	inner.className = variant ? `wish-text ${variant}` : "wish-text";
+	inner.textContent = text;
+	wrapper.appendChild(inner);
+
+	const isMobile = window.innerWidth <= 768;
+	const minX = isMobile ? 12 : 16;
+	const maxX = isMobile ? 88 : 84;
+	wrapper.style.left = minX + Math.random() * (maxX - minX) + "%";
+
+	const duration = 6.5 + Math.random() * 4;
+	wrapper.style.animationDuration = duration + "s";
+
+	attachWish3DDrag(inner);
 	layer.appendChild(wrapper);
 
-	// Xóa DOM sau khi bay xong
+	setTimeout(() => {
+		if (wrapper.parentNode === layer) layer.removeChild(wrapper);
+	}, (duration + 0.5) * 1000);
+}
+
+// Sinh 1 ảnh bay lên cùng câu chúc
+function spawnWishImage() {
+	const layer = appNodes.wishesLayer;
+	if (!layer || !loadedImages.length) return;
+
+	const img = loadedImages[(Math.random() * loadedImages.length) | 0];
+	if (!img) return;
+
+	const wrapper = document.createElement("div");
+	wrapper.className = "wish-image-wrapper wish-animate";
+
+	const imgElement = document.createElement("img");
+	imgElement.className = "wish-image";
+	imgElement.src = img.src;
+	imgElement.alt = "Kỷ niệm";
+	imgElement.onerror = () => wrapper.remove();
+	wrapper.appendChild(imgElement);
+
+	const isMobile = window.innerWidth <= 768;
+	const minX = isMobile ? 8 : 12;
+	const maxX = isMobile ? 92 : 88;
+	wrapper.style.left = minX + Math.random() * (maxX - minX) + "%";
+
+	const duration = 6.5 + Math.random() * 4;
+	wrapper.style.animationDuration = duration + "s";
+
+	attachWish3DDrag(imgElement);
+	layer.appendChild(wrapper);
+
+	setTimeout(() => {
+		if (wrapper.parentNode === layer) layer.removeChild(wrapper);
+	}, (duration + 0.5) * 1000);
+}
+
+// Sinh 1 video bay lên cùng câu chúc
+function spawnWishVideo() {
+	const layer = appNodes.wishesLayer;
+	if (!layer || !videoSources.length) return;
+
+	const videoUrl = videoSources[(Math.random() * videoSources.length) | 0];
+	if (!videoUrl) return;
+
+	const wrapper = document.createElement("div");
+	wrapper.className = "wish-video-wrapper wish-animate";
+
+	const videoElement = document.createElement("video");
+	videoElement.className = "wish-video";
+	videoElement.src = videoUrl;
+	videoElement.autoplay = true;
+	videoElement.loop = true;
+	videoElement.muted = true;
+	videoElement.playsInline = true;
+	videoElement.crossOrigin = "anonymous";
+	videoElement.onerror = () => wrapper.remove();
+
+	videoElement.play().catch(() => {});
+	wrapper.appendChild(videoElement);
+
+	const isMobile = window.innerWidth <= 768;
+	const minX = isMobile ? 10 : 12;
+	const maxX = isMobile ? 90 : 88;
+	wrapper.style.left = minX + Math.random() * (maxX - minX) + "%";
+
+	const duration = 6.5 + Math.random() * 4;
+	wrapper.style.animationDuration = duration + "s";
+
+	attachWish3DDrag(videoElement);
+	layer.appendChild(wrapper);
+
 	setTimeout(() => {
 		if (wrapper.parentNode === layer) {
-			// Dừng video trước khi xóa để giải phóng bộ nhớ
 			videoElement.pause();
-			videoElement.src = '';
+			videoElement.src = "";
 			layer.removeChild(wrapper);
 		}
 	}, (duration + 0.5) * 1000);
@@ -1020,11 +922,10 @@ function spawnWishVideo() {
 
 let wishesStarted = false;
 let wishesIntervalId = null;
-let wishesStopped = false; // Trạng thái dừng tạo câu chúc mới
+let wishesStopped = false;
 
-// Biến global để lưu transform của toàn bộ không gian (3D camera) - giống OrbitControls
-let globalWishRotationX = 0; // Xoay theo trục X (lên xuống)
-let globalWishRotationY = 0; // Xoay theo trục Y (trái phải)
+let globalWishRotationX = 0;
+let globalWishRotationY = 0;
 let globalWishScale = 1;
 let isDraggingWish = false;
 let dragStartX = 0;
@@ -1033,56 +934,58 @@ let dragStartRotationX = 0;
 let dragStartRotationY = 0;
 let dragStartScale = 1;
 
-// Damping effect giống OrbitControls - tạo hiệu ứng mượt mà khi thả tay
-let velocityX = 0; // Vận tốc xoay X (deg/frame)
-let velocityY = 0; // Vận tốc xoay Y (deg/frame)
-let dampingFactor = 0.85; // Hệ số damping (0.85 = giảm 15% mỗi frame)
+let velocityX = 0;
+let velocityY = 0;
+let dampingFactor = 0.85;
 let isDamping = false;
-let rafId = null; // RequestAnimationFrame ID
-let lastMoveX = 0; // Vị trí X lần trước để tính vận tốc
-let lastMoveY = 0; // Vị trí Y lần trước để tính vận tốc
-let lastMoveTime = 0; // Thời gian lần move trước
+let rafId = null;
+let lastMoveX = 0;
+let lastMoveY = 0;
+let lastMoveTime = 0;
 
-// Cập nhật transform cho toàn bộ layer (3D perspective) - tối ưu với RAF
+function updateReset3dButtonVisibility() {
+	if (!appNodes.reset3dBtn) return;
+	const moved =
+		Math.abs(globalWishRotationX) > 2 ||
+		Math.abs(globalWishRotationY) > 2 ||
+		Math.abs(globalWishScale - 1) > 0.05;
+	appNodes.reset3dBtn.classList.toggle("remove", !moved);
+}
+
+function resetWish3DView() {
+	velocityX = 0;
+	velocityY = 0;
+	globalWishRotationX = 0;
+	globalWishRotationY = 0;
+	globalWishScale = 1;
+	updateGlobalWishTransform();
+	showFwToast("Đã đặt lại góc nhìn 3D");
+}
+
 function updateGlobalWishTransform() {
 	if (!appNodes.wishesLayer) return;
-
-	// Hủy RAF cũ nếu có
 	if (rafId !== null) {
 		cancelAnimationFrame(rafId);
 	}
-
-	// Dùng RAF để tối ưu performance
 	rafId = requestAnimationFrame(() => {
 		appNodes.wishesLayer.style.transform = `perspective(1000px) rotateX(${globalWishRotationX}deg) rotateY(${globalWishRotationY}deg) scale(${globalWishScale})`;
+		updateReset3dButtonVisibility();
 		rafId = null;
 	});
 }
 
-// Hàm damping animation - tiếp tục quay mượt mà sau khi thả tay (giống OrbitControls)
 function dampingAnimation() {
 	if (isDraggingWish) {
 		isDamping = false;
 		return;
 	}
-
-	// Nếu vận tốc còn đủ lớn, tiếp tục quay
 	if (Math.abs(velocityX) > 0.01 || Math.abs(velocityY) > 0.01) {
 		isDamping = true;
-
-		// Áp dụng damping
 		velocityX *= dampingFactor;
 		velocityY *= dampingFactor;
-
-		// Cập nhật góc xoay
-		globalWishRotationX += velocityX;
+		globalWishRotationX = Math.max(-60, Math.min(60, globalWishRotationX + velocityX));
 		globalWishRotationY += velocityY;
-
-		// Giới hạn góc X
-		globalWishRotationX = Math.max(-60, Math.min(60, globalWishRotationX));
-
 		updateGlobalWishTransform();
-
 		requestAnimationFrame(dampingAnimation);
 	} else {
 		isDamping = false;
@@ -1091,85 +994,91 @@ function dampingAnimation() {
 	}
 }
 
-// Kiểm tra xem có câu chúc đang bay trên màn hình không
 function hasActiveWishes() {
 	if (!appNodes.wishesLayer) return false;
-	const wishWrappers = appNodes.wishesLayer.querySelectorAll('.wish-wrapper, .wish-image-wrapper, .wish-video-wrapper');
+	const wishWrappers = appNodes.wishesLayer.querySelectorAll(".wish-wrapper, .wish-image-wrapper, .wish-video-wrapper");
 	return wishWrappers.length > 0;
 }
 
 function startWishesLoop() {
-	if (wishesStarted) return;
-	if (wishesStopped) return; // Không bắt đầu nếu đã dừng
-
-	// Kiểm tra xem layer đã sẵn sàng chưa
+	if (wishesStarted || wishesStopped) return;
 	if (!appNodes.wishesLayer) {
-		console.warn("wishesLayer chưa sẵn sàng, sẽ retry sau 500ms");
 		setTimeout(startWishesLoop, 500);
 		return;
 	}
 
 	wishesStarted = true;
-	wishesStopped = false; // Reset trạng thái dừng khi bắt đầu lại
+	wishesStopped = false;
+	appNodes.stopWishesBtn?.classList.add("active");
 
-	// Responsive: điều chỉnh timing và số lượng cho mobile
 	const isMobile = window.innerWidth <= 768;
-	const initialDelay = isMobile ? 600 : 700; // Mobile: nhanh hơn một chút
-	const intervalDelay = isMobile ? 1200 : 1400; // Mobile: interval ngắn hơn
-	const betweenDelay = isMobile ? 250 : 300; // Mobile: delay giữa các câu ngắn hơn
+	const initialDelay = isMobile ? 600 : 700;
+	const intervalDelay = isMobile ? 1300 : 1500;
+	const betweenDelay = isMobile ? 260 : 320;
+	const initialCount = isMobile ? 3 : 4;
 
-	// Bắn vài câu đầu cho nhanh
-	const initialCount = isMobile ? 3 : 4; // Mobile: ít hơn một chút
 	for (let i = 0; i < initialCount; i++) {
-		setTimeout(spawnWishMessage, i * initialDelay);
-		// Random có ảnh hoặc video bay lên cùng không
+		setTimeout(() => {
+			if (!wishesStopped) spawnWishMessage();
+		}, i * initialDelay);
 		const rand = Math.random();
 		if (rand < 0.3 && videoSources.length > 0) {
-			// 30% cơ hội xuất hiện video
-			setTimeout(spawnWishVideo, i * initialDelay + 200);
-		} else if (rand < 0.6 && loadedImages.length > 0) {
-			// 30% cơ hội xuất hiện ảnh
-			setTimeout(spawnWishImage, i * initialDelay + 200);
+			setTimeout(() => {
+				if (!wishesStopped) spawnWishVideo();
+			}, i * initialDelay + 200);
+		} else if (rand < 0.65 && loadedImages.length > 0) {
+			setTimeout(() => {
+				if (!wishesStopped) spawnWishImage();
+			}, i * initialDelay + 200);
 		}
-		// 40% còn lại chỉ có text
 	}
 
-	// Sau đó bắn đều 1–3 câu mỗi ~1.4s (hoặc 1.2s trên mobile)
 	wishesIntervalId = setInterval(() => {
 		if (wishesStopped) {
 			clearInterval(wishesIntervalId);
 			wishesIntervalId = null;
 			return;
 		}
-		const count = isMobile
-			? 1 + ((Math.random() * 2) | 0)  // Mobile: 1-2 câu
-			: 1 + ((Math.random() * 3) | 0); // Desktop: 1-3 câu
+		if (store.state.paused || store.state.menuOpen) return;
+		const count = isMobile ? 1 + ((Math.random() * 2) | 0) : 1 + ((Math.random() * 3) | 0);
 		for (let i = 0; i < count; i++) {
-			setTimeout(spawnWishMessage, i * betweenDelay);
-			// Random có ảnh hoặc video bay lên cùng không
+			setTimeout(() => {
+				if (!wishesStopped) spawnWishMessage();
+			}, i * betweenDelay);
 			const rand = Math.random();
 			if (rand < 0.3 && videoSources.length > 0) {
-				// 30% cơ hội xuất hiện video
-				setTimeout(spawnWishVideo, i * betweenDelay + 200);
-			} else if (rand < 0.6 && loadedImages.length > 0) {
-				// 30% cơ hội xuất hiện ảnh
-				setTimeout(spawnWishImage, i * betweenDelay + 200);
+				setTimeout(() => {
+					if (!wishesStopped) spawnWishVideo();
+				}, i * betweenDelay + 200);
+			} else if (rand < 0.65 && loadedImages.length > 0) {
+				setTimeout(() => {
+					if (!wishesStopped) spawnWishImage();
+				}, i * betweenDelay + 200);
 			}
-			// 40% còn lại chỉ có text
 		}
 	}, intervalDelay);
 }
 
-// Dừng việc tạo câu chúc mới (các câu chúc đang bay sẽ tiếp tục hoàn thành)
 function stopWishesLoop() {
 	wishesStopped = true;
 	if (wishesIntervalId) {
 		clearInterval(wishesIntervalId);
 		wishesIntervalId = null;
 	}
-	wishesStarted = false; // Cho phép bắt đầu lại sau này nếu cần
-	// Bật lại finale mode và ảnh khi ẩn câu chúc
+	wishesStarted = false;
 	imageBurstEnabled = true;
+	appNodes.stopWishesBtn?.classList.remove("active");
+}
+
+function toggleWishesLoop() {
+	if (wishesStopped) {
+		wishesStopped = false;
+		startWishesLoop();
+		showFwToast("💬 Đã bật lời chúc bay 3D");
+	} else {
+		stopWishesLoop();
+		showFwToast("✨ Đã tạm ẩn lời chúc — ngắm pháo hoa trọn vẹn!");
+	}
 }
 
 //根据dom状态获取配置
@@ -1206,32 +1115,604 @@ appNodes.scaleFactor.addEventListener("input", () => {
 	handleResize();
 });
 
-// Nút giữa (âm thanh) đóng vai trò nút quà tặng:
-// - Lần ấn đầu: bắt đầu pháo tự động + bắt đầu lời chúc bay
-// - Những lần sau: bật/tắt âm thanh như bình thường
-let giftStarted = false;
-appNodes.soundBtn.addEventListener("click", () => {
-	if (!giftStarted) {
-		giftStarted = true;
-		// Bật pháo nếu đang tạm dừng
-		togglePause(false);
-		// Đảm bảo autoLaunch được bật
-		store.setState({
-			config: Object.assign({}, store.state.config, {
-				autoLaunch: true,
-			}),
+// ===== SCENIC SKY THEMES, WORD FIREWORKS, COUNTDOWN, LIVE COMPOSER & MUSIC =====
+const SKY_THEME_ORDER = ["midnight", "cityline", "aurora", "romance", "golden"];
+const SKY_SHORT_LABELS = {
+	midnight: "Đêm Sao",
+	cityline: "Phố Thị",
+	aurora: "Cực Quang",
+	romance: "Anh Đào",
+	golden: "Hoàng Kim",
+};
+const QUICK_SHELL_CYCLE = ["Random", "Crysanthemum", "Ring", "Willow", "Palm", "Strobe", "Crossette", "Crackle", "Horse Tail"];
+
+let currentSkyTheme = "midnight";
+let wordFireworkIndex = 0;
+let countdownTimerId = null;
+
+function applySkyTheme(themeId, notify = false) {
+	const validId = SKY_THEME_ORDER.includes(themeId) ? themeId : "midnight";
+	currentSkyTheme = validId;
+	if (appNodes.skyBackdrop) {
+		SKY_THEME_ORDER.forEach((id) => appNodes.skyBackdrop.classList.remove("sky-theme-" + id));
+		appNodes.skyBackdrop.classList.add("sky-theme-" + validId);
+	}
+	if (appNodes.skyCycleLabel) {
+		appNodes.skyCycleLabel.textContent = SKY_SHORT_LABELS[validId] || "Đêm Sao";
+	}
+	if (appNodes.skyThemeSelect) {
+		appNodes.skyThemeSelect.value = validId;
+	}
+	if (notify) {
+		const meta = window.getFireworkSkyTheme ? window.getFireworkSkyTheme(validId) : null;
+		showFwToast(`${meta ? meta.icon + " " + meta.name : validId}`);
+	}
+}
+
+function cycleSkyTheme() {
+	const nextIdx = (SKY_THEME_ORDER.indexOf(currentSkyTheme) + 1) % SKY_THEME_ORDER.length;
+	applySkyTheme(SKY_THEME_ORDER[nextIdx], true);
+}
+
+function launchWordFirework(customText) {
+	if (soundManager.ctx && soundManager.ctx.state === "suspended") {
+		soundManager.ctx.resume();
+	}
+	if (store.state.paused) togglePause(false);
+
+	const pool = randomWords.filter((w) => w && w.trim().length > 0);
+	if (!customText && pool.length === 0 && portraitFireworks.length > 0) {
+		launchPortraitFirework();
+		return;
+	}
+	const word =
+		(customText && String(customText).trim()) ||
+		(pool.length ? pool[wordFireworkIndex++ % pool.length] : String(CURRENT_YEAR));
+
+	const cx = stageW * (0.3 + Math.random() * 0.4);
+	const cy = stageH * (0.24 + Math.random() * 0.22);
+
+	BurstFlash.add(cx, cy, 240);
+	soundManager.playSound("burst", 1.15);
+
+	const dotStarFactory = (point, color, strobe, strobeColor) => {
+		const speed = Math.random() * 0.12 + 0.04;
+		const life = 1650 + Math.random() * 650;
+		const star = Star.add(
+			point.x,
+			point.y,
+			color,
+			Math.random() * PI_2,
+			speed,
+			life,
+			0,
+			-0.06,
+			2.4
+		);
+		star.transitionTime = life * 0.45;
+		star.strobe = true;
+		star.strobeFreq = Math.random() * 20 + 38;
+		star.secondColor = strobe ? strobeColor : COLOR.Gold;
+		Spark.add(point.x + 2, point.y + 4, color, Math.random() * PI_2, Math.random() * 0.45, life + 500);
+	};
+
+	createWordBurst(word, dotStarFactory, cx, cy);
+	showFwToast(`🔤 Pháo hoa chữ: "${word}"`);
+}
+
+// ===== PORTRAIT PIXEL-DOT FIREWORK ENGINE (BẮN PHÁO HOA NỔ RA CHÂN DUNG ĐIỂM ẢNH) =====
+function decodePortraitDots(item) {
+	if (!item || !item.d) return null;
+	if (item._decoded) return item._decoded;
+	const str = String(item.d);
+	const grid = Math.max(32, Number(item.grid) || 96);
+	const points = [];
+	for (let i = 0; i + 7 <= str.length; i += 7) {
+		const gx = parseInt(str.slice(i, i + 2), 16);
+		const gy = parseInt(str.slice(i + 2, i + 4), 16);
+		const r = parseInt(str[i + 4], 16) * 17;
+		const g = parseInt(str[i + 5], 16) * 17;
+		const b = parseInt(str[i + 6], 16) * 17;
+		if (Number.isNaN(gx) || Number.isNaN(gy)) continue;
+		points.push({
+			nx: gx / (grid - 1) - 0.5,
+			ny: gy / (grid - 1) - 0.5,
+			r,
+			g,
+			b,
+			rgb: `${r},${g},${b}`
 		});
-		configDidUpdate();
-		// Bắt đầu lời chúc bay
-		startWishesLoop();
-	} else {
-		toggleSound();
+	}
+	item._decoded = points;
+	return points;
+}
+
+function explodePortraitAt(cx, cy, item) {
+	const points = decodePortraitDots(item);
+	if (!points || points.length === 0) return;
+
+	// Giới hạn nhẹ nếu bắn liên tục nhiều phát để giữ 60fps trên điện thoại
+	if (portraitParticles.length > 3600) {
+		portraitParticles.splice(0, portraitParticles.length - 1800);
+	}
+
+	BurstFlash.add(cx, cy, 340);
+	soundManager.playSound("burst", 1.25);
+	setTimeout(() => soundManager.playSound("crackle", 0.6), 180);
+
+	// Tự căn tỷ lệ chân dung sắc nét và không bị cắt trên cả máy tính & điện thoại
+	const size = Math.max(210, Math.min(stageW * 0.66, stageH * 0.54, 430));
+	const dotRadius = Math.max(1.35, Math.min(2.35, size / 170));
+
+	for (let i = 0; i < points.length; i++) {
+		const pt = points[i];
+		const tx = cx + pt.nx * size;
+		const ty = cy + pt.ny * size;
+		const jitterAngle = Math.random() * PI_2;
+		const jitterR = Math.random() * 6;
+
+		portraitParticles.push({
+			x: cx + Math.cos(jitterAngle) * jitterR,
+			y: cy + Math.sin(jitterAngle) * jitterR,
+			prevX: cx,
+			prevY: cy,
+			startX: cx + Math.cos(jitterAngle) * jitterR,
+			startY: cy + Math.sin(jitterAngle) * jitterR,
+			targetX: tx,
+			targetY: ty,
+			rgb: pt.rgb,
+			radius: dotRadius * (0.86 + Math.random() * 0.34),
+			age: 0,
+			expandDur: 720 + Math.random() * 260,
+			holdDur: 3100 + Math.random() * 650,
+			dissolveDur: 1550 + Math.random() * 650,
+			vx: (Math.random() - 0.5) * 0.55,
+			vy: 0.12 + Math.random() * 0.35,
+			twinklePhase: Math.random() * PI_2,
+			twinkleSpeed: 0.007 + Math.random() * 0.008,
+			alpha: 1
+		});
+	}
+
+	// Thêm vòng tia vàng nhỏ xung quanh tạo cảm giác pháo hoa thật bung nở
+	for (let k = 0; k < 28; k++) {
+		const a = (k / 28) * PI_2 + Math.random() * 0.15;
+		Spark.add(cx, cy, COLOR.Gold, a, 2.2 + Math.random() * 2.4, 900 + Math.random() * 500);
+	}
+
+	showFwToast(`✨ Pháo hoa chân dung: ${item.name || "Kỷ niệm đặc biệt"}`, 3000);
+}
+
+function launchPortraitFirework(forcedIdx) {
+	if (!portraitFireworks.length) return;
+	if (soundManager.ctx && soundManager.ctx.state === "suspended") {
+		soundManager.ctx.resume();
+	}
+	if (store.state.paused) togglePause(false);
+
+	const idx = typeof forcedIdx === "number" ? forcedIdx % portraitFireworks.length : portraitFireworkIndex++ % portraitFireworks.length;
+	const item = portraitFireworks[idx];
+	if (!item || !item.d) return;
+
+	const startX = stageW * (0.38 + Math.random() * 0.24);
+	const startY = stageH + 8;
+	const targetX = stageW * (0.42 + Math.random() * 0.16);
+	const targetY = stageH * (0.35 + Math.random() * 0.08);
+
+	soundManager.playSound("lift", 1.15);
+	portraitRockets.push({
+		startX,
+		startY,
+		x: startX,
+		y: startY,
+		prevX: startX,
+		prevY: startY,
+		targetX,
+		targetY,
+		age: 0,
+		dur: 840,
+		item
+	});
+}
+
+function updatePortraitFireworks(timeStep, speed) {
+	// 1. Update rising rockets launching into the sky
+	for (let i = portraitRockets.length - 1; i >= 0; i--) {
+		const rk = portraitRockets[i];
+		rk.prevX = rk.x;
+		rk.prevY = rk.y;
+		rk.age += timeStep;
+		const t = Math.min(1, rk.age / rk.dur);
+		// Smooth ease-out upward rocket deceleration
+		const ease = 1 - Math.pow(1 - t, 2.4);
+		rk.x = rk.startX + (rk.targetX - rk.startX) * ease + Math.sin(t * Math.PI) * 10;
+		rk.y = rk.startY + (rk.targetY - rk.startY) * ease;
+
+		if (Math.random() < 0.72) {
+			Spark.add(rk.x, rk.y, COLOR.Gold, Math.PI + (Math.random() - 0.5) * 0.7, 0.8 + Math.random() * 1.4, 340 + Math.random() * 220);
+		}
+
+		if (t >= 1) {
+			portraitRockets.splice(i, 1);
+			explodePortraitAt(rk.targetX, rk.targetY, rk.item);
+		}
+	}
+
+	// 2. Update portrait dot particles (Expand -> Shimmer Hold -> Gravity Dissolve)
+	const gAcc = (timeStep / 1000) * 0.95;
+	for (let i = portraitParticles.length - 1; i >= 0; i--) {
+		const p = portraitParticles[i];
+		p.prevX = p.x;
+		p.prevY = p.y;
+		p.age += timeStep;
+
+		if (p.age < p.expandDur) {
+			const t = p.age / p.expandDur;
+			const ease = 1 - Math.pow(1 - t, 3.6);
+			p.x = p.startX + (p.targetX - p.startX) * ease;
+			p.y = p.startY + (p.targetY - p.startY) * ease;
+			p.alpha = Math.min(1, 0.35 + t * 0.8);
+		} else if (p.age < p.expandDur + p.holdDur) {
+			const holdT = p.age - p.expandDur;
+			p.x = p.targetX + Math.sin(holdT * 0.0028 + p.twinklePhase) * 0.55;
+			p.y = p.targetY + Math.cos(holdT * 0.0024 + p.twinklePhase) * 0.55;
+			p.alpha = 0.78 + 0.22 * Math.sin(p.age * p.twinkleSpeed + p.twinklePhase);
+			// Occasional subtle falling golden ember off portrait
+			if (Math.random() < 0.0012 * speed) {
+				Spark.add(p.x, p.y, COLOR.Gold, Math.random() * PI_2, 0.35 + Math.random() * 0.45, 550);
+			}
+		} else {
+			const disAge = p.age - p.expandDur - p.holdDur;
+			if (disAge >= p.dissolveDur) {
+				portraitParticles.splice(i, 1);
+				continue;
+			}
+			const t = disAge / p.dissolveDur;
+			p.vy += gAcc;
+			p.x += p.vx * speed;
+			p.y += p.vy * speed;
+			p.vx *= 0.985;
+			p.alpha = Math.max(0, (1 - t) * (0.65 + 0.35 * Math.sin(p.age * 0.02 + p.twinklePhase)));
+		}
+	}
+}
+
+function renderPortraitFireworks(trailsCtx, mainCtx) {
+	// Draw ascending portrait rockets
+	if (portraitRockets.length > 0) {
+		trailsCtx.lineCap = "round";
+		for (let i = 0; i < portraitRockets.length; i++) {
+			const rk = portraitRockets[i];
+			trailsCtx.strokeStyle = "#ffe596";
+			trailsCtx.lineWidth = 3.2;
+			trailsCtx.beginPath();
+			trailsCtx.moveTo(rk.prevX, rk.prevY);
+			trailsCtx.lineTo(rk.x, rk.y);
+			trailsCtx.stroke();
+
+			mainCtx.fillStyle = "#ffffff";
+			mainCtx.beginPath();
+			mainCtx.arc(rk.x, rk.y, 2.8, 0, PI_2);
+			mainCtx.fill();
+		}
+	}
+
+	if (portraitParticles.length === 0) return;
+
+	// Draw true-color luminous portrait dots
+	for (let i = 0; i < portraitParticles.length; i++) {
+		const p = portraitParticles[i];
+		if (p.alpha <= 0.02) continue;
+
+		if (p.age < p.expandDur) {
+			// Explosive firework trail streaking outward
+			trailsCtx.strokeStyle = `rgba(${p.rgb},${(p.alpha * 0.72).toFixed(2)})`;
+			trailsCtx.lineWidth = p.radius * 1.15;
+			trailsCtx.beginPath();
+			trailsCtx.moveTo(p.prevX, p.prevY);
+			trailsCtx.lineTo(p.x, p.y);
+			trailsCtx.stroke();
+		} else {
+			// Soft ambient bloom halo on trails canvas
+			trailsCtx.fillStyle = `rgba(${p.rgb},${(p.alpha * 0.24).toFixed(2)})`;
+			trailsCtx.beginPath();
+			trailsCtx.arc(p.x, p.y, p.radius * 1.45, 0, PI_2);
+			trailsCtx.fill();
+		}
+
+		// Crisp vivid RGB portrait star dot on main canvas
+		mainCtx.fillStyle = `rgba(${p.rgb},${p.alpha.toFixed(2)})`;
+		mainCtx.beginPath();
+		mainCtx.arc(p.x, p.y, p.radius, 0, PI_2);
+		mainCtx.fill();
+	}
+}
+
+function launchGrandFinale() {
+	if (soundManager.ctx && soundManager.ctx.state === "suspended") {
+		soundManager.ctx.resume();
+	}
+	if (store.state.paused) togglePause(false);
+	seqPyramid();
+	setTimeout(() => seqSmallBarrage(), 850);
+	setTimeout(() => launchWordFirework(), 1450);
+	if (portraitFireworks.length > 0) {
+		setTimeout(() => launchPortraitFirework(), 2250);
+	}
+	showFwToast("🎆 ĐẠI TIỆC PHÁO HOA BÙNG NỔ!", 3200);
+}
+
+function spawnFeaturedUserWish(text) {
+	const clean = String(text || "").trim();
+	if (!clean || !appNodes.wishesLayer) return;
+
+	if (!WISH_MESSAGES.includes(clean)) {
+		WISH_MESSAGES.push(clean);
+	}
+
+	const wrapper = document.createElement("div");
+	wrapper.className = "wish-wrapper wish-animate";
+	wrapper.style.left = 36 + Math.random() * 28 + "%";
+	wrapper.style.animationDuration = "9.5s";
+
+	const inner = document.createElement("div");
+	inner.className = "wish-text wish-text--featured";
+	inner.textContent = "✨ " + clean + " ✨";
+	wrapper.appendChild(inner);
+
+	attachWish3DDrag(inner);
+	appNodes.wishesLayer.appendChild(wrapper);
+
+	// Bắn 1 quả pháo chào mừng lời chúc vừa thả
+	if (!store.state.paused) {
+		seqTwoRandom();
+	}
+
+	setTimeout(() => {
+		if (wrapper.parentNode === appNodes.wishesLayer) {
+			appNodes.wishesLayer.removeChild(wrapper);
+		}
+	}, 10000);
+}
+
+function stopCountdown(triggerFinale = false) {
+	if (countdownTimerId) {
+		clearInterval(countdownTimerId);
+		countdownTimerId = null;
+	}
+	appNodes.fwCountdownOverlay?.classList.add("remove");
+	if (triggerFinale) {
+		launchGrandFinale();
+	}
+}
+
+function startCountdownDemo(seconds = 10) {
+	stopCountdown(false);
+	let remaining = Math.max(3, seconds);
+	if (!appNodes.fwCountdownOverlay) return;
+
+	appNodes.fwCountdownKicker.textContent = "✨ ĐẾM NGƯỢC KHOẢNH KHẮC BÙNG NỔ ✨";
+	appNodes.fwCountdownSub.textContent = "Sẵn sàng đón màn đại tiệc pháo hoa rực rỡ!";
+	appNodes.fwCountdownDisplay.textContent = String(remaining);
+	appNodes.fwCountdownOverlay.classList.remove("remove");
+
+	countdownTimerId = setInterval(() => {
+		remaining--;
+		if (remaining <= 0) {
+			stopCountdown(true);
+		} else {
+			appNodes.fwCountdownDisplay.textContent = String(remaining);
+			if (remaining <= 3) {
+				soundManager.playSound("lift");
+			}
+		}
+	}, 1000);
+}
+
+function startCountdownToTarget(targetIso) {
+	const targetMs = new Date(targetIso).getTime();
+	if (!targetMs || isNaN(targetMs) || targetMs <= Date.now()) {
+		if (fireworkExtraConfig.openingSalvo) setTimeout(launchGrandFinale, 900);
+		return;
+	}
+	stopCountdown(false);
+	appNodes.fwCountdownKicker.textContent = customFireworkTitle
+		? `✨ ${customFireworkTitle.toUpperCase()} ✨`
+		: "✨ ĐẾM NGƯỢC ĐẾN THỜI KHẮC ĐẶC BIỆT ✨";
+	appNodes.fwCountdownSub.textContent = "Pháo hoa đại tiệc sẽ tự động bùng nổ khi đồng hồ về 00:00:00";
+	appNodes.fwCountdownOverlay?.classList.remove("remove");
+
+	function tick() {
+		const diff = Math.max(0, targetMs - Date.now());
+		if (diff <= 0) {
+			stopCountdown(true);
+			return;
+		}
+		const days = Math.floor(diff / 86400000);
+		const hrs = Math.floor((diff % 86400000) / 3600000);
+		const mins = Math.floor((diff % 3600000) / 60000);
+		const secs = Math.floor((diff % 60000) / 1000);
+		const pad = (n) => String(n).padStart(2, "0");
+		appNodes.fwCountdownDisplay.textContent =
+			days > 0 ? `${days}d ${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+	}
+	tick();
+	countdownTimerId = setInterval(tick, 1000);
+}
+
+// Optional Firework Background Music (supports both YouTube URLs & direct MP3!)
+const fwBgMusicEl = document.getElementById("fwBgMusic");
+let fwMusicPlayer = null;
+let fwMusicAutoStarted = false;
+
+function initFireworkBgMusic() {
+	if (!fireworkExtraConfig.musicUrl || typeof window.CelebrationAudioPlayer === "undefined") return;
+	fwMusicPlayer = new window.CelebrationAudioPlayer({
+		audioElement: fwBgMusicEl,
+		volume: 48,
+		loop: true,
+		onStateChange: ({ playing }) => {
+			appNodes.fwMusicBtn?.classList.toggle("active", playing);
+		},
+		onError: (err) => {
+			appNodes.fwMusicBtn?.classList.remove("active");
+			showFwToast(err.message || "Không thể phát nhạc nền pháo hoa.", 4200);
+		},
+	});
+	fwMusicPlayer.setSource(fireworkExtraConfig.musicUrl, {
+		startSeconds: fireworkExtraConfig.musicStartSeconds || 0,
+	});
+	appNodes.fwMusicBtn?.classList.remove("remove");
+}
+
+function toggleFireworkBgMusic() {
+	if (!fwMusicPlayer) return;
+	fwMusicAutoStarted = true;
+	fwMusicPlayer
+		.toggle()
+		.then((willPlay) => {
+			const isYt = fwMusicPlayer.getMode() === "youtube";
+			showFwToast(willPlay ? (isYt ? "🎵 Đang phát nhạc YouTube..." : "🎵 Đang phát nhạc nền pháo hoa") : "⏸ Đã tạm dừng nhạc nền");
+		})
+		.catch(() => showFwToast("Không thể phát đường dẫn nhạc này."));
+}
+
+// ===== HUD & DOCK BUTTON EVENT HANDLERS =====
+appNodes.pauseBtn?.addEventListener("click", () => {
+	togglePause();
+	showFwToast(store.state.paused ? "⏸ Đã tạm dừng pháo hoa" : "▶ Tiếp tục màn pháo hoa");
+});
+
+appNodes.soundBtn?.addEventListener("click", () => {
+	if (soundManager.ctx && soundManager.ctx.state === "suspended") {
+		soundManager.ctx.resume();
+	}
+	toggleSound();
+	showFwToast(store.state.soundEnabled ? "🔊 Đã bật âm thanh pháo hoa" : "🔇 Đã tắt âm thanh");
+});
+
+appNodes.fwMusicBtn?.addEventListener("click", () => {
+	toggleFireworkBgMusic();
+});
+
+appNodes.stopWishesBtn?.addEventListener("click", () => {
+	toggleWishesLoop();
+});
+
+appNodes.salvoBtn?.addEventListener("click", () => {
+	launchGrandFinale();
+});
+
+appNodes.wordBurstBtn?.addEventListener("click", () => {
+	launchWordFirework();
+});
+
+appNodes.portraitBurstBtn?.addEventListener("click", () => {
+	launchPortraitFirework();
+});
+
+appNodes.composerToggleBtn?.addEventListener("click", () => {
+	if (FW_IS_SHARED_VIEW || !appNodes.fwComposerBar) return;
+	const willOpen = appNodes.fwComposerBar.classList.contains("remove");
+	appNodes.fwComposerBar.classList.toggle("remove", !willOpen);
+	appNodes.composerToggleBtn.classList.toggle("active", willOpen);
+	if (willOpen) {
+		setTimeout(() => appNodes.fwLiveWishInput?.focus(), 60);
 	}
 });
 
-// Nút dừng câu chúc: dừng việc tạo câu chúc mới (các câu chúc đang bay sẽ tiếp tục hoàn thành)
-appNodes.stopWishesBtn.addEventListener("click", () => {
-	stopWishesLoop();
+appNodes.fwComposerClose?.addEventListener("click", () => {
+	appNodes.fwComposerBar?.classList.add("remove");
+	appNodes.composerToggleBtn?.classList.remove("active");
+});
+
+appNodes.fwLiveWishForm?.addEventListener("submit", (e) => {
+	e.preventDefault();
+	if (FW_IS_SHARED_VIEW) return;
+	const val = appNodes.fwLiveWishInput?.value.trim();
+	if (!val) {
+		showFwToast("Hãy viết một lời chúc trước khi thả lên trời nhé! ✨");
+		return;
+	}
+	spawnFeaturedUserWish(val);
+	appNodes.fwLiveWishInput.value = "";
+	showFwToast("🚀 Đã thả lời chúc của bạn bay lên bầu trời!");
+});
+
+appNodes.quickShellBtn?.addEventListener("click", () => {
+	const current = store.state.config.shell;
+	const idx = QUICK_SHELL_CYCLE.indexOf(current);
+	const nextShell = QUICK_SHELL_CYCLE[(idx + 1) % QUICK_SHELL_CYCLE.length];
+	updateConfig({ shell: nextShell });
+	showFwToast(`🎇 Kiểu pháo: ${nextShell}`);
+});
+
+appNodes.skyCycleBtn?.addEventListener("click", () => {
+	cycleSkyTheme();
+});
+
+appNodes.skyThemeSelect?.addEventListener("change", (e) => {
+	applySkyTheme(e.target.value, true);
+});
+
+appNodes.countdownDemoBtn?.addEventListener("click", () => {
+	startCountdownDemo(10);
+});
+
+appNodes.fwCountdownSkipBtn?.addEventListener("click", () => {
+	stopCountdown(true);
+});
+
+appNodes.reset3dBtn?.addEventListener("click", () => {
+	resetWish3DView();
+});
+
+appNodes.snapshotBtn?.addEventListener("click", () => {
+	try {
+		const out = document.createElement("canvas");
+		out.width = mainStage.canvas.width;
+		out.height = mainStage.canvas.height;
+		const ctx = out.getContext("2d");
+		const grad = ctx.createLinearGradient(0, 0, 0, out.height);
+		if (currentSkyTheme === "romance") {
+			grad.addColorStop(0, "#090412");
+			grad.addColorStop(1, "#3b1030");
+		} else if (currentSkyTheme === "aurora") {
+			grad.addColorStop(0, "#020b14");
+			grad.addColorStop(1, "#082d38");
+		} else if (currentSkyTheme === "golden") {
+			grad.addColorStop(0, "#07050a");
+			grad.addColorStop(1, "#2f1912");
+		} else {
+			grad.addColorStop(0, "#030510");
+			grad.addColorStop(1, "#121a3a");
+		}
+		ctx.fillStyle = grad;
+		ctx.fillRect(0, 0, out.width, out.height);
+		ctx.globalCompositeOperation = "lighter";
+		ctx.drawImage(trailsStage.canvas, 0, 0);
+		ctx.drawImage(mainStage.canvas, 0, 0);
+		const a = document.createElement("a");
+		a.download = `phao-hoa-${Date.now()}.png`;
+		a.href = out.toDataURL("image/png");
+		a.click();
+		showFwToast("📸 Đã lưu ảnh bầu trời pháo hoa!");
+	} catch (err) {
+		console.error("[Snapshot] Error:", err);
+		showFwToast("Không thể chụp ảnh trên trình duyệt này.");
+	}
+});
+
+appNodes.fullscreenHudBtn?.addEventListener("click", () => {
+	toggleFullscreen();
+});
+
+appNodes.settingsBtn?.addEventListener("click", () => {
+	toggleMenu(true);
+});
+
+appNodes.closeMenuBtn?.addEventListener("click", () => {
+	toggleMenu(false);
 });
 
 Object.keys(nodeKeyToHelpKey).forEach((nodeKey) => {
@@ -1546,24 +2027,35 @@ const shellNames = Object.keys(shellTypes);
 
 function init() {
 	// Remove loading state
+	appNodes.fwLoading?.classList.add("remove");
 	appNodes.stageContainer.classList.remove("remove");
+
+	const yearEl = document.getElementById("copyrightYear");
+	if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
 	// Khởi tạo transform ban đầu cho wishes layer
 	if (appNodes.wishesLayer) {
 		updateGlobalWishTransform();
 	}
 
-	// Sau 10s kể từ khi bắt đầu show mới bật random ảnh trong pháo
-	// NHƯNG chỉ khi không có câu chúc đang bay
+	// Sau 12s cho phép xuất hiện ảnh nổ pháo hoa nếu có ảnh
 	setTimeout(() => {
-		if (!hasActiveWishes()) {
+		if (loadedImages.length > 0) {
 			imageBurstEnabled = true;
 		}
-	}, 20000);
+	}, 12000);
 
 	// Populate dropdowns
 	function setOptionsForSelect(node, options) {
 		node.innerHTML = options.reduce((acc, opt) => (acc += `<option value="${opt.value}">${opt.label}</option>`), "");
+	}
+
+	// Sky theme dropdown
+	if (appNodes.skyThemeSelect && window.FIREWORK_SKY_THEMES) {
+		setOptionsForSelect(
+			appNodes.skyThemeSelect,
+			Object.values(window.FIREWORK_SKY_THEMES).map((t) => ({ value: t.id, label: `${t.icon} ${t.name}` }))
+		);
 	}
 
 	// shell type
@@ -1576,15 +2068,15 @@ function init() {
 	appNodes.shellSize.innerHTML = options;
 
 	setOptionsForSelect(appNodes.quality, [
-		{ label: "低", value: QUALITY_LOW },
-		{ label: "正常", value: QUALITY_NORMAL },
-		{ label: "高", value: QUALITY_HIGH },
+		{ label: "Thấp", value: QUALITY_LOW },
+		{ label: "Bình thường", value: QUALITY_NORMAL },
+		{ label: "Cao", value: QUALITY_HIGH },
 	]);
 
 	setOptionsForSelect(appNodes.skyLighting, [
-		{ label: "不", value: SKY_LIGHT_NONE },
-		{ label: "暗", value: SKY_LIGHT_DIM },
-		{ label: "正常", value: SKY_LIGHT_NORMAL },
+		{ label: "Tắt", value: SKY_LIGHT_NONE },
+		{ label: "Dịu nhẹ", value: SKY_LIGHT_DIM },
+		{ label: "Sáng rõ", value: SKY_LIGHT_NORMAL },
 	]);
 
 	// 0.9 is mobile default
@@ -1592,6 +2084,13 @@ function init() {
 		appNodes.scaleFactor,
 		[0.5, 0.62, 0.75, 0.9, 1.0, 1.5, 2.0].map((value) => ({ value: value.toFixed(2), label: `${value * 100}%` }))
 	);
+
+	// Apply custom shell & scenic sky theme from Firebase / local config
+	if (fireworkExtraConfig.defaultShell && shellTypes[fireworkExtraConfig.defaultShell]) {
+		store.state.config.shell = fireworkExtraConfig.defaultShell;
+	}
+	applySkyTheme(fireworkExtraConfig.skyTheme || "midnight", false);
+	initFireworkBgMusic();
 
 	// Begin simulation
 	togglePause(false);
@@ -1601,6 +2100,36 @@ function init() {
 
 	// Apply initial config
 	configDidUpdate();
+
+	// Hiện nút Pháo chân dung & kích hoạt lịch bắn chân dung tự động nếu người tạo có tải ảnh tách điểm
+	if (portraitFireworks.length > 0) {
+		appNodes.portraitBurstBtn?.classList.remove("remove");
+		if (portraitAutoTimerId) clearInterval(portraitAutoTimerId);
+		portraitAutoTimerId = setInterval(() => {
+			if (isRunning() && store.state.config.autoLaunch && portraitRockets.length === 0 && portraitParticles.length < 400) {
+				launchPortraitFirework();
+			}
+		}, 15500);
+	}
+
+	// Trigger countdown or opening grand salvo
+	if (fireworkExtraConfig.countdownMode === "demo10") {
+		startCountdownDemo(10);
+	} else if (fireworkExtraConfig.countdownMode === "target" && fireworkExtraConfig.countdownTarget) {
+		startCountdownToTarget(fireworkExtraConfig.countdownTarget);
+	} else if (fireworkExtraConfig.openingSalvo && !IS_HEADER) {
+		setTimeout(() => {
+			if (isRunning()) {
+				seqPyramid();
+				if (randomWords.length > 0) setTimeout(() => launchWordFirework(), 1100);
+				if (portraitFireworks.length > 0) setTimeout(() => launchPortraitFirework(), 2500);
+			}
+		}, 900);
+	} else if (portraitFireworks.length > 0 && !IS_HEADER) {
+		setTimeout(() => {
+			if (isRunning()) launchPortraitFirework();
+		}, 1800);
+	}
 
 	// Nếu pháo hoa đã chạy tự động từ đầu, bắt đầu lời chúc luôn
 	if (store.state.config.autoLaunch && !store.state.paused) {
@@ -1894,26 +2423,12 @@ let isUpdatingSpeed = false;
 
 function handlePointerStart(event) {
 	activePointerCount++;
-	const btnSize = 50;
-
-	if (event.y < btnSize) {
-		// Đã ẩn nút pause, không xử lý click vào góc trái nữa
-		// if (event.x < btnSize) {
-		// 	togglePause();
-		// 	return;
-		// }
-		if (event.x > mainStage.width / 2 - btnSize / 2 && event.x < mainStage.width / 2 + btnSize / 2) {
-			toggleSound();
-			return;
-		}
-		// Đã ẩn nút settings, không xử lý click vào góc phải nữa
-		// if (event.x > mainStage.width - btnSize) {
-		// 	toggleMenu();
-		// 	return;
-		// }
-	}
 
 	if (!isRunning()) return;
+
+	if (soundManager.ctx && soundManager.ctx.state === "suspended") {
+		soundManager.ctx.resume();
+	}
 
 	if (updateSpeedFromEvent(event)) {
 		isUpdatingSpeed = true;
@@ -1936,18 +2451,39 @@ function handlePointerMove(event) {
 }
 
 function handleKeydown(event) {
-	// Đã ẩn nút pause và settings, vô hiệu hóa phím tắt
-	// P - pause (đã ẩn)
-	// if (event.keyCode === 80) {
-	// 	togglePause();
-	// }
-	// O - menu (đã ẩn)
-	// else if (event.keyCode === 79) {
-	// 	toggleMenu();
-	// }
-	// Esc - đóng menu (vẫn hoạt động nếu menu được mở bằng cách khác)
-	if (event.keyCode === 27) {
-		toggleMenu(false);
+	const tag = event.target && event.target.tagName;
+	if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+		if (event.keyCode === 27) {
+			appNodes.fwComposerBar?.classList.add("remove");
+			appNodes.composerToggleBtn?.classList.remove("active");
+			event.target.blur();
+		}
+		return;
+	}
+	if (event.keyCode === 80) {
+		// P - Pause/Resume
+		togglePause();
+	} else if (event.keyCode === 79) {
+		// O - Settings menu
+		toggleMenu();
+	} else if (event.keyCode === 87 && isRunning()) {
+		// W - Launch Word Firework
+		launchWordFirework();
+	} else if (event.keyCode === 73 && isRunning() && portraitFireworks.length > 0) {
+		// I - Launch Portrait Pixel-Dot Firework
+		launchPortraitFirework();
+	} else if (event.keyCode === 27) {
+		// Esc - Close settings/help/composer
+		if (store.state.openHelpTopic) {
+			store.setState({ openHelpTopic: null });
+		} else {
+			toggleMenu(false);
+			appNodes.fwComposerBar?.classList.add("remove");
+			appNodes.composerToggleBtn?.classList.remove("active");
+		}
+	} else if (event.code === "Space" && isRunning()) {
+		event.preventDefault();
+		launchGrandFinale();
 	}
 }
 
@@ -2151,6 +2687,8 @@ function update(frameTime, lag) {
 			}
 		}
 	});
+
+	updatePortraitFireworks(timeStep, speed);
 
 	render(speed);
 }
@@ -2478,6 +3016,9 @@ function render(speed) {
 		trailsCtx.stroke();
 	});
 
+	// Draw portrait pixel-dot rockets & glowing particles
+	renderPortraitFireworks(trailsCtx, mainCtx);
+
 	// Render speed bar if visible
 	if (speedBarOpacity) {
 		const speedBarHeight = 6;
@@ -2560,19 +3101,12 @@ function createParticleArc(start, arcLength, count, randomness, particleFactory)
 
 //获取字体点阵信息
 function getWordDots(word) {
-	if (!word) return null;
-	// var res = wordDotsMap[word];
-	// if (!res) {
-	//     wordDotsMap[word] = MyMath.literalLattice(word);
-	//     res = wordDotsMap[word];
-	// }
-
-	//随机字体大小 60~130
-	var fontSize = Math.floor(Math.random() * 70 + 60);
-
-	var res = MyMath.literalLattice(word, 3, "Gabriola,华文琥珀", fontSize + "px");
-
-	return res;
+	if (!word || !String(word).trim()) return null;
+	const maxFont = window.innerWidth <= 640 ? 64 : 108;
+	const minFont = window.innerWidth <= 640 ? 44 : 68;
+	const fontSize = Math.floor(Math.random() * (maxFont - minFont) + minFont);
+	const density = window.innerWidth <= 640 ? 3 : 4;
+	return MyMath.literalLattice(String(word).trim(), density, "'Be Vietnam Pro', Arial, sans-serif", fontSize + "px");
 }
 
 /**
@@ -3055,10 +3589,11 @@ class Shell {
 			throw new Error("无效的烟花颜色。应为字符串或字符串数组，但得到:" + this.color);
 		}
 
-		if (!this.disableWordd && store.state.config.wordShell) {
-			if (Math.random() < 0.1) {
-				if (Math.random() < 0.5) {
-					createWordBurst(randomWord(), dotStarFactory, x, y);
+		if (!this.disableWord && store.state.config.wordShell) {
+			if (Math.random() < 0.14) {
+				const w = randomWord();
+				if (w && w.trim()) {
+					createWordBurst(w, dotStarFactory, x, y);
 				}
 			}
 		}
@@ -3450,106 +3985,41 @@ const soundManager = {
 //     }
 // });
 
-// Kick things off.
-
-// CodePen profile header doesn't need audio, just initialize.
+// Kick things off (await Firebase data BEFORE preloading images & launching wishes!)
 if (IS_HEADER) {
 	init();
 } else {
-	// Allow status to render, then preload assets and start app.
-	setTimeout(() => {
-		// Tải trước âm thanh và ảnh nổ
-		var promises = [soundManager.preload(), preloadImages()];
-
-		// 在 soundManager 加载完毕后调用 init
-		Promise.all(promises).then(init, (reason) => {
-			console.log("资源文件加载失败");
-			init();
-			return Promise.reject(reason);
-		});
+	setTimeout(async () => {
+		try {
+			await loadFireworkDataFromFirebase();
+			await Promise.all([soundManager.preload(), preloadImages()]);
+		} catch (reason) {
+			console.warn("[Firework] Một số tài nguyên không thể tải trước:", reason);
+		}
+		init();
+		showFwToast("✨ Chạm vào bầu trời để bắn pháo hoa • Kéo lời chúc để xoay 3D!", 3800);
 	}, 0);
 }
 
-// ============ FULLSCREEN FUNCTIONALITY ============
-const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-let hasTriggeredFullscreen = false;
-
-function enterFireworkFullscreen() {
-	if (hasTriggeredFullscreen) return;
-
-	const elem = document.documentElement;
-	if (elem.requestFullscreen) {
-		elem.requestFullscreen().catch(err => console.log('Fullscreen failed:', err));
-	} else if (elem.webkitRequestFullscreen) {
-		elem.webkitRequestFullscreen();
-	} else if (elem.msRequestFullscreen) {
-		elem.msRequestFullscreen();
-	}
-
-	hasTriggeredFullscreen = true;
-	showExitHint();
-
-	// Resume audio context if needed
-	if (soundManager.ctx && soundManager.ctx.state === 'suspended') {
+// Resume WebAudio & optionally start configured firework music on first user interaction
+function unlockFireworkAudio(evt) {
+	if (soundManager.ctx && soundManager.ctx.state === "suspended") {
 		soundManager.ctx.resume();
 	}
-}
-
-function showExitHint() {
-	// Xóa hint cũ nếu có
-	const oldHint = document.querySelector('.exit-hint');
-	if (oldHint) oldHint.remove();
-
-	// Tạo style cho hint
-	if (!document.querySelector('#fullscreen-style')) {
-		const style = document.createElement('style');
-		style.id = 'fullscreen-style';
-		style.textContent = `
-            .exit-hint {
-                position: fixed;
-                bottom: 20px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: rgba(0,0,0,0.6);
-                color: #fff;
-                padding: 8px 16px;
-                border-radius: 20px;
-                font-family: Arial, sans-serif;
-                font-size: 13px;
-                z-index: 9999;
-                opacity: 0;
-                transition: opacity 0.5s ease;
-                pointer-events: none;
-                user-select: none;
-            }
-            .exit-hint.show {
-                opacity: 1;
-            }
-        `;
-		document.head.appendChild(style);
+	// Auto-start firework background music once unless user directly clicked the music toggle button
+	const clickedMusicBtn = evt && evt.target && evt.target.closest && evt.target.closest(".fw-music-btn");
+	if (fwMusicPlayer && !fwMusicAutoStarted && !clickedMusicBtn) {
+		fwMusicAutoStarted = true;
+		fwMusicPlayer.play().catch(() => {});
 	}
-
-	const hint = document.createElement('div');
-	hint.className = 'exit-hint';
-	hint.textContent = isMobileDevice ? '👆 Chạm liên tiếp để tương tác' : 'Nhấn F11 hoặc ESC để thoát';
-	document.body.appendChild(hint);
-
-	// Hiển thị hint
-	requestAnimationFrame(() => hint.classList.add('show'));
-
-	// Ẩn sau 4 giây
-	setTimeout(() => {
-		hint.classList.remove('show');
-		setTimeout(() => hint.remove(), 500);
-	}, 4000);
 }
+document.addEventListener("pointerdown", unlockFireworkAudio, { once: true });
 
-// Lắng nghe sự kiện để kích hoạt fullscreen
-document.addEventListener('click', enterFireworkFullscreen);
-document.addEventListener('touchstart', enterFireworkFullscreen);
-document.addEventListener('keydown', (e) => {
-	// Cho phép thoát bằng ESC (mặc định trình duyệt hỗ trợ, nhưng log lại nếu cần)
-	if (e.key === 'Escape') {
-		console.log('User exited fullscreen');
+// Keep fullscreen HUD button icon synced
+fscreen.addEventListener("fullscreenchange", () => {
+	if (appNodes.fullscreenHudBtn) {
+		appNodes.fullscreenHudBtn.innerHTML = isFullscreen()
+			? '<i class="fas fa-compress"></i>'
+			: '<i class="fas fa-expand"></i>';
 	}
 });

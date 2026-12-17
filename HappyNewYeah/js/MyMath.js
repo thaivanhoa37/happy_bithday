@@ -69,54 +69,35 @@ const MyMath = (function MyMathFactory(Math) {
 	 * @param {string} fontSize 字体大小 默认60px
 	 * @returns {Array} 点阵数组
 	 */
-	MyMath.literalLattice = function literalLattice(text, density = 3, fontFamily = "Georgia", fontSize = "60px") {
-		// 创建一个空的点阵数组
+	MyMath.literalLattice = function literalLattice(text, density = 3, fontFamily = "'Be Vietnam Pro', Arial, sans-serif", fontSize = "60px") {
 		var dots = [];
-		// 创建一个画布
 		var canvas = document.createElement("canvas");
-		var ctx = canvas.getContext("2d");
+		var ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-		var font = `${fontSize} ${fontFamily}`;
-
-		ctx.font = font;
-		var width = ctx.measureText(text).width;
-		var fontSize = parseInt(fontSize.match(/(\d+)px/)[1]);
-		canvas.width = width + 20;
-		canvas.height = fontSize + 20;
+		var sizeNum = parseInt(String(fontSize).match(/(\d+)/)?.[1] || "60", 10);
+		var font = `800 ${sizeNum}px ${fontFamily}`;
 
 		ctx.font = font;
-		ctx.fillText(text, 10, fontSize + 10);
+		var width = Math.ceil(ctx.measureText(text).width);
+		canvas.width = Math.max(10, width + 32);
+		canvas.height = Math.max(10, Math.ceil(sizeNum * 1.55) + 20);
 
-		// 获取画布上的像素数据
+		ctx.font = font;
+		ctx.fillStyle = "#ffffff";
+		ctx.textBaseline = "middle";
+		ctx.textAlign = "center";
+		ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
 		var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
 		for (var y = 0; y < imageData.height; y += density) {
 			for (var x = 0; x < imageData.width; x += density) {
 				var i = (y * imageData.width + x) * 4;
-				// 如果像素的alpha值大于0，则表示该像素是文本的一部分
-				if (imageData.data[i + 3] > 0) {
-					// 在轮廓数组中创建一个点，并记录坐标
+				if (imageData.data[i + 3] > 60) {
 					dots.push({ x: x, y: y });
 				}
 			}
 		}
-
-		// //清除画布,将dots 中的每个点绘制到画布上
-		// ctx.clearRect(0, 0, canvas.width, canvas.height);
-		// ctx.fillStyle = 'red';
-		// dots.forEach(function (dot) {
-		//     ctx.fillRect(dot.x, dot.y, 1, 1);
-		// });
-
-		// // 创建img元素,填充canvas图像内容 并添加到新窗口body
-		// var img = document.createElement('img');
-		// img.src = canvas.toDataURL();
-		// img.style.width = canvas.width + 'px';
-		// img.style.height = canvas.height + 'px';
-		// document.body.appendChild(img);
-		// window.open().document.body.appendChild(img);
-
-		//canvas 导出为图片
 
 		return {
 			width: canvas.width,

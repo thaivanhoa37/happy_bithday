@@ -1,168 +1,780 @@
-var S = {
-    init: function () {
-        S.Drawing.init();
-        document.body.classList.add('body--ready');
-        let sequence = `|#countdown 3|HAPPY BIRTHDAY|${customData.name.toUpperCase()}|${customData.date}|HAPPY ${customData.age}+`;
-        customData.wishes.forEach(wish => { sequence += `|${wish}`; });
-        S.UI.simulate(sequence);
-        S.Drawing.loop(function () { S.Shape.render(); });
-    }
-};
+/* ============================================================
+   Birthday Particle Text & 3D Beating Heart Finale Engine
+   (Fixed race conditions, leading blank frame, multiline wrapping,
+    responsive heart resize, replay & skip support)
+   ============================================================ */
 
-S.Drawing = (function () {
-    var canvas, context, renderFn,
-        requestFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimationFrame || function (callback) { window.setTimeout(callback, 1000 / 60); };
-    return {
-        init: function (el) { canvas = document.createElement('canvas'); canvas.className = 'canvas'; document.body.appendChild(canvas); context = canvas.getContext('2d'); this.adjustCanvas(); window.addEventListener('resize', function (e) { S.Drawing.adjustCanvas(); }); },
-        loop: function (fn) { renderFn = !renderFn ? fn : renderFn; this.clearFrame(); renderFn(); requestFrame.call(window, this.loop.bind(this)); },
-        adjustCanvas: function () { canvas.width = window.innerWidth; canvas.height = window.innerHeight; },
-        clearFrame: function () { context.clearRect(0, 0, canvas.width, canvas.height); },
-        getArea: function () { return { w: canvas.width, h: canvas.height }; },
-        getContext: function () { return context; },
-        drawCircle: function (p, c) { context.fillStyle = c.render(); context.beginPath(); context.arc(p.x, p.y, p.z, 0, 2 * Math.PI, true); context.closePath(); context.fill(); }
-    };
-}());
+(function () {
+    "use strict";
 
-S.UI = (function () {
-    var interval, currentAction, time, maxShapeSize = 30, sequence = [], cmd = '#', isSequenceComplete = false;
-    function formatTime(date) { var h = date.getHours(), m = date.getMinutes(); m = m < 10 ? '0' + m : m; return h + ':' + m; }
-    function getValue(value) { return value && value.split(' ')[1]; }
-    function getAction(value) { value = value && value.split(' ')[0]; return value && value[0] === cmd && value.substring(1); }
-    function timedAction(fn, delay, max, reverse) {
-        clearInterval(interval); currentAction = reverse ? max : 1; fn(currentAction);
-        if (!max || (!reverse && currentAction < max) || (reverse && currentAction > 0)) {
-            interval = setInterval(function () {
-                currentAction = reverse ? currentAction - 1 : currentAction + 1; fn(currentAction);
-                if ((!reverse && max && currentAction === max) || (reverse && currentAction === 0)) {
-                    clearInterval(interval);
-                    if (sequence.length === 0 && !isSequenceComplete) { isSequenceComplete = true; setTimeout(function () { S.Shape.scatterDots(); setTimeout(function () { startHeartAnimation(); }, 1500); }, 2000); }
-                }
-            }, delay);
+    let heartAnimationState = null;
+    let hasStartedExperience = false;
+
+    const S = {
+        initialized: false,
+        init: function () {
+            if (!S.initialized) {
+                S.Drawing.init();
+                document.body.classList.add("body--ready");
+                S.Drawing.loop(function () {
+                    S.Shape.render();
+                });
+                S.initialized = true;
+            }
+            S.startSequence();
+        },
+        startSequence: function () {
+            stopHeartAnimation();
+            document.getElementById("skipHeartBtn")?.classList.remove("hidden");
+
+            const d = window.customData;
+            const items = [
+                "#countdown 3",
+                "HAPPY BIRTHDAY",
+                (d.name || "NGƯỜI ĐẶC BIỆT").toUpperCase(),
+                d.date || "01.01.00",
+                `HAPPY ${d.age || "22"}+`
+            ];
+            if (Array.isArray(d.wishes)) {
+                d.wishes.forEach((wish) => {
+                    const clean = String(wish || "").trim();
+                    if (clean) items.push(clean);
+                });
+            }
+            S.UI.simulate(items);
+        },
+        skipToHeart: function () {
+            S.UI.cancel();
+            S.Shape.scatterDots();
+            document.getElementById("skipHeartBtn")?.classList.add("hidden");
+            setTimeout(() => {
+                startHeartAnimation();
+            }, 650);
         }
-    }
-    function performAction(value) {
-        var action, current;
-        sequence = typeof (value) === 'object' ? value : sequence.concat(value.split('|'));
-        timedAction(function (index) {
-            current = sequence.shift(); action = getAction(current); value = getValue(current);
-            switch (action) {
-                case 'countdown': value = parseInt(value) || 10; value = value > 0 ? value : 10; timedAction(function (index) { if (index === 0) { if (sequence.length === 0) { S.Shape.switchShape(S.ShapeBuilder.letter('')); } else { performAction(sequence); } } else { S.Shape.switchShape(S.ShapeBuilder.letter(index), true); } }, 2000, value, true); break;
-                case 'rectangle': value = value && value.split('x'); value = (value && value.length === 2) ? value : [maxShapeSize, maxShapeSize / 2]; S.Shape.switchShape(S.ShapeBuilder.rectangle(Math.min(maxShapeSize, parseInt(value[0])), Math.min(maxShapeSize, parseInt(value[1])))); break;
-                case 'circle': value = parseInt(value) || maxShapeSize; value = Math.min(value, maxShapeSize); S.Shape.switchShape(S.ShapeBuilder.circle(value)); break;
-                case 'wishes': S.Shape.switchShape(S.ShapeBuilder.letter(current, true)); break;
-                case 'time': var t = formatTime(new Date()); if (sequence.length > 0) { S.Shape.switchShape(S.ShapeBuilder.letter(t)); } else { timedAction(function () { t = formatTime(new Date()); if (t !== time) { time = t; S.Shape.switchShape(S.ShapeBuilder.letter(time)); } }, 1000); } break;
-                default: S.Shape.switchShape(S.ShapeBuilder.letter(current[0] === cmd ? 'HacPai' : current));
-            }
-        }, 3500, sequence.length);
-        setTimeout(function () { if (sequence.length === 0 && !isSequenceComplete) { isSequenceComplete = true; setTimeout(function () { S.Shape.scatterDots(); setTimeout(function () { startHeartAnimation(); }, 1500); }, 2000); } }, 3500 * sequence.length + 2000);
-    }
-    return { simulate: function (action) { performAction(action); } };
-}());
+    };
 
-function startHeartAnimation() {
-    const heartCanvas = document.createElement('canvas'); heartCanvas.id = 'heartCanvas'; heartCanvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:5;pointer-events:none;'; document.body.appendChild(heartCanvas);
-    const wishText = document.createElement('div'); wishText.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#FF1493;font-size:24px;font-weight:bold;text-align:center;z-index:6;text-shadow:2px 2px 4px rgba(0,0,0,0.8);font-family:Arial,sans-serif;max-width:300px;line-height:1.4;'; document.body.appendChild(wishText);
-    const context = heartCanvas.getContext('2d'); const particles = new ParticlePool(1500); const particleRate = 750; let time;
-    const wishes = customData.wishes && customData.wishes.length > 0 ? customData.wishes : ["Hãy thêm lời chúc từ trang tạo!"]; let currentWishIndex = 0;
-    function updateWishText() { wishText.style.opacity = '0'; setTimeout(() => { wishText.innerHTML = wishes[currentWishIndex]; wishText.style.opacity = '1'; currentWishIndex = (currentWishIndex + 1) % wishes.length; }, 300); }
-    wishText.style.transition = 'opacity 0.3s ease-in-out'; updateWishText(); setInterval(updateWishText, 3000);
-    // Tính scale dựa vào kích thước màn hình (responsive)
-    const screenScale = Math.min(window.innerWidth, window.innerHeight) / 500;
-    const heartScale = Math.max(0.5, Math.min(1.5, screenScale)); // Giới hạn từ 0.5 đến 1.5
-    function pointOnHeart(t) {
-        const baseX = 200 * heartScale;
-        const baseY = 160 * heartScale;
+    S.Drawing = (function () {
+        let canvas, context, renderFn;
+        const requestFrame =
+            window.requestAnimationFrame ||
+            window.webkitRequestAnimationFrame ||
+            function (cb) {
+                window.setTimeout(cb, 1000 / 60);
+            };
+
         return {
-            x: baseX * Math.pow(Math.sin(t), 3),
-            y: baseY * Math.cos(t) - (baseY * 0.38) * Math.cos(2 * t) - (baseY * 0.15) * Math.cos(3 * t) - (baseY * 0.08) * Math.cos(4 * t) + (baseY * 0.19)
-        };
-    }
-    const image = createHeartImage();
-    function onResize() { heartCanvas.width = window.innerWidth; heartCanvas.height = window.innerHeight; }
-    function render() { requestAnimationFrame(render); const newTime = new Date().getTime() / 1000; const deltaTime = newTime - (time || newTime); time = newTime; context.clearRect(0, 0, heartCanvas.width, heartCanvas.height); const amount = particleRate * deltaTime; for (let i = 0; i < amount; i++) { const pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random()); const dir = normalizePoint(pos, 80); particles.add(heartCanvas.width / 2 + pos.x, heartCanvas.height / 2 - pos.y, dir.x, -dir.y); } particles.update(deltaTime); particles.draw(context, image); }
-    window.addEventListener('resize', onResize); onResize(); render();
-}
-
-function createHeartImage() { const canvas = document.createElement('canvas'); const context = canvas.getContext('2d'); canvas.width = 13; canvas.height = 13; function to(t) { const point = { x: 160 * Math.pow(Math.sin(t), 3), y: 130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25 }; point.x = 13 / 2 + point.x * 13 / 350; point.y = 13 / 2 - point.y * 13 / 350; return point; } context.beginPath(); let t = -Math.PI; let point = to(t); context.moveTo(point.x, point.y); while (t < Math.PI) { t += 0.01; point = to(t); context.lineTo(point.x, point.y); } context.closePath(); context.fillStyle = '#FF5CA4'; context.fill(); const image = new Image(); image.src = canvas.toDataURL(); return image; }
-function normalizePoint(point, length) { const currentLength = Math.sqrt(point.x * point.x + point.y * point.y); return { x: (point.x / currentLength) * length, y: (point.y / currentLength) * length }; }
-
-function Particle() { this.position = { x: 0, y: 0 }; this.velocity = { x: 0, y: 0 }; this.acceleration = { x: 0, y: 0 }; this.age = 0; }
-Particle.prototype.initialize = function (x, y, dx, dy) { this.position.x = x; this.position.y = y; this.velocity.x = dx; this.velocity.y = dy; this.acceleration.x = dx * -1.3; this.acceleration.y = dy * -1.3; this.age = 0; };
-Particle.prototype.update = function (deltaTime) { this.position.x += this.velocity.x * deltaTime; this.position.y += this.velocity.y * deltaTime; this.velocity.x += this.acceleration.x * deltaTime; this.velocity.y += this.acceleration.y * deltaTime; this.age += deltaTime; };
-Particle.prototype.draw = function (context, image) { function ease(t) { return (--t) * t * t + 1; } const size = image.width * ease(this.age / 2); context.globalAlpha = 1 - this.age / 2; context.drawImage(image, this.position.x - size / 2, this.position.y - size / 2, size, size); };
-
-function ParticlePool(length) { this.particles = new Array(length); for (let i = 0; i < this.particles.length; i++) { this.particles[i] = new Particle(); } this.firstActive = 0; this.firstFree = 0; this.duration = 2; }
-ParticlePool.prototype.add = function (x, y, dx, dy) { this.particles[this.firstFree].initialize(x, y, dx, dy); this.firstFree++; if (this.firstFree == this.particles.length) this.firstFree = 0; if (this.firstActive == this.firstFree) this.firstActive++; if (this.firstActive == this.particles.length) this.firstActive = 0; };
-ParticlePool.prototype.update = function (deltaTime) { let i; if (this.firstActive < this.firstFree) { for (i = this.firstActive; i < this.firstFree; i++) this.particles[i].update(deltaTime); } if (this.firstFree < this.firstActive) { for (i = this.firstActive; i < this.particles.length; i++) this.particles[i].update(deltaTime); for (i = 0; i < this.firstFree; i++) this.particles[i].update(deltaTime); } while (this.particles[this.firstActive].age >= this.duration && this.firstActive != this.firstFree) { this.firstActive++; if (this.firstActive == this.particles.length) this.firstActive = 0; } };
-ParticlePool.prototype.draw = function (context, image) { let i; if (this.firstActive < this.firstFree) { for (i = this.firstActive; i < this.firstFree; i++) this.particles[i].draw(context, image); } if (this.firstFree < this.firstActive) { for (i = this.firstActive; i < this.particles.length; i++) this.particles[i].draw(context, image); for (i = 0; i < this.firstFree; i++) this.particles[i].draw(context, image); } };
-
-S.Point = function (args) { this.x = args.x; this.y = args.y; this.z = args.z; this.a = args.a; this.h = args.h; };
-S.Color = function (r, g, b, a) { this.r = r; this.g = g; this.b = b; this.a = a; };
-S.Color.prototype = { render: function () { return 'rgba(' + this.r + ',' + +this.g + ',' + this.b + ',' + this.a + ')'; } };
-S.Dot = function (x, y) { this.p = new S.Point({ x: x, y: y, z: 8, a: 1, h: 0 }); this.e = 0.15; this.s = true; this.c = new S.Color(255, 255, 255, this.p.a); this.t = this.clone(); this.q = []; };
-S.Dot.prototype = {
-    clone: function () { return new S.Point({ x: this.x, y: this.y, z: this.z, a: this.a, h: this.h }); },
-    _draw: function () { this.c.a = this.p.a; S.Drawing.drawCircle(this.p, this.c); },
-    _moveTowards: function (n) { var details = this.distanceTo(n, true), dx = details[0], dy = details[1], d = details[2], e = this.e * d; if (this.p.h === -1) { this.p.x = n.x; this.p.y = n.y; return true; } if (d > 1) { this.p.x -= ((dx / d) * e); this.p.y -= ((dy / d) * e); } else { if (this.p.h > 0) { this.p.h--; } else { return true; } } return false; },
-    _update: function () { if (this._moveTowards(this.t)) { var p = this.q.shift(); if (p) { this.t.x = p.x || this.p.x; this.t.y = p.y || this.p.y; this.t.z = p.z || this.p.z; this.t.a = p.a || this.p.a; this.p.h = p.h || 0; } else { if (this.s) { this.p.x -= Math.sin(Math.random() * 3.142); this.p.y -= Math.sin(Math.random() * 3.142); } else { this.move(new S.Point({ x: this.p.x + (Math.random() * 50) - 25, y: this.p.y + (Math.random() * 50) - 25 })); } } } d = this.p.a - this.t.a; this.p.a = Math.max(0.1, this.p.a - (d * 0.05)); d = this.p.z - this.t.z; this.p.z = Math.max(1, this.p.z - (d * 0.05)); },
-    distanceTo: function (n, details) { var dx = this.p.x - n.x, dy = this.p.y - n.y, d = Math.sqrt(dx * dx + dy * dy); return details ? [dx, dy, d] : d; },
-    move: function (p, avoidStatic) { if (!avoidStatic || (avoidStatic && this.distanceTo(p) > 1)) { this.q.push(p); } },
-    render: function () { this._update(); this._draw(); }
-};
-
-S.ShapeBuilder = (function () {
-    var gap = 8, shapeCanvas = document.createElement('canvas'), shapeContext = shapeCanvas.getContext('2d'), fontSize = 800, fontFamily = 'Arial, sans-serif';
-    function fit() { shapeCanvas.width = Math.floor(window.innerWidth / gap) * gap; shapeCanvas.height = Math.floor(window.innerHeight / gap) * gap; shapeContext.fillStyle = 'red'; shapeContext.textBaseline = 'middle'; shapeContext.textAlign = 'center'; }
-    function processCanvas() { var pixels = shapeContext.getImageData(0, 0, shapeCanvas.width, shapeCanvas.height).data; dots = [], x = 0, y = 0, fx = shapeCanvas.width, fy = shapeCanvas.height, w = 0, h = 0; for (var p = 0; p < pixels.length; p += (4 * gap)) { if (pixels[p + 3] > 0) { dots.push(new S.Point({ x: x, y: y })); w = x > w ? x : w; h = y > h ? y : h; fx = x < fx ? x : fx; fy = y < fy ? y : fy; } x += gap; if (x >= shapeCanvas.width) { x = 0; y += gap; p += gap * 4 * shapeCanvas.width; } } return { dots: dots, w: w + fx, h: h + fy }; }
-    function setFontSize(s) { shapeContext.font = 'bold ' + s + 'px ' + fontFamily; }
-    function isNumber(n) { return !isNaN(parseFloat(n)) && isFinite(n); }
-    function init() { fit(); window.addEventListener('resize', fit); }
-    init();
-    return {
-        imageFile: function (url, callback) { var image = new Image(), a = S.Drawing.getArea(); image.onload = function () { shapeContext.clearRect(0, 0, shapeCanvas.width, shapeCanvas.height); shapeContext.drawImage(this, 0, 0, a.h * 0.6, a.h * 0.6); callback(processCanvas()); }; image.onerror = function () { callback(S.ShapeBuilder.letter('What?')); }; image.src = url; },
-        circle: function (d) { var r = Math.max(0, d) / 2; shapeContext.clearRect(0, 0, shapeCanvas.width, shapeCanvas.height); shapeContext.beginPath(); shapeContext.arc(r * gap, r * gap, r * gap, 0, 2 * Math.PI, false); shapeContext.fill(); shapeContext.closePath(); return processCanvas(); },
-        letter: function (l, isWish = false) { var s = 0; setFontSize(fontSize); s = Math.min(fontSize, (shapeCanvas.width / shapeContext.measureText(l).width) * 0.9 * fontSize, (shapeCanvas.height / fontSize) * (isNumber(l) ? 0.7 : 0.6) * fontSize); setFontSize(s); shapeContext.clearRect(0, 0, shapeCanvas.width, shapeCanvas.height); shapeContext.fillText(l, shapeCanvas.width / 2, shapeCanvas.height / 2); return processCanvas(); },
-        rectangle: function (w, h) { var dots = [], width = gap * w, height = gap * h; for (var y = 0; y < height; y += gap) { for (var x = 0; x < width; x += gap) { dots.push(new S.Point({ x: x, y: y })); } } return { dots: dots, w: width, h: height }; }
-    };
-}());
-
-S.Shape = (function () {
-    var dots = [], width = 0, height = 0, cx = 0, cy = 0;
-    function compensate() { var a = S.Drawing.getArea(); cx = a.w / 2 - width / 2; cy = a.h / 2 - height / 2; }
-    return {
-        shuffleIdle: function () { var a = S.Drawing.getArea(); for (var d = 0; d < dots.length; d++) { if (!dots[d].s) { dots[d].move({ x: Math.random() * a.w, y: Math.random() * a.h }); } } },
-        switchShape: function (n, fast) { var size, a = S.Drawing.getArea(); width = n.w; height = n.h; compensate(); if (n.dots.length > dots.length) { size = n.dots.length - dots.length; for (var d = 1; d <= size; d++) { dots.push(new S.Dot(a.w / 2, a.h / 2)); } } var d = 0, i = 0; while (n.dots.length > 0) { i = Math.floor(Math.random() * n.dots.length); dots[d].e = fast ? 0.3 : (dots[d].s ? 0.2 : 0.15); if (dots[d].s) { dots[d].move(new S.Point({ z: Math.random() * 20 + 10, a: Math.random(), h: 15 })); } else { dots[d].move(new S.Point({ z: Math.random() * 5 + 5, h: fast ? 15 : 25 })); } dots[d].s = true; dots[d].move(new S.Point({ x: n.dots[i].x + cx, y: n.dots[i].y + cy, a: 1, z: 5, h: 0 })); n.dots = n.dots.slice(0, i).concat(n.dots.slice(i + 1)); d++; } for (var i = d; i < dots.length; i++) { if (dots[i].s) { dots[i].move(new S.Point({ z: Math.random() * 20 + 10, a: Math.random(), h: 30 })); dots[i].s = false; dots[i].e = 0.03; dots[i].move(new S.Point({ x: Math.random() * a.w, y: Math.random() * a.h, a: 0.3, z: Math.random() * 4, h: 0 })); } } },
-        render: function () { for (var d = 0; d < dots.length; d++) { dots[d].render(); } },
-        scatterDots: function () { var a = S.Drawing.getArea(); for (var d = 0; d < dots.length; d++) { if (dots[d].s) { dots[d].e = 0.01; dots[d].move(new S.Point({ x: Math.random() * a.w, y: Math.random() * a.h, a: 0.1, z: Math.random() * 2 + 1, h: Math.random() * 200 + 100 })); dots[d].s = false; } } setTimeout(function () { for (var d = 0; d < dots.length; d++) { dots[d].move(new S.Point({ a: 0, z: 0, h: 50 })); } }, 3000); },
-        getDots: function () { return dots; }
-    };
-}());
-
-// Chờ Firebase data load xong trước khi bắt đầu animation
-function waitForFirebaseAndStart() {
-    // Nếu có shortId trong URL, chờ Firebase load
-    const urlParams = new URLSearchParams(window.location.search);
-    const hasId = urlParams.get('id');
-
-    if (hasId && window.db) {
-        // Chờ tối đa 3 giây cho Firebase
-        let attempts = 0;
-        const maxAttempts = 30;
-
-        const checkData = setInterval(() => {
-            attempts++;
-            // Kiểm tra xem customData đã được cập nhật chưa (tên khác mặc định)
-            if (customData.name !== 'Người đặc biệt ❤️' || attempts >= maxAttempts) {
-                clearInterval(checkData);
-                console.log('[Animation] Bắt đầu animation với dữ liệu:', customData);
-                S.init();
+            init: function () {
+                canvas = document.createElement("canvas");
+                canvas.className = "canvas";
+                document.body.appendChild(canvas);
+                context = canvas.getContext("2d");
+                this.adjustCanvas();
+                window.addEventListener("resize", () => S.Drawing.adjustCanvas());
+            },
+            loop: function (fn) {
+                renderFn = !renderFn ? fn : renderFn;
+                this.clearFrame();
+                renderFn();
+                requestFrame.call(window, this.loop.bind(this));
+            },
+            adjustCanvas: function () {
+                if (!canvas) return;
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            },
+            clearFrame: function () {
+                context.clearRect(0, 0, canvas.width, canvas.height);
+            },
+            getArea: function () {
+                return { w: canvas.width, h: canvas.height };
+            },
+            drawCircle: function (p, c) {
+                context.fillStyle = c.render();
+                context.beginPath();
+                context.arc(p.x, p.y, p.z, 0, 2 * Math.PI, true);
+                context.closePath();
+                context.fill();
             }
-        }, 100);
-    } else {
-        // Không có ID, chạy ngay với dữ liệu mặc định
+        };
+    })();
+
+    // Clean timer-safe UI sequencer (zero overlapping timers or premature finale!)
+    S.UI = (function () {
+        let activeTimer = null;
+        let activeToken = 0;
+
+        function cancel() {
+            activeToken++;
+            if (activeTimer) {
+                clearTimeout(activeTimer);
+                activeTimer = null;
+            }
+        }
+
+        function runQueue(items, token) {
+            if (token !== activeToken) return;
+
+            if (!items.length) {
+                activeTimer = setTimeout(() => {
+                    if (token !== activeToken) return;
+                    S.Shape.scatterDots();
+                    document.getElementById("skipHeartBtn")?.classList.add("hidden");
+                    activeTimer = setTimeout(() => {
+                        if (token !== activeToken) return;
+                        startHeartAnimation();
+                    }, 1200);
+                }, 1400);
+                return;
+            }
+
+            const current = items.shift();
+            if (typeof current === "string" && current.startsWith("#countdown")) {
+                const count = Math.max(1, parseInt(current.split(" ")[1], 10) || 3);
+                runCountdown(count, items, token);
+                return;
+            }
+
+            S.Shape.switchShape(S.ShapeBuilder.letter(current));
+            // Give longer wishes slightly more reading time
+            const holdMs = current.length > 22 ? 4000 : 3200;
+            activeTimer = setTimeout(() => runQueue(items, token), holdMs);
+        }
+
+        function runCountdown(n, remainingItems, token) {
+            if (token !== activeToken) return;
+            if (n <= 0) {
+                runQueue(remainingItems, token);
+                return;
+            }
+            S.Shape.switchShape(S.ShapeBuilder.letter(String(n)), true);
+            activeTimer = setTimeout(() => runCountdown(n - 1, remainingItems, token), 1350);
+        }
+
+        return {
+            simulate: function (items) {
+                cancel();
+                const token = activeToken;
+                runQueue([...items], token);
+            },
+            cancel
+        };
+    })();
+
+    S.Point = function (args) {
+        this.x = args.x;
+        this.y = args.y;
+        this.z = args.z;
+        this.a = args.a;
+        this.h = args.h;
+    };
+
+    S.Color = function (r, g, b, a) {
+        this.r = r;
+        this.g = g;
+        this.b = b;
+        this.a = a;
+    };
+    S.Color.prototype = {
+        render: function () {
+            return `rgba(${this.r},${this.g},${this.b},${this.a})`;
+        }
+    };
+
+    S.Dot = function (x, y) {
+        const theme = window.activeCelebrationTheme || window.getCelebrationTheme?.("rose");
+        const rgb = (theme && theme.dotColor) || [255, 255, 255];
+        this.p = new S.Point({ x, y, z: 6, a: 1, h: 0 });
+        this.e = 0.14;
+        this.s = true;
+        this.c = new S.Color(rgb[0], rgb[1], rgb[2], this.p.a);
+        this.t = this.clone();
+        this.q = [];
+    };
+
+    S.Dot.prototype = {
+        clone: function () {
+            return new S.Point({ x: this.p ? this.p.x : 0, y: this.p ? this.p.y : 0, z: 5, a: 1, h: 0 });
+        },
+        _draw: function () {
+            this.c.a = this.p.a;
+            S.Drawing.drawCircle(this.p, this.c);
+        },
+        _moveTowards: function (n) {
+            const details = this.distanceTo(n, true);
+            const dx = details[0],
+                dy = details[1],
+                dist = details[2];
+            const e = this.e * dist;
+            if (this.p.h === -1) {
+                this.p.x = n.x;
+                this.p.y = n.y;
+                return true;
+            }
+            if (dist > 1) {
+                this.p.x -= (dx / dist) * e;
+                this.p.y -= (dy / dist) * e;
+            } else if (this.p.h > 0) {
+                this.p.h--;
+            } else {
+                return true;
+            }
+            return false;
+        },
+        _update: function () {
+            if (this._moveTowards(this.t)) {
+                const p = this.q.shift();
+                if (p) {
+                    this.t.x = p.x ?? this.p.x;
+                    this.t.y = p.y ?? this.p.y;
+                    this.t.z = p.z ?? this.p.z;
+                    this.t.a = p.a ?? this.p.a;
+                    this.p.h = p.h ?? 0;
+                } else if (this.s) {
+                    this.p.x -= Math.sin(Math.random() * Math.PI) * 0.6;
+                    this.p.y -= Math.sin(Math.random() * Math.PI) * 0.6;
+                } else {
+                    this.move(
+                        new S.Point({
+                            x: this.p.x + Math.random() * 44 - 22,
+                            y: this.p.y + Math.random() * 44 - 22
+                        })
+                    );
+                }
+            }
+            const da = this.p.a - this.t.a;
+            this.p.a = Math.max(0, this.p.a - da * 0.06);
+            const dz = this.p.z - this.t.z;
+            this.p.z = Math.max(0.5, this.p.z - dz * 0.06);
+        },
+        distanceTo: function (n, details) {
+            const dx = this.p.x - n.x;
+            const dy = this.p.y - n.y;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            return details ? [dx, dy, d] : d;
+        },
+        move: function (p, avoidStatic) {
+            if (!avoidStatic || this.distanceTo(p) > 1) {
+                this.q.push(p);
+            }
+        },
+        render: function () {
+            this._update();
+            this._draw();
+        }
+    };
+
+    // Multi-line aware ShapeBuilder so long Vietnamese wishes stay crisp & readable!
+    S.ShapeBuilder = (function () {
+        const shapeCanvas = document.createElement("canvas");
+        const shapeContext = shapeCanvas.getContext("2d", { willReadFrequently: true });
+        const baseFontSize = 420;
+        const fontFamily = "'Be Vietnam Pro', Arial, sans-serif";
+
+        function getGap() {
+            return window.innerWidth <= 640 ? 6 : 8;
+        }
+
+        function fit() {
+            const gap = getGap();
+            shapeCanvas.width = Math.max(gap, Math.floor(window.innerWidth / gap) * gap);
+            shapeCanvas.height = Math.max(gap, Math.floor(window.innerHeight / gap) * gap);
+            shapeContext.fillStyle = "red";
+            shapeContext.textBaseline = "middle";
+            shapeContext.textAlign = "center";
+        }
+
+        function processCanvas() {
+            const gap = getGap();
+            const pixels = shapeContext.getImageData(0, 0, shapeCanvas.width, shapeCanvas.height).data;
+            const dots = [];
+            let x = 0,
+                y = 0,
+                fx = shapeCanvas.width,
+                fy = shapeCanvas.height,
+                w = 0,
+                h = 0;
+
+            for (let p = 0; p < pixels.length; p += 4 * gap) {
+                if (pixels[p + 3] > 60) {
+                    dots.push(new S.Point({ x, y }));
+                    if (x > w) w = x;
+                    if (y > h) h = y;
+                    if (x < fx) fx = x;
+                    if (y < fy) fy = y;
+                }
+                x += gap;
+                if (x >= shapeCanvas.width) {
+                    x = 0;
+                    y += gap;
+                    p += gap * 4 * shapeCanvas.width;
+                }
+            }
+            return { dots, w: w + fx, h: h + fy };
+        }
+
+        function setFontSize(s) {
+            shapeContext.font = `800 ${s}px ${fontFamily}`;
+        }
+
+        function isNumber(n) {
+            return !isNaN(parseFloat(n)) && isFinite(n);
+        }
+
+        // Split long phrases into 2 balanced lines for much larger, clearer particle letters
+        function splitLines(text) {
+            const clean = String(text || "").trim();
+            if (clean.length <= 16 || !clean.includes(" ")) {
+                return [clean];
+            }
+            const words = clean.split(/\s+/);
+            if (words.length <= 2) return [clean];
+            const mid = Math.ceil(clean.length / 2);
+            let bestIdx = 1;
+            let bestDiff = Infinity;
+            let running = 0;
+            for (let i = 0; i < words.length - 1; i++) {
+                running += words[i].length + (i > 0 ? 1 : 0);
+                const diff = Math.abs(running - mid);
+                if (diff < bestDiff) {
+                    bestDiff = diff;
+                    bestIdx = i + 1;
+                }
+            }
+            return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+        }
+
+        fit();
+        window.addEventListener("resize", fit);
+
+        return {
+            letter: function (text) {
+                fit();
+                const lines = splitLines(text);
+                setFontSize(baseFontSize);
+
+                const longestWidth = Math.max(
+                    1,
+                    ...lines.map((line) => shapeContext.measureText(line).width)
+                );
+
+                const widthFactor = window.innerWidth <= 640 ? 0.86 : 0.84;
+                const heightFactor = isNumber(text) ? 0.62 : lines.length > 1 ? 0.28 : 0.42;
+
+                const s = Math.min(
+                    baseFontSize,
+                    (shapeCanvas.width / longestWidth) * widthFactor * baseFontSize,
+                    shapeCanvas.height * heightFactor
+                );
+
+                setFontSize(Math.max(26, Math.floor(s)));
+                shapeContext.clearRect(0, 0, shapeCanvas.width, shapeCanvas.height);
+
+                if (lines.length === 1) {
+                    shapeContext.fillText(lines[0], shapeCanvas.width / 2, shapeCanvas.height / 2);
+                } else {
+                    const lineGap = s * 1.28;
+                    const startY = shapeCanvas.height / 2 - ((lines.length - 1) * lineGap) / 2;
+                    lines.forEach((line, idx) => {
+                        shapeContext.fillText(line, shapeCanvas.width / 2, startY + idx * lineGap);
+                    });
+                }
+                return processCanvas();
+            }
+        };
+    })();
+
+    S.Shape = (function () {
+        const dots = [];
+        let width = 0,
+            height = 0,
+            cx = 0,
+            cy = 0;
+
+        function compensate() {
+            const a = S.Drawing.getArea();
+            cx = a.w / 2 - width / 2;
+            cy = a.h / 2 - height / 2;
+        }
+
+        return {
+            switchShape: function (n, fast) {
+                const a = S.Drawing.getArea();
+                const theme = window.activeCelebrationTheme || window.getCelebrationTheme?.("rose");
+                const rgb = (theme && theme.dotColor) || [255, 255, 255];
+
+                width = n.w;
+                height = n.h;
+                compensate();
+
+                if (n.dots.length > dots.length) {
+                    const extra = n.dots.length - dots.length;
+                    for (let k = 0; k < extra; k++) {
+                        dots.push(new S.Dot(a.w / 2, a.h / 2));
+                    }
+                }
+
+                const dotRadius = window.innerWidth <= 640 ? 3.2 : 4.4;
+                let d = 0;
+                const remaining = n.dots.slice();
+
+                while (remaining.length > 0) {
+                    const idx = (Math.random() * remaining.length) | 0;
+                    const targetPt = remaining[idx];
+                    // Fast O(1) swap-pop instead of O(n) slice+concat!
+                    remaining[idx] = remaining[remaining.length - 1];
+                    remaining.pop();
+
+                    dots[d].c.r = rgb[0];
+                    dots[d].c.g = rgb[1];
+                    dots[d].c.b = rgb[2];
+                    dots[d].e = fast ? 0.28 : dots[d].s ? 0.19 : 0.14;
+                    if (dots[d].s) {
+                        dots[d].move(new S.Point({ z: Math.random() * 14 + 6, a: Math.random() * 0.7 + 0.3, h: 12 }));
+                    } else {
+                        dots[d].move(new S.Point({ z: Math.random() * 4 + 4, h: fast ? 10 : 18 }));
+                    }
+                    dots[d].s = true;
+                    dots[d].move(
+                        new S.Point({
+                            x: targetPt.x + cx,
+                            y: targetPt.y + cy,
+                            a: 1,
+                            z: dotRadius,
+                            h: 0
+                        })
+                    );
+                    d++;
+                }
+
+                for (let i = d; i < dots.length; i++) {
+                    if (dots[i].s) {
+                        dots[i].move(new S.Point({ z: Math.random() * 12 + 4, a: 0.35, h: 18 }));
+                        dots[i].s = false;
+                        dots[i].e = 0.04;
+                        dots[i].move(
+                            new S.Point({
+                                x: Math.random() * a.w,
+                                y: Math.random() * a.h,
+                                a: 0.2,
+                                z: Math.random() * 2.5 + 1,
+                                h: 0
+                            })
+                        );
+                    }
+                }
+            },
+            render: function () {
+                for (let d = 0; d < dots.length; d++) {
+                    dots[d].render();
+                }
+            },
+            scatterDots: function () {
+                const a = S.Drawing.getArea();
+                for (let d = 0; d < dots.length; d++) {
+                    dots[d].e = 0.03;
+                    dots[d].s = false;
+                    dots[d].move(
+                        new S.Point({
+                            x: Math.random() * a.w,
+                            y: Math.random() * a.h,
+                            a: 0,
+                            z: 0.5,
+                            h: 25
+                        })
+                    );
+                }
+            }
+        };
+    })();
+
+    // ===== 3D BEATING HEART FINALE =====
+    function stopHeartAnimation() {
+        if (!heartAnimationState) return;
+        cancelAnimationFrame(heartAnimationState.rafId);
+        clearInterval(heartAnimationState.wishTimer);
+        window.removeEventListener("resize", heartAnimationState.onResize);
+        heartAnimationState.canvas?.remove();
+        document.getElementById("heartWishStage")?.classList.add("hidden");
+        heartAnimationState = null;
+    }
+
+    function startHeartAnimation() {
+        stopHeartAnimation();
+
+        const theme = window.activeCelebrationTheme || window.getCelebrationTheme?.("rose");
+        const heartColor = (theme && theme.heartColor) || "#ff5ca4";
+
+        const heartCanvas = document.createElement("canvas");
+        heartCanvas.id = "heartCanvas";
+        document.body.appendChild(heartCanvas);
+
+        const context = heartCanvas.getContext("2d");
+        const particles = new ParticlePool(1400);
+        const particleRate = 680;
+        let lastTime = 0;
+        let heartScale = computeHeartScale();
+
+        function computeHeartScale() {
+            const minDim = Math.min(window.innerWidth, window.innerHeight);
+            return Math.max(0.55, Math.min(1.45, minDim / 500));
+        }
+
+        function onResize() {
+            heartCanvas.width = window.innerWidth;
+            heartCanvas.height = window.innerHeight;
+            heartScale = computeHeartScale();
+        }
+        onResize();
+        window.addEventListener("resize", onResize);
+
+        // Setup interactive wish carousel inside heart
+        const wishes =
+            window.customData.wishes && window.customData.wishes.length > 0
+                ? window.customData.wishes
+                : ["Chúc mừng sinh nhật thật hạnh phúc! ❤️"];
+
+        const stageEl = document.getElementById("heartWishStage");
+        const textEl = document.getElementById("heartWishText");
+        const counterEl = document.getElementById("wishCounter");
+        const navEl = document.getElementById("heartWishNav");
+        let wishIdx = 0;
+
+        function renderWish(index) {
+            wishIdx = (index + wishes.length) % wishes.length;
+            if (!textEl) return;
+            textEl.classList.add("fading");
+            setTimeout(() => {
+                textEl.textContent = wishes[wishIdx];
+                if (counterEl) counterEl.textContent = `${wishIdx + 1} / ${wishes.length}`;
+                textEl.classList.remove("fading");
+            }, 240);
+        }
+
+        if (stageEl) stageEl.classList.remove("hidden");
+        if (navEl) navEl.classList.toggle("hidden", wishes.length <= 1);
+        renderWish(0);
+
+        const prevBtn = document.getElementById("prevWishBtn");
+        const nextBtn = document.getElementById("nextWishBtn");
+
+        let wishTimer = setInterval(() => {
+            if (wishes.length > 1) renderWish(wishIdx + 1);
+        }, 3800);
+
+        function resetWishAutoRotate() {
+            clearInterval(wishTimer);
+            wishTimer = setInterval(() => {
+                if (wishes.length > 1) renderWish(wishIdx + 1);
+            }, 4200);
+            if (heartAnimationState) heartAnimationState.wishTimer = wishTimer;
+        }
+
+        if (prevBtn) {
+            prevBtn.onclick = () => {
+                renderWish(wishIdx - 1);
+                resetWishAutoRotate();
+            };
+        }
+        if (nextBtn) {
+            nextBtn.onclick = () => {
+                renderWish(wishIdx + 1);
+                resetWishAutoRotate();
+            };
+        }
+
+        function pointOnHeart(t) {
+            const baseX = 200 * heartScale;
+            const baseY = 160 * heartScale;
+            return {
+                x: baseX * Math.pow(Math.sin(t), 3),
+                y:
+                    baseY * Math.cos(t) -
+                    baseY * 0.38 * Math.cos(2 * t) -
+                    baseY * 0.15 * Math.cos(3 * t) -
+                    baseY * 0.08 * Math.cos(4 * t) +
+                    baseY * 0.19
+            };
+        }
+
+        const heartImg = createHeartImage(heartColor);
+
+        function render(now) {
+            if (!heartAnimationState) return;
+            heartAnimationState.rafId = requestAnimationFrame(render);
+
+            const tSec = now / 1000;
+            const dt = lastTime ? Math.min(0.05, Math.max(0.001, tSec - lastTime)) : 0.016;
+            lastTime = tSec;
+
+            context.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+
+            const amount = particleRate * dt;
+            for (let i = 0; i < amount; i++) {
+                const pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
+                const dir = normalizePoint(pos, 78 * heartScale);
+                particles.add(
+                    heartCanvas.width / 2 + pos.x,
+                    heartCanvas.height / 2 - pos.y,
+                    dir.x,
+                    -dir.y
+                );
+            }
+            particles.update(dt);
+            particles.draw(context, heartImg);
+        }
+
+        heartAnimationState = {
+            canvas: heartCanvas,
+            rafId: 0,
+            wishTimer,
+            onResize
+        };
+        heartAnimationState.rafId = requestAnimationFrame(render);
+
+        // Celebrate reaching heart finale with gentle confetti
+        window.burstConfetti?.(75);
+    }
+
+    function createHeartImage(fillColor) {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = 14;
+        canvas.height = 14;
+        function to(t) {
+            const point = {
+                x: 160 * Math.pow(Math.sin(t), 3),
+                y: 130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25
+            };
+            point.x = 7 + (point.x * 14) / 350;
+            point.y = 7 - (point.y * 14) / 350;
+            return point;
+        }
+        ctx.beginPath();
+        let t = -Math.PI;
+        let pt = to(t);
+        ctx.moveTo(pt.x, pt.y);
+        while (t < Math.PI) {
+            t += 0.02;
+            pt = to(t);
+            ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+
+        const img = new Image();
+        img.src = canvas.toDataURL();
+        return img;
+    }
+
+    function normalizePoint(point, length) {
+        const len = Math.sqrt(point.x * point.x + point.y * point.y);
+        if (len < 0.0001) return { x: 0, y: -length };
+        return { x: (point.x / len) * length, y: (point.y / len) * length };
+    }
+
+    function Particle() {
+        this.position = { x: 0, y: 0 };
+        this.velocity = { x: 0, y: 0 };
+        this.acceleration = { x: 0, y: 0 };
+        this.age = 0;
+    }
+    Particle.prototype.initialize = function (x, y, dx, dy) {
+        this.position.x = x;
+        this.position.y = y;
+        this.velocity.x = dx;
+        this.velocity.y = dy;
+        this.acceleration.x = dx * -1.3;
+        this.acceleration.y = dy * -1.3;
+        this.age = 0;
+    };
+    Particle.prototype.update = function (dt) {
+        this.position.x += this.velocity.x * dt;
+        this.position.y += this.velocity.y * dt;
+        this.velocity.x += this.acceleration.x * dt;
+        this.velocity.y += this.acceleration.y * dt;
+        this.age += dt;
+    };
+    Particle.prototype.draw = function (ctx, image) {
+        if (!image.complete || !image.width) return;
+        const ease = (t) => --t * t * t + 1;
+        const size = image.width * ease(this.age / 2);
+        ctx.globalAlpha = Math.max(0, 1 - this.age / 2);
+        ctx.drawImage(image, this.position.x - size / 2, this.position.y - size / 2, size, size);
+    };
+
+    function ParticlePool(length) {
+        this.particles = new Array(length);
+        for (let i = 0; i < length; i++) this.particles[i] = new Particle();
+        this.firstActive = 0;
+        this.firstFree = 0;
+        this.duration = 2;
+    }
+    ParticlePool.prototype.add = function (x, y, dx, dy) {
+        this.particles[this.firstFree].initialize(x, y, dx, dy);
+        this.firstFree = (this.firstFree + 1) % this.particles.length;
+        if (this.firstActive === this.firstFree) {
+            this.firstActive = (this.firstActive + 1) % this.particles.length;
+        }
+    };
+    ParticlePool.prototype.update = function (dt) {
+        const len = this.particles.length;
+        if (this.firstActive < this.firstFree) {
+            for (let i = this.firstActive; i < this.firstFree; i++) this.particles[i].update(dt);
+        } else if (this.firstFree < this.firstActive) {
+            for (let i = this.firstActive; i < len; i++) this.particles[i].update(dt);
+            for (let i = 0; i < this.firstFree; i++) this.particles[i].update(dt);
+        }
+        while (this.particles[this.firstActive].age >= this.duration && this.firstActive !== this.firstFree) {
+            this.firstActive = (this.firstActive + 1) % len;
+        }
+    };
+    ParticlePool.prototype.draw = function (ctx, image) {
+        const len = this.particles.length;
+        if (this.firstActive < this.firstFree) {
+            for (let i = this.firstActive; i < this.firstFree; i++) this.particles[i].draw(ctx, image);
+        } else if (this.firstFree < this.firstActive) {
+            for (let i = this.firstActive; i < len; i++) this.particles[i].draw(ctx, image);
+            for (let i = 0; i < this.firstFree; i++) this.particles[i].draw(ctx, image);
+        }
+        ctx.globalAlpha = 1;
+    };
+
+    // ===== STARTUP EXPERIENCE FLOW =====
+    function beginExperience(playMusic) {
+        if (hasStartedExperience) return;
+        hasStartedExperience = true;
+
+        const overlay = document.getElementById("giftOverlay");
+        if (overlay) overlay.classList.add("fade-out");
+
+        if (playMusic) {
+            window.startBirthdayMusic?.();
+        }
+        window.burstConfetti?.(85);
         S.init();
     }
-}
 
-waitForFirebaseAndStart();
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("openGiftBtn")?.addEventListener("click", () => beginExperience(true));
+        document.getElementById("openSilentBtn")?.addEventListener("click", () => beginExperience(false));
 
+        document.getElementById("replayBtn")?.addEventListener("click", () => {
+            if (!hasStartedExperience) {
+                beginExperience(true);
+                return;
+            }
+            S.startSequence();
+            window.showHomeToast?.("🔄 Đang phát lại hiệu ứng sinh nhật!");
+        });
+
+        document.getElementById("skipHeartBtn")?.addEventListener("click", () => {
+            if (!hasStartedExperience) {
+                beginExperience(true);
+            }
+            S.skipToHeart();
+        });
+    });
+
+    window.BirthdayAnimation = S;
+})();

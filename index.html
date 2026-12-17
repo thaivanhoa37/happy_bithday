@@ -4,187 +4,1038 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tạo Trang Sinh Nhật</title>
+    <title>Celebration Studio — Sinh Nhật, Pháo Hoa & Thiệp Giáng Sinh 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/index.css">
 </head>
 
 <body>
-    <div class="container">
-        <!-- SECTION: Pháo Hoa Năm Mới -->
-        <div class="firework-section">
-            <div class="header">
-                <h1><i class="fas fa-fire-alt"></i> Pháo Hoa Năm Mới</h1>
-                <p>Tùy chỉnh lời chúc và hình ảnh cho trang pháo hoa</p>
-            </div>
+    <!-- Ambient Background Layers -->
+    <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+    <div class="bg-stars" aria-hidden="true"></div>
 
-            <!-- Lời chúc năm mới -->
-            <div class="wishes-section">
-                <div class="wishes-header">
-                    <h3><i class="fas fa-comment-dots"></i> Lời chúc năm mới</h3>
-                    <button type="button" onclick="clearFireworkWishes()" class="clear-btn">
-                        <i class="fas fa-eraser"></i> Xóa hết
-                    </button>
-                </div>
-                <div id="fireworkWishesList" class="wishes-list"></div>
-                <button type="button" class="add-wish-btn" onclick="addFireworkWish()">
-                    <i class="fas fa-plus"></i> Thêm lời chúc
+    <div class="studio-shell">
+        <!-- Hero Header -->
+        <header class="studio-hero">
+            <div class="hero-badge">
+                <i class="fas fa-sparkles"></i>
+                <span>Celebration Studio</span>
+            </div>
+            <h1>Tạo Quà Sinh Nhật, Pháo Hoa & Thiệp Giáng Sinh</h1>
+            <p class="hero-subtitle">Thiết kế trang chúc mừng cá nhân hóa với hiệu ứng hạt 3D, thiệp Giáng sinh 3D mở quà, nhạc nền và màn pháo hoa rực rỡ</p>
+
+            <!-- Mode Navigation Tabs -->
+            <nav class="studio-tabs" role="tablist" aria-label="Chế độ tạo trang">
+                <button type="button" class="studio-tab active" data-tab="birthday" role="tab" aria-selected="true">
+                    <i class="fas fa-cake-candles"></i>
+                    <span>Trang Sinh Nhật</span>
                 </button>
+                <button type="button" class="studio-tab" data-tab="firework" role="tab" aria-selected="false">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    <span>Pháo Hoa & Kỷ Niệm</span>
+                </button>
+                <button type="button" class="studio-tab" data-tab="christmas" role="tab" aria-selected="false">
+                    <i class="fas fa-tree"></i>
+                    <span>Thiệp Giáng Sinh 3D</span>
+                </button>
+                <button type="button" class="studio-tab" data-tab="history" role="tab" aria-selected="false">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    <span>Đã Tạo</span>
+                    <span class="tab-badge" id="historyCountBadge">0</span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- ==================== TAB 1: BIRTHDAY STUDIO ==================== -->
+        <section id="tab-birthday" class="tab-panel active" role="tabpanel">
+            <div class="birthday-layout">
+                <!-- Left Column: Editor Form -->
+                <form id="birthdayForm" class="studio-card" novalidate>
+                    <!-- Block 1: Recipient Info -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-pink"><i class="fas fa-user-astronaut"></i></span>
+                            <div>
+                                <h2>Thông tin nhân vật chính</h2>
+                                <p>Hiển thị bằng hiệu ứng hạt phát sáng trên màn hình</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="name"><i class="fas fa-signature"></i> Tên người sinh nhật <span class="req">*</span></label>
+                                <input type="text" id="name" name="name" required maxlength="40" placeholder="VD: Minh Anh">
+                            </div>
+                            <div class="form-group">
+                                <label for="age"><i class="fas fa-cake-candles"></i> Tuổi mới <span class="req">*</span></label>
+                                <input type="number" id="age" name="age" min="1" max="120" required placeholder="VD: 22">
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="date"><i class="fas fa-calendar-day"></i> Ngày sinh (DD.MM.YY) <span class="req">*</span></label>
+                                <div class="date-combo">
+                                    <input type="text" id="date" name="date" required placeholder="28.07.03" maxlength="10">
+                                    <label class="date-picker-trigger" title="Chọn từ lịch (tự tính tuổi)">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <input type="date" id="birthDatePicker" aria-label="Chọn ngày sinh từ lịch">
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="title"><i class="fas fa-heading"></i> Tiêu đề trang <span class="req">*</span></label>
+                                <input type="text" id="title" name="title" required maxlength="80" placeholder="Chúc mừng sinh nhật">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="avatarUrl"><i class="fas fa-image"></i> Ảnh đại diện / Kỷ niệm <span class="opt">(tùy chọn)</span></label>
+                            <div class="avatar-input-row">
+                                <img id="avatarPreview" class="avatar-thumb hidden" alt="Xem trước ảnh đại diện">
+                                <input type="url" id="avatarUrl" name="avatarUrl" placeholder="Dán link ảnh trực tiếp (Postimg, Google Drive...)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Block 2: Theme & Music -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-purple"><i class="fas fa-palette"></i></span>
+                            <div>
+                                <h2>Bảng màu & Nhạc nền</h2>
+                                <p>Tùy chỉnh không khí cho bữa tiệc sinh nhật</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-wand-magic-sparkles"></i> Chủ đề màu sắc</label>
+                            <div class="theme-grid" id="themeSelector" role="radiogroup" aria-label="Chọn chủ đề màu"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-music"></i> Nhạc nền phát tự động</label>
+                            <div class="music-mode-pills" id="musicModePills">
+                                <button type="button" class="pill-btn active" data-music-mode="default">
+                                    <i class="fas fa-compact-disc"></i> Happy Birthday ♪
+                                </button>
+                                <button type="button" class="pill-btn" data-music-mode="custom">
+                                    <i class="fab fa-youtube" style="color: #ff4d6d;"></i> YouTube / Link MP3
+                                </button>
+                                <button type="button" class="pill-btn" data-music-mode="none">
+                                    <i class="fas fa-volume-xmark"></i> Tắt nhạc
+                                </button>
+                            </div>
+
+                            <div id="customMusicFields" class="custom-music-box hidden">
+                                <div class="form-group">
+                                    <input type="url" id="customMusicUrl" placeholder="Dán link YouTube (youtube.com / youtu.be) hoặc link .mp3 trực tiếp...">
+                                </div>
+                                <div id="bdayYtPreviewCard" class="yt-preview-card hidden">
+                                    <img id="bdayYtThumb" class="yt-thumb" alt="YouTube thumbnail">
+                                    <div class="yt-meta">
+                                        <span class="yt-badge"><i class="fab fa-youtube"></i> Đã nhận diện nhạc YouTube</span>
+                                        <span class="yt-info" id="bdayYtInfo">Sẵn sàng phát nền • Bấm Nghe thử để kiểm tra</span>
+                                    </div>
+                                </div>
+                                <div class="form-grid">
+                                    <input type="text" id="customMusicName" placeholder="Tên hiển thị bài hát (tùy chọn)" maxlength="50">
+                                    <input type="number" id="customMusicStart" min="0" max="7200" placeholder="Bắt đầu từ giây thứ... (VD: 45)">
+                                </div>
+                            </div>
+
+                            <div class="music-preview-bar" id="musicPreviewBar">
+                                <button type="button" class="icon-chip-btn" id="btnPreviewMusic">
+                                    <i class="fas fa-play"></i>
+                                    <span>Nghe thử nhạc</span>
+                                </button>
+                                <span class="music-preview-label" id="musicPreviewLabel">Happy Birthday ♪ (Mặc định)</span>
+                                <audio id="studioAudioPreview" preload="none"></audio>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Block 3: Birthday Wishes -->
+                    <div class="card-section">
+                        <div class="section-heading section-heading-between">
+                            <div class="heading-left">
+                                <span class="section-icon icon-rose"><i class="fas fa-heart"></i></span>
+                                <div>
+                                    <h2>Lời chúc sinh nhật <span class="count-pill" id="wishCountPill">0</span></h2>
+                                    <p>Hiển thị lần lượt bằng hiệu ứng hạt & trong trái tim</p>
+                                </div>
+                            </div>
+                            <button type="button" class="ghost-danger-btn" id="btnClearBirthdayWishes" title="Xóa hết lời chúc">
+                                <i class="fas fa-eraser"></i> Xóa hết
+                            </button>
+                        </div>
+
+                        <!-- Quick Templates + Library Trigger -->
+                        <div class="template-bar">
+                            <button type="button" class="open-library-btn" id="btnOpenBirthdayLibrary">
+                                <i class="fas fa-book-open"></i> Mở Thư Viện Mẫu (84 câu)
+                            </button>
+                            <button type="button" class="template-chip" data-bday-tpl="lover">❤️ Người yêu</button>
+                            <button type="button" class="template-chip" data-bday-tpl="bestie">👯 Bạn thân</button>
+                            <button type="button" class="template-chip" data-bday-tpl="parents">🌸 Bố/Mẹ</button>
+                            <button type="button" class="template-chip" data-bday-tpl="funny">😄 Hài hước</button>
+                        </div>
+
+                        <div id="wishesList" class="dynamic-list"></div>
+
+                        <button type="button" class="add-item-btn" id="btnAddWish">
+                            <i class="fas fa-plus"></i> Thêm lời chúc mới
+                        </button>
+                    </div>
+
+                    <!-- Block 4: Secret Letter & Firework Link -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-amber"><i class="fas fa-envelope-open-text"></i></span>
+                            <div>
+                                <h2>Bức thư bí mật & Pháo hoa</h2>
+                                <p>Gửi gắm tâm tư dài hơn và gắn kèm màn pháo hoa riêng</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="secretLetter">
+                                <i class="fas fa-feather-pointed"></i> Lá thư sinh nhật <span class="opt">(tùy chọn)</span>
+                                <span class="char-counter" id="letterCharCount">0 / 1200</span>
+                            </label>
+                            <div class="template-bar letter-template-bar" id="letterTemplateBar"></div>
+                            <textarea id="secretLetter" name="secretLetter" rows="4" maxlength="1200"
+                                placeholder="Viết một bức thư dài thật chân thành gửi tới người ấy... Người nhận có thể mở thiệp bất kỳ lúc nào trên trang sinh nhật!"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fireworkLink"><i class="fas fa-fire-alt"></i> Link trang pháo hoa đi kèm <span class="opt">(tùy chọn)</span></label>
+                            <div class="input-action-row">
+                                <input type="url" id="fireworkLink" name="fireworkLink"
+                                    placeholder="Để trống sẽ mở màn pháo hoa mặc định...">
+                                <button type="button" class="secondary-mini-btn" id="btnGoCreateFirework" title="Tạo trang pháo hoa tùy chỉnh">
+                                    <i class="fas fa-wand-sparkles"></i> Tạo pháo hoa
+                                </button>
+                            </div>
+                            <div id="lastFireworkHint" class="quick-attach-hint hidden">
+                                <i class="fas fa-link"></i>
+                                <span>Bạn vừa tạo một trang pháo hoa!</span>
+                                <button type="button" id="btnAttachLastFirework">Gắn vào ngay</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit & Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="primary-cta-btn" id="btnSubmitBirthday">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            <span>Tạo & Chia Sẻ Trang Sinh Nhật</span>
+                        </button>
+                        <div class="secondary-actions">
+                            <button type="button" class="outline-btn" id="btnPreviewBirthday">
+                                <i class="fas fa-eye"></i> Xem thử trực tiếp
+                            </button>
+                            <button type="button" class="outline-danger-btn" id="btnResetBirthdayForm">
+                                <i class="fas fa-rotate-left"></i> Xóa nháp
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Birthday Result Share Card -->
+                    <div id="result" class="share-result-card hidden" aria-live="polite"></div>
+                </form>
+
+                <!-- Right Column: Sticky Live Preview -->
+                <aside class="preview-column">
+                    <div class="preview-sticky">
+                        <div class="preview-header">
+                            <span><i class="fas fa-mobile-screen-button"></i> Xem trước trực tiếp</span>
+                            <span class="live-dot">LIVE</span>
+                        </div>
+
+                        <div class="preview-stage" id="livePreviewStage">
+                            <div class="preview-hud-top">
+                                <span class="preview-pill"><i class="fas fa-envelope-open-text"></i> Thiệp</span>
+                                <span class="preview-pill" id="previewMusicBadge"><i class="fas fa-music"></i> Happy Birthday ♪</span>
+                            </div>
+
+                            <div class="preview-center">
+                                <div class="preview-avatar-wrap" id="previewAvatarWrap">
+                                    <img id="previewAvatarImg" class="hidden" alt="Avatar">
+                                    <span id="previewMonogram">🎂</span>
+                                </div>
+                                <div class="preview-kicker">HAPPY BIRTHDAY</div>
+                                <div class="preview-name" id="previewName">NGƯỜI ĐẶC BIỆT</div>
+                                <div class="preview-meta">
+                                    <span class="meta-chip" id="previewAge">HAPPY 22+</span>
+                                    <span class="meta-chip" id="previewDate">28.07.03</span>
+                                </div>
+                                <div class="preview-wish-box" id="previewWishBox">
+                                    <i class="fas fa-heart"></i>
+                                    <span id="previewWishText">Chúc bạn sinh nhật thật rực rỡ và hạnh phúc!</span>
+                                </div>
+                            </div>
+
+                            <div class="preview-hud-bottom">
+                                <span id="previewLetterStatus"><i class="fas fa-feather"></i> Chưa có thư bí mật</span>
+                                <span id="previewFireworkStatus"><i class="fas fa-fire"></i> Pháo hoa mặc định</span>
+                            </div>
+                        </div>
+
+                        <div class="preview-tips">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Mẹo: Bạn có thể tạo trang <strong>Pháo Hoa</strong> riêng ở tab bên cạnh rồi gắn vào trang sinh nhật chỉ bằng 1 cú click!</span>
+                        </div>
+                    </div>
+                </aside>
             </div>
+        </section>
 
-            <!-- Hình ảnh -->
-            <div class="wishes-section">
-                <div class="wishes-header">
-                    <h3><i class="fas fa-images"></i> Hình ảnh pháo hoa</h3>
-                    <button type="button" onclick="clearFireworkImages()" class="clear-btn">
-                        <i class="fas fa-eraser"></i> Xóa hết
-                    </button>
+        <!-- ==================== TAB 2: FIREWORK STUDIO ==================== -->
+        <section id="tab-firework" class="tab-panel" role="tabpanel">
+            <div class="birthday-layout">
+                <div class="studio-card firework-card">
+                    <!-- Block 1: Title, Sky Theme & Shell Style -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-orange"><i class="fas fa-fire-flame-curved"></i></span>
+                            <div>
+                                <h2>Bầu trời & Phong cách Pháo Hoa 3D</h2>
+                                <p>Tùy chỉnh không gian đêm, loại pháo nổ và tiêu đề hiển thị</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fireworkTitle"><i class="fas fa-heading"></i> Tiêu đề trang pháo hoa <span class="opt">(tùy chọn)</span></label>
+                            <input type="text" id="fireworkTitle" maxlength="80" placeholder="VD: Chúc Mừng Năm Mới 2026 🎆 hoặc Pháo Hoa Cho Minh Anh">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-moon"></i> Khung cảnh bầu trời đêm</label>
+                            <div class="theme-grid" id="fwSkyThemeSelector" role="radiogroup" aria-label="Chọn khung cảnh bầu trời"></div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="fwDefaultShell"><i class="fas fa-burst"></i> Loại pháo mặc định</label>
+                                <select id="fwDefaultShell" class="studio-select">
+                                    <option value="Random">🎲 Ngẫu nhiên (Đa dạng nhất)</option>
+                                    <option value="Crysanthemum">🌼 Hoa Cúc Rực Rỡ (Chrysanthemum)</option>
+                                    <option value="Ring">⭕ Vòng Tròn Ánh Sáng (Ring)</option>
+                                    <option value="Willow">🌿 Liễu Rũ Hoàng Kim (Willow)</option>
+                                    <option value="Palm">🌴 Pháo Cây Dừa (Palm)</option>
+                                    <option value="Strobe">⚡ Nhấp Nháy Kim Cương (Strobe)</option>
+                                    <option value="Crossette">✨ Pháo Nổ Tách Tia (Crossette)</option>
+                                    <option value="Crackle">💥 Pháo Lách Tách (Crackle)</option>
+                                    <option value="Horse Tail">☄️ Đuôi Sao Băng (Horse Tail)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="fwCountdownMode"><i class="fas fa-stopwatch"></i> Chế độ Đếm ngược</label>
+                                <select id="fwCountdownMode" class="studio-select">
+                                    <option value="none">Không đếm ngược (Bắn ngay)</option>
+                                    <option value="demo10">⏱️ Đếm ngược 10 giây mở màn</option>
+                                    <option value="target">📅 Đếm ngược đến ngày giờ cụ thể</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="fwCountdownDateGroup" class="form-group hidden">
+                            <label for="fwCountdownTarget"><i class="fas fa-clock"></i> Thời điểm bung pháo hoa đại tiệc</label>
+                            <input type="datetime-local" id="fwCountdownTarget" class="studio-datetime">
+                        </div>
+
+                        <label class="toggle-switch-row">
+                            <input type="checkbox" id="fwOpeningSalvo" checked>
+                            <span><i class="fas fa-rocket" style="color: var(--amber);"></i> Tự động bắn loạt pháo chào mừng hoành tráng khi mở trang</span>
+                        </label>
+                    </div>
+
+                    <!-- Block 2: Sky Word Fireworks, Portrait Dots & Background Music -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-pink"><i class="fas fa-font"></i></span>
+                            <div>
+                                <h2>Pháo Hoa Chữ, Chân Dung Điểm Ảnh & Nhạc Nền <span class="count-pill count-pill-warm" id="fwWordCountPill">0</span></h2>
+                                <p>Bắn pháo hoa chữ phát sáng hoặc tách điểm ảnh chân dung người ấy nổ rực rỡ trên bầu trời đêm</p>
+                            </div>
+                        </div>
+
+                        <div class="template-bar">
+                            <span class="template-label"><i class="fas fa-bolt"></i> Thêm chữ nhanh:</span>
+                            <button type="button" class="template-chip" data-fw-word="2026">2026</button>
+                            <button type="button" class="template-chip" data-fw-word="HAPPY">HAPPY</button>
+                            <button type="button" class="template-chip" data-fw-word="HPBD">HPBD</button>
+                            <button type="button" class="template-chip" data-fw-word="LOVE">LOVE</button>
+                            <button type="button" class="template-chip" data-fw-word="CHÚC MỪNG">CHÚC MỪNG</button>
+                        </div>
+
+                        <div class="input-action-row" style="margin-bottom: 10px;">
+                            <input type="text" id="fwSkyWordInput" maxlength="14" placeholder="Nhập từ ngắn (VD: MINH ANH, 2026, LOVE)...">
+                            <button type="button" class="secondary-mini-btn" id="btnAddFwWord">
+                                <i class="fas fa-plus"></i> Thêm chữ
+                            </button>
+                        </div>
+
+                        <div id="fwSkyWordsTags" class="sky-words-tags"></div>
+
+                        <!-- Portrait Pixel-Dot Firework Extractor -->
+                        <div class="portrait-fw-box">
+                            <div class="portrait-fw-header">
+                                <div>
+                                    <h3>
+                                        <i class="fas fa-sparkles" style="color: #fbbf24;"></i>
+                                        Pháo Hoa Điểm Ảnh Chân Dung
+                                        <span class="count-pill count-pill-warm" id="fwPortraitCountPill">0</span>
+                                    </h3>
+                                    <p>Tải ảnh chân dung lên → tự động tách thành hàng nghìn điểm ảnh phát sáng để bắn nổ ra hình người ấy giữa trời đêm!</p>
+                                </div>
+                                <label class="portrait-upload-cta" title="Chọn ảnh chân dung từ máy tính hoặc điện thoại">
+                                    <i class="fas fa-cloud-arrow-up"></i>
+                                    <span>Tải ảnh tách điểm</span>
+                                    <input type="file" id="fwPortraitFileInput" accept="image/*" class="hidden">
+                                </label>
+                            </div>
+
+                            <!-- Live Sampling Workbench (shown once user picks a photo) -->
+                            <div id="fwPortraitWorkbench" class="portrait-workbench hidden">
+                                <div class="portrait-preview-col">
+                                    <canvas id="fwPortraitPreviewCanvas" width="240" height="240"></canvas>
+                                    <span class="portrait-dot-stat" id="fwPortraitDotStat">0 điểm ảnh phát sáng</span>
+                                </div>
+
+                                <div class="portrait-controls-col">
+                                    <div class="form-group">
+                                        <label for="fwPortraitName"><i class="fas fa-tag"></i> Tên hiển thị khi bắn</label>
+                                        <input type="text" id="fwPortraitName" maxlength="28" placeholder="VD: Minh Anh ✨">
+                                    </div>
+
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="fwPortraitMode"><i class="fas fa-wand-magic-sparkles"></i> Kiểu điểm ảnh</label>
+                                            <select id="fwPortraitMode" class="studio-select">
+                                                <option value="color-edge">✨ Màu chân dung + Nét sáng (Đẹp nhất)</option>
+                                                <option value="color">🎨 Toàn màu rực rỡ</option>
+                                                <option value="gold-sketch">🌟 Phác họa tia vàng kim</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="fwPortraitShape"><i class="fas fa-crop-simple"></i> Khung cắt ảnh</label>
+                                            <select id="fwPortraitShape" class="studio-select">
+                                                <option value="oval">🥚 Khung Oval chân dung</option>
+                                                <option value="heart">❤️ Khung Trái Tim</option>
+                                                <option value="full">🖼️ Giữ nguyên khung ảnh</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="fwPortraitDensity"><i class="fas fa-braille"></i> Mật độ điểm sáng</label>
+                                            <select id="fwPortraitDensity" class="studio-select">
+                                                <option value="medium">Vừa (~900 điểm • Nhẹ máy)</option>
+                                                <option value="high" selected>Sắc nét (~1.450 điểm • Khuyên dùng)</option>
+                                                <option value="ultra">Siêu nét (~2.100 điểm • Rõ mặt nhất)</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="fwPortraitThreshold">
+                                                <i class="fas fa-sliders"></i> Lọc nền / Độ nét: <span id="fwPortraitThreshVal">22</span>%
+                                            </label>
+                                            <input type="range" id="fwPortraitThreshold" min="0" max="65" value="22" class="portrait-range">
+                                        </div>
+                                    </div>
+
+                                    <label class="toggle-switch-row" style="margin-top: 2px; margin-bottom: 10px;">
+                                        <input type="checkbox" id="fwPortraitRemoveBg" checked>
+                                        <span>Tự động giảm nền đơn sắc xung quanh để khuôn mặt nổi bật hơn trên trời đêm</span>
+                                    </label>
+
+                                    <div class="portrait-wb-actions">
+                                        <button type="button" class="primary-cta-btn compact-btn cta-firework" id="btnConfirmAddPortrait">
+                                            <i class="fas fa-plus-circle"></i> Thêm vào Pháo Hoa Chân Dung
+                                        </button>
+                                        <button type="button" class="outline-btn compact-outline-btn" id="btnCancelPortraitWb">
+                                            Hủy chọn
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Saved Portrait Chips List -->
+                            <div id="fwPortraitsList" class="portrait-saved-list"></div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 16px;">
+                            <label for="fwMusicUrl"><i class="fab fa-youtube" style="color: #ff4d6d;"></i> Nhạc nền cho màn pháo hoa <span class="opt">(link YouTube hoặc .mp3)</span></label>
+                            <input type="url" id="fwMusicUrl" placeholder="Dán link YouTube (youtube.com / youtu.be) hoặc link .mp3 (để trống chỉ phát tiếng pháo)">
+                            <div id="fwYtPreviewCard" class="yt-preview-card hidden" style="margin-top: 10px;">
+                                <img id="fwYtThumb" class="yt-thumb" alt="YouTube thumbnail">
+                                <div class="yt-meta">
+                                    <span class="yt-badge"><i class="fab fa-youtube"></i> Đã nhận diện nhạc YouTube</span>
+                                    <span class="yt-info" id="fwYtInfo">Sẵn sàng phát nền cùng pháo hoa</span>
+                                </div>
+                            </div>
+                            <div id="fwMusicExtraRow" class="fw-music-extra hidden">
+                                <input type="number" id="fwMusicStart" min="0" max="7200" placeholder="Bắt đầu từ giây thứ... (VD: 30)">
+                                <button type="button" class="icon-chip-btn icon-chip-warm" id="btnPreviewFwMusic">
+                                    <i class="fas fa-play"></i>
+                                    <span>Nghe thử nhạc</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Block 3: Firework Wishes -->
+                    <div class="card-section">
+                        <div class="section-heading section-heading-between">
+                            <div class="heading-left">
+                                <span class="section-icon icon-amber"><i class="fas fa-comment-dots"></i></span>
+                                <div>
+                                    <h2>Lời chúc bay trên bầu trời <span class="count-pill count-pill-warm" id="fwWishCountPill">0</span></h2>
+                                    <p>Có thể kéo xoay 3D, thu phóng hoặc để người xem tự thả thêm lời chúc</p>
+                                </div>
+                            </div>
+                            <button type="button" class="ghost-danger-btn" id="btnClearFwWishes">
+                                <i class="fas fa-eraser"></i> Xóa hết
+                            </button>
+                        </div>
+
+                        <div class="template-bar">
+                            <button type="button" class="open-library-btn open-library-warm" id="btnOpenFireworkLibrary">
+                                <i class="fas fa-book-open"></i> Mở Thư Viện Mẫu (56 câu)
+                            </button>
+                            <button type="button" class="template-chip" data-fw-tpl="newyear">🎆 Năm mới</button>
+                            <button type="button" class="template-chip" data-fw-tpl="birthday">🎂 Sinh nhật</button>
+                            <button type="button" class="template-chip" data-fw-tpl="love">💖 Tình yêu</button>
+                            <button type="button" class="template-chip" data-fw-tpl="fortune">💰 Tài lộc</button>
+                        </div>
+
+                        <div id="fireworkWishesList" class="dynamic-list"></div>
+
+                        <button type="button" class="add-item-btn add-item-warm" id="btnAddFwWish">
+                            <i class="fas fa-plus"></i> Thêm lời chúc pháo hoa
+                        </button>
+                    </div>
+
+                    <!-- Block 4: Firework Images -->
+                    <div class="card-section">
+                        <div class="section-heading section-heading-between">
+                            <div class="heading-left">
+                                <span class="section-icon icon-cyan"><i class="fas fa-images"></i></span>
+                                <div>
+                                    <h2>Hình ảnh kỷ niệm <span class="count-pill count-pill-cyan" id="fwImageCountPill">0</span></h2>
+                                    <p>Xuất hiện bay lên bầu trời và nở hình trái tim / vòng tròn khi pháo nổ</p>
+                                </div>
+                            </div>
+                            <button type="button" class="ghost-danger-btn" id="btnClearFwImages">
+                                <i class="fas fa-eraser"></i> Xóa hết
+                            </button>
+                        </div>
+
+                        <details class="compact-guide">
+                            <summary><i class="fas fa-circle-info"></i> Hướng dẫn lấy link ảnh trực tiếp (Postimg / Google Drive / Dropbox)</summary>
+                            <ol>
+                                <li>Truy cập <a href="https://postimg.cc/" target="_blank" rel="noopener">postimg.cc</a> → Tải ảnh lên → Copy mục <strong>"Liên kết trực tiếp" (Direct link)</strong>.</li>
+                                <li>Hoặc dán link chia sẻ <strong>Google Drive</strong> (chế độ công khai) / <strong>Dropbox</strong> — hệ thống tự chuyển thành link ảnh trực tiếp.</li>
+                            </ol>
+                        </details>
+
+                        <div id="fireworkImagesList" class="dynamic-list"></div>
+
+                        <button type="button" class="add-item-btn add-item-cyan" id="btnAddFwImage">
+                            <i class="fas fa-link"></i> Thêm URL hình ảnh
+                        </button>
+                    </div>
+
+                    <!-- Block 5: Firework Videos -->
+                    <div class="card-section">
+                        <div class="section-heading section-heading-between">
+                            <div class="heading-left">
+                                <span class="section-icon icon-purple"><i class="fas fa-film"></i></span>
+                                <div>
+                                    <h2>Video kỷ niệm (Catbox.moe / MP4) <span class="count-pill" id="fwVideoCountPill">0</span></h2>
+                                    <p>Tự động phát lặp nhẹ nhàng khi bay lên cùng màn pháo hoa</p>
+                                </div>
+                            </div>
+                            <button type="button" class="ghost-danger-btn" id="btnClearFwVideos">
+                                <i class="fas fa-eraser"></i> Xóa hết
+                            </button>
+                        </div>
+
+                        <details class="compact-guide">
+                            <summary><i class="fas fa-circle-info"></i> Hướng dẫn upload video miễn phí lên Catbox.moe</summary>
+                            <ol>
+                                <li>Truy cập <a href="https://catbox.moe/" target="_blank" rel="noopener">catbox.moe</a> và chọn tệp video ngắn (`.mp4` / `.webm`).</li>
+                                <li>Copy đường dẫn trả về (dạng <code>https://files.catbox.moe/xxxxx.mp4</code>) và dán vào bên dưới.</li>
+                            </ol>
+                        </details>
+
+                        <div id="fireworkVideosList" class="dynamic-list"></div>
+
+                        <button type="button" class="add-item-btn" id="btnAddFwVideo">
+                            <i class="fas fa-video"></i> Thêm URL video
+                        </button>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="form-actions">
+                        <button type="button" class="primary-cta-btn cta-firework" id="btnSaveFirework">
+                            <i class="fas fa-rocket"></i>
+                            <span>Lưu & Tạo Link Pháo Hoa</span>
+                        </button>
+                        <div class="secondary-actions">
+                            <a href="HappyNewYeah/index.html?preview=local" target="_blank" rel="noopener" class="outline-btn" id="btnPreviewFirework">
+                                <i class="fas fa-eye"></i> Xem thử bản nháp
+                            </a>
+                            <a href="HappyNewYeah/index.html" target="_blank" rel="noopener" class="outline-btn">
+                                <i class="fas fa-external-link-alt"></i> Mở bản mặc định
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Firework Result Share Card -->
+                    <div id="firework-result" class="share-result-card hidden" aria-live="polite"></div>
                 </div>
-                <div class="image-guide">
-                    <p><i class="fas fa-info-circle"></i> <strong>Hướng dẫn:</strong></p>
-                    <ol>
-                        <li>Truy cập <a href="https://postimg.cc/" target="_blank">postimg.cc</a></li>
-                        <li>Upload ảnh → Click ảnh → Copy <strong>"Liên kết trực tiếp"</strong></li>
-                        <li>Dán link vào ô bên dưới</li>
-                    </ol>
-                </div>
-                <div id="fireworkImagesList" class="images-list"></div>
-                <div class="image-input-group">
-                    <button type="button" class="add-wish-btn" onclick="addFireworkImageUrl()">
-                        <i class="fas fa-link"></i> Thêm URL ảnh
-                    </button>
-                </div>
+
+                <!-- Right Column: Sticky Live Firework Sky Preview -->
+                <aside class="preview-column">
+                    <div class="preview-sticky">
+                        <div class="preview-header">
+                            <span><i class="fas fa-sparkles"></i> Xem trước bầu trời pháo hoa</span>
+                            <span class="live-dot">LIVE</span>
+                        </div>
+
+                        <div class="preview-stage fw-preview-stage" id="fwLivePreviewStage">
+                            <div class="fw-pv-stars" aria-hidden="true"></div>
+                            <div class="fw-pv-aurora hidden" id="fwPvAurora" aria-hidden="true"></div>
+                            <div class="fw-pv-burst fw-pv-burst-1" aria-hidden="true"></div>
+                            <div class="fw-pv-burst fw-pv-burst-2" aria-hidden="true"></div>
+                            <div class="fw-pv-cityline hidden" id="fwPvCityline" aria-hidden="true"></div>
+
+                            <div class="preview-hud-top">
+                                <span class="preview-pill" id="fwPvSkyBadge">🌌 Đêm Sao Cổ Điển</span>
+                                <span class="preview-pill" id="fwPvShellBadge">🎲 Random</span>
+                            </div>
+
+                            <div class="preview-center">
+                                <div class="fw-pv-word-chip" id="fwPvWordChip">✨ 2026 ✨</div>
+                                <div class="preview-wish-box fw-pv-wish" id="fwPvWishBox">
+                                    <span id="fwPvWishText">Chúc mừng năm mới rực rỡ! 🎆</span>
+                                </div>
+                                <div class="fw-pv-countdown hidden" id="fwPvCountdown">
+                                    <i class="fas fa-stopwatch"></i> <span id="fwPvCountdownText">Đếm ngược 10s</span>
+                                </div>
+                            </div>
+
+                            <div class="preview-hud-bottom">
+                                <span id="fwPvTitleLabel">🎆 Pháo Hoa 3D</span>
+                                <span id="fwPvMediaCounts">0 lời chúc • 0 ảnh • 0 video</span>
+                            </div>
+                        </div>
+
+                        <div class="preview-tips">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            <span>Trên trang pháo hoa thực tế, người xem còn có thể <strong>tự gõ & thả lời chúc bay lên trời</strong>, bấm <strong>bắn pháo chữ</strong>, đổi bầu trời và <strong>chụp ảnh kỷ niệm PNG</strong>!</span>
+                        </div>
+                    </div>
+                </aside>
             </div>
+        </section>
 
-            <!-- Video Catbox.moe -->
-            <div class="wishes-section">
-                <div class="wishes-header">
-                    <h3><i class="fas fa-video"></i> Video pháo hoa (Catbox.moe)</h3>
-                    <button type="button" onclick="clearFireworkVideos()" class="clear-btn">
-                        <i class="fas fa-eraser"></i> Xóa hết
-                    </button>
+        <!-- ==================== TAB 3: CHRISTMAS 3D CARD STUDIO ==================== -->
+        <section id="tab-christmas" class="tab-panel" role="tabpanel">
+            <div class="birthday-layout">
+                <div class="studio-card christmas-card">
+                    <!-- Block 1: Cover & Main Greeting -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-christmas"><i class="fas fa-tree"></i></span>
+                            <div>
+                                <h2>Bìa Thiệp & Lời Chúc Giáng Sinh 3D</h2>
+                                <p>Tùy chỉnh bìa đỏ nhung ánh kim và lời chúc ấm áp hiện ra khi mở thiệp</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="xmasCoverTitle"><i class="fas fa-heading"></i> Tiêu đề bìa thiệp</label>
+                                <input type="text" id="xmasCoverTitle" maxlength="60" placeholder="VD: Giáng Sinh An Lành">
+                            </div>
+                            <div class="form-group">
+                                <label for="xmasCoverBadge"><i class="fas fa-snowflake"></i> Dòng nhãn mùa lễ hội</label>
+                                <input type="text" id="xmasCoverBadge" maxlength="40" placeholder="VD: Mùa Lễ Hội 2026">
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="xmasRecipient"><i class="fas fa-heart"></i> Lời mở đầu (Người nhận)</label>
+                                <input type="text" id="xmasRecipient" maxlength="60" placeholder="VD: Gửi Minh Anh thân yêu,">
+                            </div>
+                            <div class="form-group">
+                                <label for="xmasSignature"><i class="fas fa-feather-pointed"></i> Chữ ký người gửi</label>
+                                <input type="text" id="xmasSignature" maxlength="70" placeholder="VD: Thân mến, Gửi trọn yêu thương ♥">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="xmasHeadline"><i class="fas fa-star"></i> Tiêu đề lời chúc bên trong</label>
+                            <input type="text" id="xmasHeadline" maxlength="80" placeholder="VD: Chúc Mừng Giáng Sinh Ấm Áp!">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="xmasMessage"><i class="fas fa-envelope-open-text"></i> Nội dung lời chúc chính</label>
+                            <div class="template-bar">
+                                <span class="template-label"><i class="fas fa-sparkles"></i> Mẫu nhanh:</span>
+                                <button type="button" class="template-chip" data-xmas-tpl="warm">🎄 Ấm áp</button>
+                                <button type="button" class="template-chip" data-xmas-tpl="love">❤️ Người yêu</button>
+                                <button type="button" class="template-chip" data-xmas-tpl="friends">✨ Bạn thân</button>
+                                <button type="button" class="template-chip" data-xmas-tpl="family">🏡 Gia đình</button>
+                            </div>
+                            <textarea id="xmasMessage" rows="4" maxlength="1000" placeholder="Viết lời chúc Giáng sinh ấm áp (nhấn Enter tạo đoạn văn mới)..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Block 2: Christmas Music -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-amber"><i class="fas fa-music"></i></span>
+                            <div>
+                                <h2>Nhạc Nền Giáng Sinh</h2>
+                                <p>Tự động phát dịu nhẹ khi người nhận bấm mở thiệp</p>
+                            </div>
+                        </div>
+
+                        <div class="music-mode-pills" id="xmasMusicModePills">
+                            <button type="button" class="pill-btn active" data-xmas-music="builtin">
+                                <i class="fas fa-bell"></i> Nhạc Hộp Noel (Có sẵn)
+                            </button>
+                            <button type="button" class="pill-btn" data-xmas-music="custom">
+                                <i class="fab fa-youtube" style="color: #ff4d6d;"></i> YouTube / Link MP3
+                            </button>
+                            <button type="button" class="pill-btn" data-xmas-music="none">
+                                <i class="fas fa-volume-xmark"></i> Tắt nhạc mặc định
+                            </button>
+                        </div>
+
+                        <div id="xmasCustomMusicBox" class="custom-music-box hidden" style="margin-top: 12px;">
+                            <div class="form-grid">
+                                <input type="url" id="xmasCustomMusicUrl" placeholder="Dán link YouTube hoặc link .mp3 trực tiếp...">
+                                <input type="number" id="xmasCustomMusicStart" min="0" max="7200" placeholder="Bắt đầu từ giây... (VD: 15)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Block 3: 8 Interactive 3D Gift Boxes -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-rose"><i class="fas fa-gifts"></i></span>
+                            <div>
+                                <h2>8 Hộp Quà 3D Xoay 360° Quanh Gốc Cây Thông</h2>
+                                <p>Người nhận có thể xoay cây thông 3D mọi góc để mở nắp từng hộp quà. Bạn có thể dán link ảnh hoặc bấm <strong>Tải ảnh</strong> từ máy ngay tại đây!</p>
+                            </div>
+                        </div>
+
+                        <div id="xmasGiftsEditorList" class="xmas-gifts-editor"></div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="form-actions">
+                        <button type="button" class="primary-cta-btn cta-christmas" id="btnSaveChristmas">
+                            <i class="fas fa-gift"></i>
+                            <span>Lưu & Tạo Link Thiệp Giáng Sinh</span>
+                        </button>
+                        <div class="secondary-actions">
+                            <button type="button" class="outline-btn" id="btnPreviewChristmas">
+                                <i class="fas fa-eye"></i> Xem thử bản nháp
+                            </button>
+                            <a href="christmas.html" target="_blank" rel="noopener" class="outline-btn">
+                                <i class="fas fa-external-link-alt"></i> Mở thiệp 3D mặc định
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Share Result -->
+                    <div id="christmas-result" class="share-result-card hidden" aria-live="polite"></div>
                 </div>
-                <div class="image-guide">
-                    <p><i class="fas fa-info-circle"></i> <strong>Hướng dẫn:</strong></p>
-                    <ol>
-                        <li>Truy cập <a href="https://catbox.moe/" target="_blank">catbox.moe</a></li>
-                        <li>Upload video → Copy <strong>"Link"</strong> (ví dụ: https://files.catbox.moe/xxxxx.mp4)</li>
-                        <li>Dán link vào ô bên dưới</li>
-                    </ol>
-                    <p style="margin-top: 8px; color: #f59e0b; font-size: 0.9rem;">
-                        <i class="fas fa-exclamation-triangle"></i> <strong>Lưu ý:</strong> Chỉ hỗ trợ link từ
-                        Catbox.moe
-                    </p>
-                </div>
-                <div id="fireworkVideosList" class="images-list"></div>
-                <div class="image-input-group">
-                    <button type="button" class="add-wish-btn" onclick="addFireworkVideoUrl()">
-                        <i class="fas fa-link"></i> Thêm URL video
-                    </button>
-                </div>
+
+                <!-- Right Column: Sticky Live Christmas 3D Preview -->
+                <aside class="preview-column">
+                    <div class="preview-sticky">
+                        <div class="preview-header">
+                            <span><i class="fas fa-tree"></i> Xem trước thiệp Giáng Sinh 3D</span>
+                            <span class="live-dot">LIVE</span>
+                        </div>
+
+                        <div class="preview-stage xmas-preview-stage" id="xmasLivePreviewStage">
+                            <div class="preview-hud-top">
+                                <span class="preview-pill" id="xmasPvBadge">❄️ Mùa Lễ Hội 2026</span>
+                                <span class="preview-pill" id="xmasPvMusicBadge">🔔 Nhạc Hộp Noel</span>
+                            </div>
+
+                            <div class="xmas-pv-tree-ring">
+                                <img src="christmas/assets/christmas-tree-3d.jpg" alt="Cây thông Noel 3D" class="xmas-pv-tree-img">
+                            </div>
+
+                            <div class="preview-center" style="margin-top: 4px;">
+                                <div class="xmas-pv-title" id="xmasPvTitle">Giáng Sinh An Lành</div>
+                                <div class="xmas-pv-recipient" id="xmasPvRecipient">Gửi Người Thương Quý,</div>
+                                <div class="preview-wish-box xmas-pv-wish">
+                                    <span id="xmasPvHeadline">Chúc Mừng Giáng Sinh Ấm Áp!</span>
+                                </div>
+                            </div>
+
+                            <div class="preview-hud-bottom">
+                                <span><i class="fas fa-arrows-rotate" style="color: #fce39a;"></i> Xoay 360° mở 8 hộp quà 3D</span>
+                                <span id="xmasPvPhotoCount">8 ảnh 3D Blender</span>
+                            </div>
+                        </div>
+
+                        <div class="preview-tips">
+                            <i class="fas fa-lock"></i>
+                            <span>Chế độ <strong>chỉ xem cho người nhận</strong>: khi gửi link chia sẻ (<code>?id=...</code>), người nhận chỉ có thể mở thiệp, xoay 3D & mở 8 hộp quà — <strong>không thể sửa lời chúc hay thay đổi ảnh</strong>!</span>
+                        </div>
+                    </div>
+                </aside>
             </div>
+        </section>
 
-            <button type="button" class="submit-btn firework-btn" onclick="saveFireworkData()">
-                <i class="fas fa-save"></i> Lưu Cài Đặt Pháo Hoa
-            </button>
-            <a href="HappyNewYeah/index.html" class="view-firework-link" target="_blank">
-                <i class="fas fa-external-link-alt"></i> Xem trang pháo hoa
-            </a>
-        </div>
+        <!-- ==================== TAB 4: CREATED HISTORY & FESTIVE QR STUDIO ==================== -->
+        <section id="tab-history" class="tab-panel" role="tabpanel">
+            <div class="history-stack">
+                <!-- Created Links List -->
+                <div class="studio-card history-card">
+                    <div class="section-heading section-heading-between">
+                        <div class="heading-left">
+                            <span class="section-icon icon-purple"><i class="fas fa-clock-rotate-left"></i></span>
+                            <div>
+                                <h2>Lịch sử trang đã tạo</h2>
+                                <p>Các đường link sinh nhật, pháo hoa và thiệp Giáng sinh bạn tạo trên trình duyệt này — bấm nút QR để ghép khung lễ hội ngay!</p>
+                            </div>
+                        </div>
+                        <button type="button" class="ghost-danger-btn" id="btnClearHistory">
+                            <i class="fas fa-trash"></i> Xóa lịch sử
+                        </button>
+                    </div>
 
-        <hr class="section-divider">
+                    <div class="history-filters" id="historyFilters">
+                        <button type="button" class="pill-btn active" data-filter="all">Tất cả</button>
+                        <button type="button" class="pill-btn" data-filter="birthday"><i class="fas fa-cake-candles"></i> Sinh nhật</button>
+                        <button type="button" class="pill-btn" data-filter="firework"><i class="fas fa-fire"></i> Pháo hoa</button>
+                        <button type="button" class="pill-btn" data-filter="christmas"><i class="fas fa-tree"></i> Giáng sinh</button>
+                    </div>
 
-        <!-- SECTION: Sinh Nhật -->
-        <form id="birthdayForm">
-            <div class="header">
-                <h1><i class="fas fa-birthday-cake"></i> Tạo Trang Sinh Nhật</h1>
-                <p>Tạo trang sinh nhật đặc biệt với hiệu ứng đẹp mắt và lời chúc ý nghĩa</p>
-            </div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="name"><i class="fas fa-user"></i> Tên người sinh nhật:</label>
-                    <div class="input-wrapper">
-                        <input type="text" id="name" name="name" required placeholder="Nhập tên...">
+                    <div id="historyList" class="history-list"></div>
+                </div>
+
+                <!-- 2-Step Festive QR & Frame Studio -->
+                <div class="studio-card qr-studio-card" id="qrFrameStudioCard">
+                    <div class="section-heading">
+                        <span class="section-icon icon-amber"><i class="fas fa-qrcode"></i></span>
+                        <div>
+                            <h2>Tạo Mã QR &amp; Chọn Khung Lễ Hội</h2>
+                            <p>Ghép mã QR sắc nét vào 12 mẫu khung Noel, Tết, Sinh nhật, Polaroid — xuất ảnh PNG độ phân giải cao (1080×1350) gửi Zalo/Messenger hoặc in dán hộp quà</p>
+                        </div>
+                    </div>
+
+                    <!-- STEP 1: CREATE QR CODE -->
+                    <div class="qr-step-box">
+                        <div class="qr-step-badge"><span>Bước 1</span> Nhập link hoặc chọn nhanh link đã tạo</div>
+
+                        <div class="form-group">
+                            <label for="qrQuickLinkSelect"><i class="fas fa-clock-rotate-left"></i> Chọn nhanh từ danh sách link đã tạo <span class="opt">(tùy chọn)</span></label>
+                            <select id="qrQuickLinkSelect" class="studio-select">
+                                <option value="">— Hoặc tự nhập đường link / văn bản bất kỳ bên dưới —</option>
+                            </select>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="qrStudioUrl"><i class="fas fa-link"></i> Đường link hoặc nội dung văn bản <span class="req">*</span></label>
+                                <input type="text" id="qrStudioUrl" placeholder="Dán link thiệp chúc mừng hoặc nội dung bất kỳ...">
+                            </div>
+                            <div class="form-group">
+                                <label for="qrStudioCaption"><i class="fas fa-feather-pointed"></i> Dòng chữ ghi chú dưới mã QR</label>
+                                <input type="text" id="qrStudioCaption" maxlength="65" placeholder="VD: Quét để mở thiệp chúc mừng ✨" value="Quét để mở thiệp chúc mừng ✨">
+                            </div>
+                        </div>
+
+                        <div class="qr-step1-actions">
+                            <button type="button" class="primary-cta-btn compact-btn cta-qr-studio" id="btnGenerateFestiveQr">
+                                <i class="fas fa-qrcode"></i>
+                                <span>Tạo mã QR &amp; Chọn khung lễ hội</span>
+                            </button>
+                            <span class="qr-step1-hint"><i class="fas fa-shield-check"></i> Xử lý 100% offline trên trình duyệt • Quét cực nhạy</span>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: CHOOSE FESTIVE FRAME & EXPORT PNG -->
+                    <div id="qrStep2Panel" class="qr-step2-panel hidden">
+                        <div class="qr-step-badge qr-step-badge-2"><span>Bước 2</span> Chọn khung lễ hội, tùy chỉnh màu QR &amp; tải ảnh PNG</div>
+
+                        <div class="qr-step2-layout">
+                            <!-- Left: Category Tabs, 12 Frame Thumbnails, QR Color & Ratio Controls -->
+                            <div class="qr-frames-controls">
+                                <div class="qr-cat-tabs" id="qrCategoryTabs" role="tablist" aria-label="Danh mục khung lễ hội"></div>
+
+                                <div class="qr-frame-grid" id="qrFrameGrid"></div>
+
+                                <div class="qr-customize-strip">
+                                    <div class="form-group">
+                                        <label for="qrStep2Caption"><i class="fas fa-pen"></i> Sửa nhanh dòng chữ dưới mã QR</label>
+                                        <input type="text" id="qrStep2Caption" maxlength="65" placeholder="VD: Chúc mừng năm mới! / Mở thiệp sinh nhật">
+                                    </div>
+
+                                    <div class="qr-tune-row">
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label><i class="fas fa-palette"></i> Màu mã QR (tương phản cao)</label>
+                                            <div class="qr-color-swatches" id="qrColorSwatches"></div>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label><i class="fas fa-expand"></i> Tỉ lệ ảnh xuất PNG</label>
+                                            <div class="qr-ratio-pills" id="qrRatioPills">
+                                                <button type="button" class="pill-btn active" data-qr-ratio="portrait">4:5 (1080×1350)</button>
+                                                <button type="button" class="pill-btn" data-qr-ratio="square">1:1 (1080×1080)</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Crisp Live Preview & Export Actions -->
+                            <div class="qr-preview-panel">
+                                <div class="qr-preview-header">
+                                    <span id="qrActiveFrameLabel"><i class="fas fa-sparkles"></i> Cổ điển Đỏ – Xanh thông</span>
+                                    <span class="live-dot">LIVE</span>
+                                </div>
+
+                                <div class="qr-preview-canvas-wrap">
+                                    <canvas id="qrLivePreviewCanvas" width="540" height="675"></canvas>
+                                </div>
+
+                                <div class="qr-export-actions">
+                                    <button type="button" class="primary-cta-btn compact-btn cta-qr-studio" id="btnDownloadFramedQr">
+                                        <i class="fas fa-download"></i>
+                                        <span>Tải ảnh khung + mã QR (PNG)</span>
+                                    </button>
+                                    <div class="qr-export-secondary">
+                                        <button type="button" class="outline-btn compact-outline-btn" id="btnDownloadRawQr">
+                                            <i class="fas fa-qrcode"></i> Tải riêng mã QR
+                                        </button>
+                                        <button type="button" class="outline-btn compact-outline-btn" id="btnCopyStudioQrUrl">
+                                            <i class="fas fa-copy"></i> Copy Link
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="age"><i class="fas fa-calendar-alt"></i> Tuổi:</label>
-                    <div class="input-wrapper">
-                        <input type="number" id="age" name="age" min="1" max="120" required placeholder="Nhập tuổi...">
-                    </div>
-                </div>
+            </div>
+        </section>
+
+        <footer class="studio-footer">
+            <span>Made with <i class="fas fa-heart" style="color: #ff5ca4;"></i> • Lưu trữ an toàn trên Firebase Realtime Database</span>
+        </footer>
+    </div>
+
+    <!-- Wish Library Browser Modal -->
+    <div id="wishLibraryModal" class="studio-modal hidden" role="dialog" aria-modal="true" aria-labelledby="wishLibTitle">
+        <div class="modal-backdrop" data-close-modal="wishLibraryModal"></div>
+        <div class="modal-dialog modal-dialog-lg">
+            <button type="button" class="modal-close" data-close-modal="wishLibraryModal" aria-label="Đóng thư viện">
+                <i class="fas fa-xmark"></i>
+            </button>
+            <div class="lib-header">
+                <h3 id="wishLibTitle"><i class="fas fa-book-open"></i> Thư Viện Mẫu Lời Chúc</h3>
+                <p class="modal-subtitle" id="wishLibSubtitle">Chọn từng lời chúc yêu thích hoặc bấm chọn ngẫu nhiên để thêm vào danh sách</p>
             </div>
 
-            <div class="form-group">
-                <label for="date"><i class="fas fa-calendar-day"></i> Ngày sinh (DD.MM.YY):</label>
-                <div class="input-wrapper">
-                    <input type="text" id="date" name="date" required pattern="\d{2}\.\d{2}\.\d{2}"
-                        placeholder="28.07.03">
+            <div class="lib-toolbar">
+                <div class="lib-search-wrap">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="text" id="wishLibSearch" placeholder="Tìm nhanh theo từ khóa (VD: bình an, bạn thân, 2026, hạnh phúc...)">
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label for="title"><i class="fas fa-heading"></i> Tiêu đề trang:</label>
-                <div class="input-wrapper">
-                    <input type="text" id="title" name="title" required placeholder="Chúc mừng sinh nhật">
-                </div>
-            </div>
-
-            <div class="wishes-section">
-                <div class="wishes-header">
-                    <h3><i class="fas fa-heart"></i> Lời chúc sinh nhật</h3>
-                    <button type="button" onclick="clearAllData()"
-                        style="background: #ef4444; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;">
-                        <i class="fas fa-trash"></i> Xóa hết dữ liệu
+                <div class="lib-quick-actions">
+                    <button type="button" class="pill-btn" id="btnLibRandomPick">
+                        <i class="fas fa-shuffle"></i> Chọn ngẫu nhiên 4 câu
+                    </button>
+                    <button type="button" class="pill-btn" id="btnLibSelectCategory">
+                        <i class="fas fa-check-double"></i> Chọn cả mục này
                     </button>
                 </div>
-                <div id="wishesList" class="wishes-list"></div>
-                <button type="button" class="add-wish-btn" onclick="addWish()">
-                    <i class="fas fa-plus"></i> Thêm lời chúc
-                </button>
             </div>
 
-            <!-- Link pháo hoa -->
-            <div class="form-group">
-                <label for="fireworkLink"><i class="fas fa-link"></i> Link pháo hoa (tùy chọn):</label>
-                <div class="input-wrapper">
-                    <input type="text" id="fireworkLink" name="fireworkLink"
-                        placeholder="Dán link pháo hoa đã tạo từ phần trên...">
+            <div class="lib-categories" id="wishLibCategories"></div>
+            <div class="lib-grid" id="wishLibGrid"></div>
+
+            <div class="lib-footer">
+                <span class="lib-selection-info" id="wishLibSelectionInfo">Chưa chọn câu mới nào</span>
+                <div class="lib-footer-actions">
+                    <button type="button" class="outline-btn compact-outline-btn" data-close-modal="wishLibraryModal">Đóng</button>
+                    <button type="button" class="primary-cta-btn compact-btn" id="btnApplySelectedWishes" disabled>
+                        <i class="fas fa-plus-circle"></i> Thêm lời chúc đã chọn
+                    </button>
                 </div>
-                <small style="color: #64748b; font-size: 0.8rem; margin-top: 4px; display: block;">
-                    <i class="fas fa-info-circle"></i> Nếu để trống, icon thư sẽ mở trang pháo hoa mặc định
-                </small>
             </div>
-
-            <button type="submit" class="submit-btn">
-                <i class="fas fa-magic"></i> Tạo Trang Sinh Nhật
-            </button>
-        </form>
-
-        <div id="result" class="result" style="display:none;">
-            <h3><i class="fas fa-check-circle"></i> Thành công!</h3>
-            <div id="result-content"></div>
         </div>
     </div>
 
-    <!-- Firebase SDK -->
+    <!-- QR Code Share Modal -->
+    <div id="qrModal" class="studio-modal hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+        <div class="modal-backdrop" data-close-modal="qrModal"></div>
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" data-close-modal="qrModal" aria-label="Đóng">
+                <i class="fas fa-xmark"></i>
+            </button>
+            <h3 id="qrModalTitle"><i class="fas fa-qrcode"></i> Quét mã QR để mở quà</h3>
+            <p class="modal-subtitle" id="qrModalSubtitle">Gửi mã này cho người nhận để quét bằng camera điện thoại</p>
+            <div class="qr-frame">
+                <canvas id="qrCanvas"></canvas>
+            </div>
+            <div class="qr-url-preview" id="qrUrlText"></div>
+            <div class="modal-actions">
+                <button type="button" class="primary-cta-btn compact-btn" id="btnDownloadQr">
+                    <i class="fas fa-download"></i> Tải ảnh QR
+                </button>
+                <button type="button" class="outline-btn" id="btnCopyQrUrl">
+                    <i class="fas fa-copy"></i> Copy Link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmModal" class="studio-modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+        <div class="modal-backdrop" id="confirmBackdrop"></div>
+        <div class="modal-dialog modal-dialog-sm">
+            <div class="confirm-icon"><i class="fas fa-triangle-exclamation"></i></div>
+            <h3 id="confirmModalTitle">Xác nhận thao tác</h3>
+            <p class="modal-subtitle" id="confirmModalMessage"></p>
+            <div class="modal-actions">
+                <button type="button" class="outline-btn" id="btnConfirmCancel">Hủy bỏ</button>
+                <button type="button" class="danger-cta-btn" id="btnConfirmOk">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Firebase SDK + QR Library + App Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-    <script>
-        // Firebase Configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyAIR8Yor7nuBf1KB7fV3gJEnSO25L0p9Y0",
-            authDomain: "happy-birthday-9cff4.firebaseapp.com",
-            databaseURL: "https://happy-birthday-9cff4-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "happy-birthday-9cff4",
-            storageBucket: "happy-birthday-9cff4.firebasestorage.app",
-            messagingSenderId: "110574701082",
-            appId: "1:110574701082:web:ca30d7244c8c8010bf5fa3"
-        };
-        // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
-        window.db = firebase.database();
-    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/wish-templates.js"></script>
+    <script src="js/media-player.js"></script>
+    <script src="js/qr-frames.js"></script>
     <script src="js/index.js"></script>
 </body>
 

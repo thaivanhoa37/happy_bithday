@@ -1,210 +1,308 @@
-// Get data from localStorage or URL parameters
-const urlParams = new URLSearchParams(window.location.search);
-const shortId = urlParams.get('id');
+/* ============================================================
+   Birthday Celebration Page — Data Loader, Theme, Card & Controls
+   ============================================================ */
 
-// Global variable for animation script to access
-window.customData = {
-    name: 'Người đặc biệt ❤️',
-    age: '22',
-    date: '01.01.00',
-    title: 'Chúc mừng sinh nhật',
-    wishes: [],
-    fireworkLink: null,
-    music: null
-};
+(function () {
+    "use strict";
 
-// Đọc dữ liệu từ Firebase
-if (shortId) {
-    console.log('[Home] Loading data from Firebase for:', shortId);
+    const urlParams = new URLSearchParams(window.location.search);
+    const shortId = urlParams.get("id");
+    const previewMode = urlParams.get("preview");
 
-    // Sử dụng dbRef từ window.db
-    window.db.ref('birthdays/' + shortId).once('value')
-        .then((snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                customData = {
-                    name: data.name || customData.name,
-                    age: data.age || customData.age,
-                    date: data.date || customData.date,
-                    title: data.title || customData.title,
-                    wishes: data.wishes || [],
-                    fireworkLink: data.fireworkLink || null,
-                    music: data.music || null
-                };
-                console.log('[Home] Loaded data:', customData);
+    // Global data consumed by home-effects.js & home-animation.js
+    window.customData = {
+        name: "Người đặc biệt ❤️",
+        age: "22",
+        date: "01.01.00",
+        title: "Chúc mừng sinh nhật",
+        wishes: [
+            "Chúc mừng sinh nhật thật rực rỡ và hạnh phúc! 🎂",
+            "Mong mọi điều ước của bạn đều trở thành hiện thực ✨",
+            "Tuổi mới thật nhiều sức khỏe, bình an và niềm vui ❤️"
+        ],
+        theme: "rose",
+        avatarUrl: null,
+        secretLetter: null,
+        fireworkLink: null,
+        music: { enabled: true, data: null, name: "Happy Birthday ♪" }
+    };
 
-                // Cập nhật UI ngay sau khi load xong
-                document.title = customData.title;
+    // Toast helper
+    let toastTimer = null;
+    window.showHomeToast = function (msg, duration = 2600) {
+        const el = document.getElementById("homeToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), duration);
+    };
 
-                // Update letter button link
-                if (customData.fireworkLink) {
-                    const btn = document.getElementById('letterBtn');
-                    if (btn) btn.href = customData.fireworkLink;
-                }
-            } else {
-                console.warn('[Home] No data found for ID:', shortId);
+    function applyTheme(themeId) {
+        const theme = window.getCelebrationTheme
+            ? window.getCelebrationTheme(themeId)
+            : null;
+        if (!theme) return;
+        window.activeCelebrationTheme = theme;
+        const root = document.documentElement;
+        root.style.setProperty("--theme-bg", theme.bgGradient);
+        root.style.setProperty("--theme-accent", theme.accent);
+        root.style.setProperty("--theme-accent-2", theme.accentSecondary);
+        root.style.setProperty("--theme-glow", theme.glow);
+        root.style.setProperty("--theme-heart-text", theme.heartTextColor);
+        root.style.setProperty("--theme-snowflake", theme.snowflakeColor);
+    }
+
+    function normalizeLoadedData(raw) {
+        if (!raw || typeof raw !== "object") return;
+        window.customData = {
+            name: raw.name || window.customData.name,
+            age: raw.age || window.customData.age,
+            date: raw.date || window.customData.date,
+            title: raw.title || window.customData.title,
+            wishes:
+                Array.isArray(raw.wishes) && raw.wishes.length > 0
+                    ? raw.wishes
+                    : window.customData.wishes,
+            theme: raw.theme || "rose",
+            avatarUrl: raw.avatarUrl || null,
+            secretLetter: raw.secretLetter || null,
+            fireworkLink: raw.fireworkLink || null,
+            music: raw.music || window.customData.music
+        };
+    }
+
+    function populateUIWithData() {
+        const d = window.customData;
+        document.title = d.title || "Chúc Mừng Sinh Nhật";
+        applyTheme(d.theme);
+
+        // Update firework links (keep shared birthday recipients in read-only view even on default fireworks)
+        const defaultFwHref = shortId ? "HappyNewYeah/index.html?view=1" : "HappyNewYeah/index.html";
+        const fwHref = d.fireworkLink || defaultFwHref;
+        const letterBtn = document.getElementById("letterBtn");
+        const cardFwLink = document.getElementById("cardFireworkLink");
+        if (letterBtn) letterBtn.href = fwHref;
+        if (cardFwLink) cardFwLink.href = fwHref;
+
+        // Welcome Gift Overlay content
+        const recipientEl = document.getElementById("giftRecipient");
+        const kickerEl = document.getElementById("giftKicker");
+        const metaEl = document.getElementById("giftMeta");
+        const giftAvatarImg = document.getElementById("giftAvatarImg");
+        const giftEmoji = document.getElementById("giftEmoji");
+
+        if (kickerEl) kickerEl.textContent = "✨ Một món quà sinh nhật đặc biệt dành cho";
+        if (recipientEl) recipientEl.textContent = d.name;
+        if (metaEl) metaEl.textContent = `HAPPY ${d.age}+ • ${d.date}`;
+
+        if (d.avatarUrl && giftAvatarImg && giftEmoji) {
+            giftAvatarImg.src = d.avatarUrl;
+            giftAvatarImg.onload = () => {
+                giftAvatarImg.classList.remove("hidden");
+                giftEmoji.classList.add("hidden");
+            };
+        }
+
+        const openGiftBtn = document.getElementById("openGiftBtn");
+        const openSilentBtn = document.getElementById("openSilentBtn");
+        if (openGiftBtn) {
+            openGiftBtn.disabled = false;
+            openGiftBtn.innerHTML = `<i class="fas fa-gift"></i><span>Mở Quà Ngay</span>`;
+        }
+        if (openSilentBtn && (!d.music || d.music.enabled !== false)) {
+            openSilentBtn.classList.remove("hidden");
+        }
+
+        // Populate Interactive Birthday Card Modal
+        const cardTitle = document.getElementById("cardModalTitle");
+        const cardAgeBadge = document.getElementById("cardAgeBadge");
+        const cardDateLine = document.getElementById("cardDateLine");
+        const cardAvatarImg = document.getElementById("cardAvatarImg");
+        const cardAvatarFallback = document.getElementById("cardAvatarFallback");
+
+        if (cardTitle) cardTitle.textContent = `${d.title} — ${d.name}`;
+        if (cardAgeBadge) cardAgeBadge.textContent = `HAPPY ${d.age}+`;
+        if (cardDateLine) cardDateLine.textContent = `Ngày sinh: ${d.date}`;
+
+        if (d.avatarUrl && cardAvatarImg && cardAvatarFallback) {
+            cardAvatarImg.src = d.avatarUrl;
+            cardAvatarImg.onload = () => {
+                cardAvatarImg.classList.remove("hidden");
+                cardAvatarFallback.classList.add("hidden");
+            };
+        }
+
+        const letterBox = document.getElementById("secretLetterBox");
+        const letterContent = document.getElementById("secretLetterContent");
+        if (d.secretLetter && letterBox && letterContent) {
+            letterContent.textContent = d.secretLetter;
+            letterBox.classList.remove("hidden");
+        }
+
+        const wishesListEl = document.getElementById("cardWishesList");
+        if (wishesListEl) {
+            wishesListEl.innerHTML = "";
+            d.wishes.forEach((wish) => {
+                const li = document.createElement("li");
+                li.textContent = wish;
+                wishesListEl.appendChild(li);
+            });
+        }
+    }
+
+    // Load data deterministically via Promise (fixes Firebase race condition!)
+    function loadBirthdayData() {
+        return new Promise((resolve) => {
+            if (previewMode === "local") {
+                try {
+                    const localData = JSON.parse(localStorage.getItem("birthday_test") || "null");
+                    if (localData) normalizeLoadedData(localData);
+                } catch (_) {}
+                populateUIWithData();
+                resolve(window.customData);
+                return;
             }
-        })
-        .catch((error) => {
-            console.error('[Home] Error loading data:', error);
+
+            if (shortId && window.db) {
+                let settled = false;
+                const finish = (notFound = false) => {
+                    if (settled) return;
+                    settled = true;
+                    populateUIWithData();
+                    if (notFound) {
+                        window.showHomeToast("Không tìm thấy ID trên máy chủ — đang hiển thị bản mẫu.", 3500);
+                    }
+                    resolve(window.customData);
+                };
+
+                const timeout = setTimeout(() => finish(false), 4500);
+
+                window.db
+                    .ref("birthdays/" + shortId)
+                    .once("value")
+                    .then((snapshot) => {
+                        clearTimeout(timeout);
+                        const data = snapshot.val();
+                        if (data) {
+                            normalizeLoadedData(data);
+                            finish(false);
+                        } else {
+                            finish(true);
+                        }
+                    })
+                    .catch((err) => {
+                        clearTimeout(timeout);
+                        console.error("[Home] Lỗi tải dữ liệu Firebase:", err);
+                        finish(false);
+                    });
+            } else {
+                try {
+                    const localData = JSON.parse(localStorage.getItem("birthday_test") || "null");
+                    if (localData) normalizeLoadedData(localData);
+                } catch (_) {}
+                populateUIWithData();
+                resolve(window.customData);
+            }
         });
-} else {
-    // Fallback localStorage for testing without ID
-    const localData = localStorage.getItem('birthday_test');
-    if (localData) {
-        customData = JSON.parse(localData);
     }
-}
 
-document.title = customData.title;
+    window.birthdayDataReady = loadBirthdayData();
 
-// Cập nhật link thư nếu có fireworkLink
-if (customData.fireworkLink) {
-    document.getElementById('letterBtn').href = customData.fireworkLink;
-    console.log('[Home] Đã cập nhật link thư:', customData.fireworkLink);
-}
-
-function show_date_time() {
-    window.setTimeout("show_date_time()", 1000);
-    BirthDay = new Date("04/03/2024 08:30:00");
-    today = new Date();
-    timeold = (today.getTime() - BirthDay.getTime());
-    sectimeold = timeold / 1000;
-    secondsold = Math.floor(sectimeold);
-    msPerDay = 24 * 60 * 60 * 1000;
-    e_daysold = timeold / msPerDay;
-    daysold = Math.floor(e_daysold);
-    e_hrsold = (e_daysold - daysold) * 24;
-    hrsold = Math.floor(e_hrsold);
-    e_minsold = (e_hrsold - hrsold) * 60;
-    minsold = Math.floor((e_hrsold - hrsold) * 60);
-    seconds = Math.floor((e_minsold - minsold) * 60);
-    if (document.getElementById('span_dt_dt')) {
-        document.getElementById('span_dt_dt').innerHTML = daysold + " Ngày " + hrsold + " Giờ " + minsold + " Phút " + seconds + " Giây ";
-    }
-}
-show_date_time();
-
-// ============ FULLSCREEN FUNCTIONALITY ============
-const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-let hasEnteredFullscreen = false;
-
-function addFullscreenStyles() {
-    const style = document.createElement('style');
-    style.textContent = `
-        .exit-hint {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 20px;
-            font-size: 14px;
-            z-index: 9999;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none;
+    // ===== INTERACTIVE CONTROLS & MODALS =====
+    document.addEventListener("DOMContentLoaded", () => {
+        // Portrait rotate dismiss
+        const dismissRotateBtn = document.getElementById("dismissRotateBtn");
+        const rotateOverlay = document.getElementById("rotateOverlay");
+        if (dismissRotateBtn && rotateOverlay) {
+            dismissRotateBtn.addEventListener("click", () => {
+                rotateOverlay.classList.add("dismissed");
+            });
         }
-        .exit-hint.show {
-            opacity: 1;
+
+        // Birthday Card Modal open/close
+        const cardModal = document.getElementById("birthdayCardModal");
+        const openCard = () => cardModal && cardModal.classList.remove("hidden");
+        const closeCard = () => cardModal && cardModal.classList.add("hidden");
+
+        document.getElementById("cardBtn")?.addEventListener("click", openCard);
+        document.getElementById("closeCardModalBtn")?.addEventListener("click", closeCard);
+        document.getElementById("cardModalBackdrop")?.addEventListener("click", closeCard);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeCard();
+        });
+
+        // Interactive Blow-Out Candles
+        const miniCake = document.getElementById("miniCake");
+        const blowBtn = document.getElementById("blowCandleBtn");
+        const cakeStatus = document.getElementById("cakeStatus");
+        let candlesBlown = false;
+
+        function toggleCandles() {
+            candlesBlown = !candlesBlown;
+            miniCake?.classList.toggle("blown-out", candlesBlown);
+            if (candlesBlown) {
+                if (cakeStatus) {
+                    cakeStatus.textContent = "🎉 Điều ước của bạn chắc chắn sẽ trở thành hiện thực!";
+                }
+                if (blowBtn) {
+                    blowBtn.innerHTML = `<i class="fas fa-fire"></i> Thắp lại nến`;
+                }
+                window.burstConfetti?.(140);
+                window.showHomeToast("🎂 Chúc mừng sinh nhật! Điều ước đã được gửi lên bầu trời ✨", 3200);
+            } else {
+                if (cakeStatus) {
+                    cakeStatus.textContent = "Nhắm mắt ước một điều thật đẹp rồi thổi nến nhé ✨";
+                }
+                if (blowBtn) {
+                    blowBtn.innerHTML = `<i class="fas fa-wind"></i> Thổi nến & Ước nguyện!`;
+                }
+            }
         }
-    `;
-    document.head.appendChild(style);
-}
 
-function enterFullscreen() {
-    if (hasEnteredFullscreen) return;
-    const elem = document.documentElement;
-    if (elem.requestFullscreen) {
-        elem.requestFullscreen();
-    } else if (elem.webkitRequestFullscreen) {
-        elem.webkitRequestFullscreen();
-    } else if (elem.msRequestFullscreen) {
-        elem.msRequestFullscreen();
-    }
-    hasEnteredFullscreen = true;
-    const tapInstruction = document.getElementById('tapInstruction');
-    if (tapInstruction) {
-        tapInstruction.style.display = 'none';
-    }
-    showExitHint();
-}
+        miniCake?.addEventListener("click", toggleCandles);
+        miniCake?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggleCandles();
+            }
+        });
+        blowBtn?.addEventListener("click", toggleCandles);
 
-function exitFullscreen() {
-    if (document.exitFullscreen) {
-        document.exitFullscreen();
-    } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-    } else if (document.msExitFullscreen) {
-        document.msExitFullscreen();
-    }
-}
+        // Confetti quick button
+        document.getElementById("confettiBtn")?.addEventListener("click", () => {
+            window.burstConfetti?.(100);
+        });
 
-function isFullscreen() {
-    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
-}
-
-function showExitHint() {
-    const oldHint = document.querySelector('.exit-hint');
-    if (oldHint) oldHint.remove();
-    const hint = document.createElement('div');
-    hint.className = 'exit-hint';
-    hint.textContent = isMobile ? '👆 Chạm 2 lần để thoát' : '⌨️ Nhấn ESC để thoát';
-    document.body.appendChild(hint);
-    setTimeout(() => hint.classList.add('show'), 100);
-    setTimeout(() => {
-        hint.classList.remove('show');
-        setTimeout(() => hint.remove(), 300);
-    }, 3000);
-}
-
-document.addEventListener('click', function (e) {
-    if (!hasEnteredFullscreen) {
-        enterFullscreen();
-    }
-});
-
-let lastTapTime = 0;
-const doubleTapDelay = 300;
-
-document.addEventListener('touchend', function (e) {
-    if (!hasEnteredFullscreen) {
-        enterFullscreen();
-        return;
-    }
-    if (isFullscreen()) {
-        const currentTime = new Date().getTime();
-        const tapLength = currentTime - lastTapTime;
-        if (tapLength < doubleTapDelay && tapLength > 0) {
-            e.preventDefault();
-            exitFullscreen();
-            lastTapTime = 0;
-        } else {
-            lastTapTime = currentTime;
+        // Clean explicit fullscreen toggle button
+        const fsBtn = document.getElementById("fullscreenBtn");
+        function isFullscreen() {
+            return !!(
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.msFullscreenElement
+            );
         }
-    }
-});
-
-document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && isFullscreen()) {
-        console.log('Nhấn ESC - Thoát fullscreen');
-    }
-});
-
-document.addEventListener('fullscreenchange', handleFullscreenChange);
-document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
-document.addEventListener('msfullscreenchange', handleFullscreenChange);
-
-function handleFullscreenChange() {
-    if (!isFullscreen()) {
-        const hint = document.querySelector('.exit-hint');
-        if (hint) hint.remove();
-    }
-}
-
-document.addEventListener('DOMContentLoaded', addFullscreenStyles);
-if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    addFullscreenStyles();
-}
+        function syncFsIcon() {
+            if (!fsBtn) return;
+            fsBtn.innerHTML = isFullscreen()
+                ? `<i class="fas fa-compress"></i>`
+                : `<i class="fas fa-expand"></i>`;
+        }
+        fsBtn?.addEventListener("click", () => {
+            const elem = document.documentElement;
+            if (isFullscreen()) {
+                (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+            } else {
+                const req = elem.requestFullscreen || elem.webkitRequestFullscreen;
+                if (req) {
+                    Promise.resolve(req.call(elem)).catch(() => {
+                        window.showHomeToast("Trình duyệt không hỗ trợ toàn màn hình.");
+                    });
+                }
+            }
+        });
+        document.addEventListener("fullscreenchange", syncFsIcon);
+        document.addEventListener("webkitfullscreenchange", syncFsIcon);
+    });
+})();
