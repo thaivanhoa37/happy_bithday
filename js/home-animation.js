@@ -35,12 +35,7 @@
                 d.date || "01.01.00",
                 `HAPPY ${d.age || "22"}+`
             ];
-            if (Array.isArray(d.wishes)) {
-                d.wishes.forEach((wish) => {
-                    const clean = String(wish || "").trim();
-                    if (clean) items.push(clean);
-                });
-            }
+            // Chuyển thẳng sang hiệu ứng 3D kèm các thẻ lời chúc xoay 360° xung quanh
             S.UI.simulate(items);
         },
         skipToHeart: function () {

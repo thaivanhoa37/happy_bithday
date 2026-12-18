@@ -368,7 +368,26 @@
                                 <span class="char-counter" id="letterCharCount">0 / 1200</span>
                             </label>
                             <div class="template-bar letter-template-bar" id="letterTemplateBar"></div>
-                            <textarea id="secretLetter" name="secretLetter" rows="4" maxlength="1200"
+                            <div class="qr-ai-box" style="margin: 10px 0 12px;">
+                                <div class="qr-ai-header">
+                                    <span class="qr-ai-badge"><i class="fas fa-robot"></i> Groq AI Viết Thư Bí Mật</span>
+                                    <p>Nhập đối tượng, kỷ niệm riêng hoặc tông giọng — AI sẽ tự viết lá thư sinh nhật chân thành (tự lấy tên &amp; tuổi ở trên)!</p>
+                                </div>
+                                <div class="qr-ai-input-row">
+                                    <input type="text" id="bdayAiLetterNote" maxlength="160" placeholder="VD: Gửi em gái Thủy — dịu dàng, nhắc kỷ niệm hay đi uống trà sữa, chúc năm mới rực rỡ...">
+                                    <button type="button" class="primary-cta-btn compact-btn qr-ai-gen-btn" id="btnAiGenerateSecretLetter">
+                                        <i class="fas fa-wand-magic-sparkles"></i>
+                                        <span>AI viết thư</span>
+                                    </button>
+                                </div>
+                                <div class="qr-ai-chips">
+                                    <button type="button" class="template-chip" data-letter-ai-preset="Gửi người yêu — lãng mạn, sâu sắc, cảm ơn vì đã luôn đồng hành">❤️ Người yêu</button>
+                                    <button type="button" class="template-chip" data-letter-ai-preset="Gửi bạn thân — ấm áp pha chút hài hước, nhắc kỷ niệm thanh xuân">👯 Bạn thân</button>
+                                    <button type="button" class="template-chip" data-letter-ai-preset="Gửi em gái / em trai — thương yêu, động viên trưởng thành">🎁 Em trai / Em gái</button>
+                                    <button type="button" class="template-chip" data-letter-ai-preset="Gửi Bố / Mẹ — kính trọng, biết ơn, chúc sức khỏe bình an">🌸 Bố / Mẹ</button>
+                                </div>
+                            </div>
+                            <textarea id="secretLetter" name="secretLetter" rows="5" maxlength="1200"
                                 placeholder="Viết một bức thư dài thật chân thành gửi tới người ấy... Người nhận có thể mở thiệp bất kỳ lúc nào trên trang sinh nhật!"></textarea>
                         </div>
 

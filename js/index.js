@@ -586,6 +586,133 @@
             });
             bar.appendChild(btn);
         });
+
+        // Groq AI Secret Birthday Letter generator
+        const aiNoteInput = document.getElementById("bdayAiLetterNote");
+        const aiLetterBtn = document.getElementById("btnAiGenerateSecretLetter");
+        if (aiLetterBtn && !aiLetterBtn.dataset.bound) {
+            aiLetterBtn.dataset.bound = "1";
+
+            async function runAiGenerateSecretLetter() {
+                const apiKey = (localStorage.getItem("celebration_groq_api_key") || "").trim();
+                if (!apiKey) {
+                    showToast("Chưa có Groq API Key — hãy bấm 'Tạo lời chúc' → mở mục Cài đặt Groq AI để dán Key miễn phí nhé!", "warning", 4500);
+                    return;
+                }
+
+                const recipientName = (document.getElementById("name")?.value || "").trim() || "người đặc biệt";
+                const recipientAge = (document.getElementById("age")?.value || "").trim();
+                const noteVal = (aiNoteInput?.value || "").trim();
+
+                const origHtml = aiLetterBtn.innerHTML;
+                aiLetterBtn.disabled = true;
+                aiLetterBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>AI đang viết thư...</span>';
+
+                const systemPrompt =
+                    "Bạn là nhà viết thư chúc mừng sinh nhật tiếng Việt cực kỳ tinh tế, chân thành và giàu cảm xúc. " +
+                    "Hãy viết DUY NHẤT nội dung lá thư (gồm lời mở đầu, 2-3 đoạn thân thư giàu cảm xúc và lời kết ấm áp), " +
+                    "tổng độ dài khoảng 500–950 ký tự (dưới 1100 ký tự), xuống dòng rõ ràng giữa các đoạn, có 2-4 emoji tinh tế. " +
+                    "Không thêm tiêu đề giải thích, không bọc markdown hay dấu ngoặc kép.";
+
+                const userPrompt =
+                    `Hãy viết một bức thư sinh nhật bí mật thật cảm động bằng tiếng Việt:\n` +
+                    `- Tên người nhận: ${recipientName}${recipientAge ? ` (tròn ${recipientAge} tuổi)` : ""}\n` +
+                    `- Đối tượng / kỷ niệm / phong cách mong muốn: ${noteVal || "Ấm áp, chân thành, sâu sắc và chúc tuổi mới thật rực rỡ"}\n` +
+                    `Trả về trực tiếp nội dung bức thư.`;
+
+                const callGroq = (modelId) =>
+                    fetch("https://api.groq.com/openai/v1/chat/completions", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: modelId,
+                            temperature: 0.85,
+                            max_tokens: 1400,
+                            messages: [
+                                { role: "system", content: systemPrompt },
+                                { role: "user", content: userPrompt }
+                            ]
+                        })
+                    });
+
+                try {
+                    let model = localStorage.getItem("celebration_groq_model") || "llama-3.1-8b-instant";
+                    let res = await callGroq(model);
+
+                    if (!res.ok && (res.status === 400 || res.status === 404) && window.WishGenerator?.fetchAvailableGroqModels) {
+                        const live = await window.WishGenerator.fetchAvailableGroqModels(apiKey);
+                        const fb = live.find((m) => m.id !== model) || live[0];
+                        if (fb) {
+                            model = fb.id;
+                            localStorage.setItem("celebration_groq_model", model);
+                            res = await callGroq(model);
+                        }
+                    }
+
+                    if (!res.ok) {
+                        let detail = "";
+                        try {
+                            detail = (await res.json())?.error?.message || "";
+                        } catch (_) {}
+                        throw new Error(detail || `Lỗi Groq API (HTTP ${res.status})`);
+                    }
+
+                    let data = await res.json();
+                    let text = String(data?.choices?.[0]?.message?.content || "")
+                        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+                        .replace(/^```[\s\S]*?\n|```$/g, "")
+                        .replace(/^["“]|["”]$/g, "")
+                        .trim();
+
+                    if (!text && model !== "llama-3.1-8b-instant") {
+                        const retry = await callGroq("llama-3.1-8b-instant");
+                        if (retry.ok) {
+                            data = await retry.json();
+                            text = String(data?.choices?.[0]?.message?.content || "")
+                                .replace(/<think>[\s\S]*?<\/think>/gi, "")
+                                .replace(/^```[\s\S]*?\n|```$/g, "")
+                                .replace(/^["“]|["”]$/g, "")
+                                .trim();
+                        }
+                    }
+
+                    if (!text) {
+                        throw new Error("Groq AI chưa trả về nội dung thư, hãy thử bấm lại!");
+                    }
+
+                    const ta = document.getElementById("secretLetter");
+                    if (ta) {
+                        ta.value = text.slice(0, 1200);
+                    }
+                    saveBirthdayDraft();
+                    updateLivePreview();
+                    showToast("🤖 Groq AI đã viết xong bức thư bí mật! Bạn có thể chỉnh sửa thêm nhé 💌✨", "success", 3600);
+                } catch (err) {
+                    console.error("[Birthday / Groq AI Letter]", err);
+                    showToast(err.message || "Không tạo được bức thư bí mật!", "error", 4200);
+                } finally {
+                    aiLetterBtn.disabled = false;
+                    aiLetterBtn.innerHTML = origHtml;
+                }
+            }
+
+            aiLetterBtn.addEventListener("click", runAiGenerateSecretLetter);
+            aiNoteInput?.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    runAiGenerateSecretLetter();
+                }
+            });
+            document.querySelectorAll("[data-letter-ai-preset]").forEach((chip) => {
+                chip.addEventListener("click", () => {
+                    if (aiNoteInput) aiNoteInput.value = chip.dataset.letterAiPreset || "";
+                    runAiGenerateSecretLetter();
+                });
+            });
+        }
     }
 
     // ===== QR MODAL =====

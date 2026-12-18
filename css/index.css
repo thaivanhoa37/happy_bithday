@@ -3528,3 +3528,22 @@ textarea::placeholder {
         flex: 1 1 100%;
     }
 }
+
+/* Sleek dark scrollbar for textareas */
+textarea {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(236, 72, 153, 0.38) transparent;
+}
+
+textarea::-webkit-scrollbar {
+    width: 6px;
+}
+
+textarea::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+textarea::-webkit-scrollbar-thumb {
+    background: rgba(236, 72, 153, 0.35);
+    border-radius: 999px;
+}
