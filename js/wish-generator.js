@@ -10,11 +10,13 @@
     // ---- Dữ liệu cấu hình (dễ sửa) -----------------------------------------
     const OCCASIONS = [
         { id: "birthday", label: "🎂 Sinh nhật" },
+        { id: "newyear", label: "🎆 Năm mới" },
         { id: "christmas", label: "🎄 Giáng sinh" },
-        { id: "newyear", label: "🎆 Năm mới" }
+        { id: "custom", label: "✨ Tự do (theo ghi chú riêng)" }
     ];
 
     const RELATIONS = [
+        { id: "none", label: "🌐 Không chọn (Chúc chung / Tự do)", rel: "mọi người", you: "mọi người" },
         { id: "lover", label: "❤️ Người yêu", rel: "người thương", you: "em" },
         { id: "spouse", label: "💍 Vợ / Chồng", rel: "bạn đời", you: "anh/em" },
         { id: "friends", label: "🥳 Bạn bè", rel: "người bạn", you: "cậu" },
@@ -31,6 +33,7 @@
     ];
 
     const TONES = [
+        { id: "none", label: "🌐 Tự nhiên (Không ép tông)" },
         { id: "sweet", label: "🌷 Ngọt ngào" },
         { id: "deep", label: "🌙 Sâu lắng" },
         { id: "funny", label: "😄 Hài hước" },
@@ -161,21 +164,40 @@
     }
 
     function generate({ name, relation, tone, occasion, count = 5, withTail = true }) {
-        const rel = RELATIONS.find((r) => r.id === relation) || RELATIONS[1];
-        const cleanName = (name || "").trim() || "bạn";
-        const ctx = { name: cleanName, rel: rel.rel, you: rel.you };
+        const cleanName = (name || "").trim();
+        const isGeneral = relation === "none" && !cleanName;
 
-        const pool = (TEMPLATES[occasion] && TEMPLATES[occasion][tone]) || TEMPLATES.birthday.sweet;
+        // Nếu chọn chế độ Chung / Không chọn đối tượng & để trống tên, lấy các câu chúc chung không gắn tên riêng
+        if (isGeneral && (occasion === "newyear" || occasion === "custom") && Array.isArray(window.FIREWORK_WISH_CATEGORIES)) {
+            const nyCat = window.FIREWORK_WISH_CATEGORIES.find((c) => c.id === "newyear");
+            const peaceCat = window.FIREWORK_WISH_CATEGORIES.find((c) => c.id === "peace");
+            const fortuneCat = window.FIREWORK_WISH_CATEGORIES.find((c) => c.id === "fortune");
+            const generalPool = [
+                ...(nyCat?.wishes || []),
+                ...(peaceCat?.wishes || []),
+                ...(fortuneCat?.wishes || [])
+            ];
+            if (generalPool.length) {
+                return shuffle(generalPool).slice(0, count);
+            }
+        }
+
+        const rel = RELATIONS.find((r) => r.id === relation) || RELATIONS[0];
+        const ctx = { name: cleanName || (relation === "none" ? "mọi người" : "bạn"), rel: rel.rel, you: rel.you };
+        const effectiveOcc = occasion === "custom" ? "newyear" : occasion;
+        const effectiveTone = tone === "none" ? "sweet" : tone;
+
+        const pool = (TEMPLATES[effectiveOcc] && TEMPLATES[effectiveOcc][effectiveTone]) || TEMPLATES.birthday.sweet;
         // Nếu kho mẫu của tông này ít hơn số cần, bổ sung từ các tông khác cùng dịp
         let merged = shuffle(pool);
         if (merged.length < count) {
-            const others = Object.keys(TEMPLATES[occasion] || {})
-                .filter((t) => t !== tone)
-                .flatMap((t) => TEMPLATES[occasion][t]);
+            const others = Object.keys(TEMPLATES[effectiveOcc] || {})
+                .filter((t) => t !== effectiveTone)
+                .flatMap((t) => TEMPLATES[effectiveOcc][t]);
             merged = merged.concat(shuffle(others));
         }
 
-        const tails = RELATION_TAILS[rel.id] || [];
+        const tails = relation === "none" ? [] : RELATION_TAILS[rel.id] || [];
         return merged.slice(0, count).map((tpl, i) => {
             let text = fill(tpl, ctx);
             if (withTail && tails.length && i % 2 === 0) {
@@ -290,27 +312,46 @@
         if (!key) {
             throw new Error("MISSING_KEY");
         }
-        const relObj = RELATIONS.find((r) => r.id === relation) || RELATIONS[2];
+        const relObj = RELATIONS.find((r) => r.id === relation) || RELATIONS[0];
         const toneObj = TONES.find((t) => t.id === tone) || TONES[0];
         const occObj = OCCASIONS.find((o) => o.id === occasion) || OCCASIONS[0];
-        const cleanName = (name || "").trim() || "người nhận";
-        const noteLine = extraNote.trim()
-            ? `- Chi tiết / kỷ niệm riêng cần lồng ghép tự nhiên: ${extraNote.trim()}`
-            : "- Không có ghi chú thêm, hãy viết tự nhiên và giàu cảm xúc.";
+        const cleanName = (name || "").trim();
+        const isNoRelation = !relation || relation === "none";
+        const isFreeTopic = occasion === "custom";
+        const isNoTone = !tone || tone === "none";
+
+        const lines = [];
+        if (isFreeTopic) {
+            lines.push(`- Chủ đề chính: ${extraNote.trim() || "Lời chúc tốt đẹp chung"}`);
+        } else {
+            lines.push(`- Dịp: ${occObj.label}`);
+        }
+        if (cleanName) {
+            lines.push(`- Tên người nhận: ${cleanName}`);
+        } else {
+            lines.push("- Không dùng tên riêng cụ thể nào.");
+        }
+        if (isNoRelation) {
+            lines.push("- Đối tượng: Chúc chung cho tất cả mọi người — KHÔNG dùng xưng hô riêng tư như anh/em, cậu/tớ, bố/mẹ.");
+        } else {
+            lines.push(`- Mối quan hệ: ${relObj.label} (xưng hô tự nhiên phù hợp với ${relObj.rel})`);
+        }
+        if (!isNoTone) {
+            lines.push(`- Tông giọng: ${toneObj.label}`);
+        }
+        if (!isFreeTopic && extraNote.trim()) {
+            lines.push(`- Ghi chú / yêu cầu riêng cần bám sát: ${extraNote.trim()}`);
+        }
 
         const systemPrompt =
-            "Bạn là chuyên gia viết lời chúc tiếng Việt cực kỳ tinh tế, tự nhiên, ấm áp và đúng xưng hô. " +
+            "Bạn là chuyên gia viết lời chúc tiếng Việt cực kỳ tinh tế, tự nhiên, ấm áp và đúng ngữ cảnh. " +
             "Luôn trả về DUY NHẤT một mảng JSON gồm các chuỗi lời chúc (ví dụ: [\"Câu 1\", \"Câu 2\"]), " +
             "không giải thích thêm, không bọc markdown.";
 
         const userPrompt =
             `Hãy viết đúng ${count} lời chúc khác nhau bằng tiếng Việt:\n` +
-            `- Dịp: ${occObj.label}\n` +
-            `- Tên người nhận: ${cleanName}\n` +
-            `- Mối quan hệ: ${relObj.label} (xưng hô tự nhiên phù hợp với ${relObj.rel})\n` +
-            `- Tông giọng: ${toneObj.label}\n` +
-            `${noteLine}\n` +
-            `- Độ dài mỗi câu: 1–2 câu ngắn gọn (tối đa ~25-35 từ), có 1-2 emoji tinh tế, phù hợp hiển thị trên thiệp chúc mừng.\n` +
+            lines.join("\n") +
+            `\n- Độ dài mỗi câu: 1–2 câu ngắn gọn (tối đa ~25-35 từ), có 1-2 emoji tinh tế, phù hợp hiển thị trên bầu trời pháo hoa / thiệp chúc mừng.\n` +
             `Trả về mảng JSON đúng ${count} phần tử.`;
 
         async function callChat(chosenModel) {
@@ -470,8 +511,8 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="wgExtraNote">Ghi chú / kỷ niệm riêng cho Groq AI <span class="opt">(tùy chọn)</span></label>
-                        <input type="text" id="wgExtraNote" maxlength="120" placeholder="VD: thích mèo, hay thức khuya, sắp thi đại học, mới đổi việc...">
+                        <label for="wgExtraNote">Ghi chú / chủ đề tự do cho Groq AI <span class="opt">(tùy chọn)</span></label>
+                        <input type="text" id="wgExtraNote" maxlength="140" placeholder="VD: Lời chúc năm mới 2027 rực rỡ, bình an, tài lộc... (để trống tên nếu muốn chúc chung)">
                     </div>
 
                     <details class="wg-groq-details" id="wgGroqSettings">
@@ -561,9 +602,13 @@
         buildModal();
         const targetSel = document.getElementById("wgTarget");
         if (target) targetSel.value = target;
-        // Gợi ý dịp theo nơi mở
+        // Gợi ý dịp & đối tượng mặc định theo nơi mở
         const occ = { birthday: "birthday", firework: "newyear", christmas: "christmas" }[targetSel.value];
         if (occ) document.getElementById("wgOccasion").value = occ;
+        const relSel = document.getElementById("wgRelation");
+        if (relSel && targetSel.value === "firework") {
+            relSel.value = "none";
+        }
         document.getElementById("wishGenModal").classList.remove("hidden");
         setTimeout(() => document.getElementById("wgName")?.focus(), 80);
     }

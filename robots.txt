@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thaivanhoa37.github.io/happy_bithday/sitemap.xml

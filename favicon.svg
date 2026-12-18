@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b103f"/>
+      <stop offset="55%" stop-color="#140c29"/>
+      <stop offset="100%" stop-color="#090b1a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4c2"/>
+      <stop offset="50%" stop-color="#f6c453"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.4"/>
+  <!-- Main 4-point celebration star -->
+  <path d="M32 11 L36.8 26.2 L52 31 L36.8 35.8 L32 51 L27.2 35.8 L12 31 L27.2 26.2 Z" fill="url(#gold)"/>
+  <!-- Accent mini sparkles -->
+  <path d="M47 13 L48.5 17.5 L53 19 L48.5 20.5 L47 25 L45.5 20.5 L41 19 L45.5 17.5 Z" fill="#fde68a"/>
+  <circle cx="17" cy="18" r="2.2" fill="url(#ribbon)"/>
+  <circle cx="48" cy="46" r="2" fill="#38bdf8"/>
+  <circle cx="16" cy="45" r="1.6" fill="#f472b6"/>
+</svg>

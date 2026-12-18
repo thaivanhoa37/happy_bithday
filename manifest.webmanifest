@@ -1,0 +1,23 @@
+{
+  "name": "Celebration Studio — Thiệp Sinh Nhật 3D, Pháo Hoa & Giáng Sinh",
+  "short_name": "Celebration Studio",
+  "description": "Tạo thiệp chúc mừng sinh nhật 3D, màn pháo hoa năm mới, thiệp Giáng sinh 3D mở 8 hộp quà, gợi ý lời chúc AI và khung mã QR lễ hội miễn phí.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b16",
+  "theme_color": "#090b16",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "HappyNewYeah/images/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
