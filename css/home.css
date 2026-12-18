@@ -731,6 +731,10 @@ body.finale-3d-active.is-dragging {
     opacity: 0.45;
 }
 
+.finale-orbit-hint.solo-hint {
+    bottom: 18px;
+}
+
 @media (max-width: 640px) {
     .orbit-wish-card {
         width: min(195px, 52vw);

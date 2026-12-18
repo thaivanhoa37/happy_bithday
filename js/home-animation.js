@@ -981,14 +981,23 @@
             });
         }
 
+        const urlQuery = new URLSearchParams(window.location.search);
+        const isSharedRecipientView = Boolean(urlQuery.get("id")) || urlQuery.get("view") === "1";
+
         if (hintEl) {
             hintEl.classList.remove("hidden", "faded");
+            hintEl.classList.toggle("solo-hint", isSharedRecipientView);
         }
 
-        // ===== LIVE EFFECT SWITCHER BAR =====
+        // ===== LIVE EFFECT SWITCHER BAR (only in local preview/editor, hidden on shared links) =====
         const switcherEl = document.getElementById("finaleEffectSwitcher");
         function renderSwitcher() {
             if (!switcherEl || !window.BIRTHDAY_FINALE_EFFECTS) return;
+            if (isSharedRecipientView) {
+                switcherEl.innerHTML = "";
+                switcherEl.classList.add("hidden");
+                return;
+            }
             switcherEl.innerHTML = "";
             Object.values(window.BIRTHDAY_FINALE_EFFECTS).forEach((eff) => {
                 const btn = document.createElement("button");
