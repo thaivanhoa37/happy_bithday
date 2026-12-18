@@ -192,16 +192,6 @@
             letterContent.textContent = d.secretLetter;
             letterBox.classList.remove("hidden");
         }
-
-        const wishesListEl = document.getElementById("cardWishesList");
-        if (wishesListEl) {
-            wishesListEl.innerHTML = "";
-            d.wishes.forEach((wish) => {
-                const li = document.createElement("li");
-                li.textContent = wish;
-                wishesListEl.appendChild(li);
-            });
-        }
     }
 
     // Load data deterministically via Promise (fixes Firebase race condition!)
