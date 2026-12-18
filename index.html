@@ -104,6 +104,15 @@
             <div class="birthday-layout">
                 <!-- Left Column: Editor Form -->
                 <form id="birthdayForm" class="studio-card" novalidate>
+                    <div id="bdayEditBanner" class="edit-mode-banner hidden" role="status">
+                        <div class="edit-mode-info">
+                            <span class="edit-mode-badge"><i class="fas fa-pen-to-square"></i> Đang sửa link cũ</span>
+                            <span id="bdayEditBannerText">Mọi thay đổi khi lưu sẽ cập nhật trực tiếp vào link đã gửi (không đổi URL).</span>
+                        </div>
+                        <button type="button" class="outline-btn edit-cancel-btn" data-cancel-edit="birthday">
+                            <i class="fas fa-plus"></i> Tạo link mới thay vì sửa
+                        </button>
+                    </div>
                     <!-- Block 1: Recipient Info -->
                     <div class="card-section">
                         <div class="section-heading">
@@ -483,6 +492,15 @@
         <section id="tab-firework" class="tab-panel" role="tabpanel">
             <div class="birthday-layout">
                 <div class="studio-card firework-card">
+                    <div id="fwEditBanner" class="edit-mode-banner hidden" role="status">
+                        <div class="edit-mode-info">
+                            <span class="edit-mode-badge"><i class="fas fa-pen-to-square"></i> Đang sửa link cũ</span>
+                            <span id="fwEditBannerText">Mọi thay đổi khi lưu sẽ cập nhật trực tiếp vào link pháo hoa cũ (không đổi URL).</span>
+                        </div>
+                        <button type="button" class="outline-btn edit-cancel-btn" data-cancel-edit="firework">
+                            <i class="fas fa-plus"></i> Tạo link mới thay vì sửa
+                        </button>
+                    </div>
                     <!-- Block 1: Title, Sky Theme & Shell Style -->
                     <div class="card-section">
                         <div class="section-heading">
@@ -887,6 +905,15 @@
         <section id="tab-christmas" class="tab-panel" role="tabpanel">
             <div class="birthday-layout">
                 <div class="studio-card christmas-card">
+                    <div id="xmasEditBanner" class="edit-mode-banner hidden" role="status">
+                        <div class="edit-mode-info">
+                            <span class="edit-mode-badge"><i class="fas fa-pen-to-square"></i> Đang sửa link cũ</span>
+                            <span id="xmasEditBannerText">Mọi thay đổi khi lưu sẽ cập nhật trực tiếp vào link thiệp Giáng Sinh cũ (không đổi URL).</span>
+                        </div>
+                        <button type="button" class="outline-btn edit-cancel-btn" data-cancel-edit="christmas">
+                            <i class="fas fa-plus"></i> Tạo link mới thay vì sửa
+                        </button>
+                    </div>
                     <!-- Block 1: Cover & Main Greeting -->
                     <div class="card-section">
                         <div class="section-heading">
@@ -1104,6 +1131,20 @@
                         <button type="button" class="ghost-danger-btn" id="btnClearHistory">
                             <i class="fas fa-trash"></i> Xóa lịch sử
                         </button>
+                    </div>
+
+                    <div class="edit-link-loader-box">
+                        <div class="edit-link-loader-label">
+                            <i class="fas fa-pen-to-square"></i>
+                            <span>Mở link cũ bất kỳ để chỉnh sửa (cập nhật trực tiếp không đổi URL):</span>
+                        </div>
+                        <div class="edit-link-loader-row">
+                            <input type="text" id="editExistingLinkInput" placeholder="Dán link cũ (home.html?id=..., christmas.html?id=..., HappyNewYeah/index.html?id=...) hoặc nhập mã ID">
+                            <button type="button" class="primary-cta-btn compact-btn edit-link-load-btn" id="btnLoadExistingLink">
+                                <i class="fas fa-cloud-arrow-down"></i>
+                                <span>Tải về để sửa</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="history-filters" id="historyFilters">

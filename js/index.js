@@ -41,6 +41,7 @@
     let selectedCoverStyle = "luxury";
     let uploadedCoverBgDataUrl = "";
     let musicMode = "default";
+    const editingLinkIds = { birthday: null, firework: null, christmas: null };
     let uploadedAvatarDataUrl = "";
     let lastCreatedFireworkUrl = null;
     let activeHistoryFilter = "all";
@@ -2011,11 +2012,10 @@
         if (!data) return;
 
         const submitBtn = document.getElementById("btnSubmitBirthday");
-        const originalHtml = submitBtn.innerHTML;
+        const isUpdating = Boolean(editingLinkIds.birthday);
+        const shortId = editingLinkIds.birthday || generateShortId();
         submitBtn.disabled = true;
-        submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Đang lưu lên đám mây...</span>`;
-
-        const shortId = generateShortId();
+        submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>${isUpdating ? "Đang cập nhật link cũ..." : "Đang lưu lên đám mây..."}</span>`;
 
         try {
             if (!window.db) {
@@ -2035,20 +2035,26 @@
             });
 
             renderShareResult("result", {
-                title: "Trang sinh nhật đã sẵn sàng!",
+                title: isUpdating ? "Đã cập nhật nội dung vào link cũ!" : "Trang sinh nhật đã sẵn sàng!",
                 shortId,
                 summary: `Dành tặng ${data.name} (${data.age} tuổi) • ${data.wishes.length} lời chúc`,
                 url: shareUrl,
                 isFirework: false
             });
 
-            showToast("Đã tạo trang sinh nhật thành công! 🎉", "success");
+            showToast(
+                isUpdating
+                    ? `Đã cập nhật trực tiếp link sinh nhật (ID: ${shortId})! Link cũ giữ nguyên ✨`
+                    : "Đã tạo trang sinh nhật thành công! 🎉",
+                "success",
+                3800
+            );
         } catch (err) {
             console.error("[Birthday] Save failed:", err);
             showToast("Lỗi khi lưu lên Firebase! Kiểm tra kết nối mạng và thử lại.", "error", 4500);
         } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = originalHtml;
+            syncEditLinkUI("birthday");
         }
     }
 
@@ -2444,11 +2450,10 @@
         }
 
         const btn = document.getElementById("btnSaveFirework");
-        const origHtml = btn.innerHTML;
+        const isUpdating = Boolean(editingLinkIds.firework);
+        const shortId = editingLinkIds.firework || generateShortId();
         btn.disabled = true;
-        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Đang lưu cài đặt pháo hoa...</span>`;
-
-        const shortId = generateShortId();
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>${isUpdating ? "Đang cập nhật link pháo hoa cũ..." : "Đang lưu cài đặt pháo hoa..."}</span>`;
         const data = {
             title: title || null,
             wishes: filteredWishes,
@@ -2500,20 +2505,26 @@
             });
 
             renderShareResult("firework-result", {
-                title: "Trang pháo hoa đã được lưu!",
+                title: isUpdating ? "Đã cập nhật nội dung vào link pháo hoa cũ!" : "Trang pháo hoa đã được lưu!",
                 shortId,
                 summary,
                 url: shareUrl,
                 isFirework: true
             });
 
-            showToast("Đã tạo trang pháo hoa thành công! 🎆", "success");
+            showToast(
+                isUpdating
+                    ? `Đã cập nhật trực tiếp link pháo hoa (ID: ${shortId})! Link cũ giữ nguyên 🎆`
+                    : "Đã tạo trang pháo hoa thành công! 🎆",
+                "success",
+                3800
+            );
         } catch (err) {
             console.error("[Firework] Save failed:", err);
             showToast("Lỗi lưu lên Firebase! Vui lòng kiểm tra kết nối và thử lại.", "error", 4500);
         } finally {
             btn.disabled = false;
-            btn.innerHTML = origHtml;
+            syncEditLinkUI("firework");
         }
     }
 
@@ -2524,6 +2535,10 @@
     }
 
     function addHistoryEntry(entry) {
+        const existingIdx = historyItems.findIndex((x) => x.id === entry.id && x.type === entry.type);
+        if (existingIdx !== -1) {
+            historyItems.splice(existingIdx, 1);
+        }
         historyItems.unshift(entry);
         if (historyItems.length > 40) historyItems = historyItems.slice(0, 40);
         try {
@@ -2536,6 +2551,118 @@
             } catch (__) { }
         }
         updateHistoryBadge();
+    }
+
+    function syncEditLinkUI(type) {
+        const map = {
+            birthday: {
+                banner: "bdayEditBanner",
+                text: "bdayEditBannerText",
+                btn: "btnSubmitBirthday",
+                createHtml: '<i class="fas fa-sparkles"></i><span>Tạo Trang &amp; Lấy Link Chia Sẻ</span>',
+                updateHtml: '<i class="fas fa-floppy-disk"></i><span>Lưu Cập Nhật Vào Link Sinh Nhật Cũ</span>'
+            },
+            firework: {
+                banner: "fwEditBanner",
+                text: "fwEditBannerText",
+                btn: "btnSaveFirework",
+                createHtml: '<i class="fas fa-fire-flame-curved"></i><span>Lưu &amp; Tạo Link Pháo Hoa</span>',
+                updateHtml: '<i class="fas fa-floppy-disk"></i><span>Lưu Cập Nhật Vào Link Pháo Hoa Cũ</span>'
+            },
+            christmas: {
+                banner: "xmasEditBanner",
+                text: "xmasEditBannerText",
+                btn: "btnSaveChristmas",
+                createHtml: '<i class="fas fa-gift"></i><span>Lưu &amp; Tạo Link Thiệp Giáng Sinh</span>',
+                updateHtml: '<i class="fas fa-floppy-disk"></i><span>Lưu Cập Nhật Vào Link Giáng Sinh Cũ</span>'
+            }
+        };
+        const cfg = map[type];
+        if (!cfg) return;
+        const id = editingLinkIds[type];
+        const bannerEl = document.getElementById(cfg.banner);
+        const textEl = document.getElementById(cfg.text);
+        const btnEl = document.getElementById(cfg.btn);
+        if (bannerEl) bannerEl.classList.toggle("hidden", !id);
+        if (textEl && id) {
+            textEl.innerHTML = `Đang sửa trực tiếp link <strong>ID: ${escapeHtml(id)}</strong> — bấm lưu sẽ cập nhật nội dung mới mà <strong>không đổi URL đã gửi</strong>.`;
+        }
+        if (btnEl) {
+            btnEl.innerHTML = id ? cfg.updateHtml : cfg.createHtml;
+        }
+    }
+
+    function setEditLinkMode(type, id) {
+        if (!Object.prototype.hasOwnProperty.call(editingLinkIds, type)) return;
+        editingLinkIds[type] = id || null;
+        syncEditLinkUI(type);
+    }
+
+    async function fetchFirebaseRecord(type, shortId) {
+        if (!window.db || !shortId) return null;
+        const branch = type === "birthday" ? "birthdays" : type === "firework" ? "fireworks" : "christmas";
+        try {
+            const snap = await Promise.race([
+                window.db.ref(`${branch}/${shortId}`).once("value"),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4500))
+            ]);
+            return snap.val();
+        } catch (_) {
+            return null;
+        }
+    }
+
+    async function loadExistingLinkByUrlOrId(rawInput) {
+        const raw = String(rawInput || "").trim();
+        if (!raw) {
+            showToast("Hãy dán đường link cũ hoặc mã ID cần sửa!", "warning");
+            return;
+        }
+        let id = "";
+        let detectedType = null;
+        const idMatch = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (idMatch) {
+            id = idMatch[1];
+            if (/home\.html/i.test(raw)) detectedType = "birthday";
+            else if (/HappyNewYeah/i.test(raw)) detectedType = "firework";
+            else if (/christmas\.html/i.test(raw)) detectedType = "christmas";
+        } else if (/^[a-zA-Z0-9_-]{4,24}$/.test(raw)) {
+            id = raw;
+        } else {
+            showToast("Không nhận diện được mã ID trong link này! (Link cần có ?id=...)", "warning", 3800);
+            return;
+        }
+
+        const btn = document.getElementById("btnLoadExistingLink");
+        const origHtml = btn ? btn.innerHTML : "";
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Đang tải...</span>';
+        }
+
+        try {
+            const order = detectedType ? [detectedType] : ["birthday", "firework", "christmas"];
+            let foundType = null;
+            let foundData = null;
+            for (const t of order) {
+                const rec = await fetchFirebaseRecord(t, id);
+                if (rec) {
+                    foundType = t;
+                    foundData = rec;
+                    break;
+                }
+            }
+            if (!foundType || !foundData) {
+                showToast(`Không tìm thấy trang nào có mã ID "${id}" trên Firebase!`, "error", 4000);
+                return;
+            }
+            await loadHistoryIntoEditor({ id, type: foundType, payload: foundData }, true);
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
     }
 
     function renderHistory() {
@@ -2595,8 +2722,8 @@
                     <button type="button" class="share-btn share-btn-accent" data-act="qr" title="Tạo mã QR kèm khung lễ hội">
                         <i class="fas fa-qrcode"></i> QR Khung
                     </button>
-                    <button type="button" class="share-btn" data-act="load" title="Nạp lại vào trình chỉnh sửa">
-                        <i class="fas fa-pen-to-square"></i> Sửa lại
+                    <button type="button" class="share-btn" data-act="load" title="Mở để chỉnh sửa & cập nhật trực tiếp vào link này">
+                        <i class="fas fa-pen-to-square"></i> Sửa link này
                     </button>
                     <button type="button" class="row-icon-btn danger" data-act="delete" title="Xóa khỏi lịch sử">
                         <i class="fas fa-trash"></i>
@@ -2621,13 +2748,18 @@
         });
     }
 
-    function loadHistoryIntoEditor(item) {
-        if (!item.payload) {
-            showToast("Mục này không có dữ liệu chi tiết để nạp lại.", "warning");
+    async function loadHistoryIntoEditor(item, alreadyFetched = false) {
+        let d = item.payload || null;
+        if (!alreadyFetched && item.id && window.db) {
+            showToast(`Đang tải dữ liệu mới nhất của link (ID: ${item.id})...`, "info", 1600);
+            const liveData = await fetchFirebaseRecord(item.type, item.id);
+            if (liveData) d = liveData;
+        }
+        if (!d) {
+            showToast("Không tìm thấy dữ liệu chi tiết để nạp lại chỉnh sửa.", "warning");
             return;
         }
         if (item.type === "birthday") {
-            const d = item.payload;
             document.getElementById("name").value = d.name || "";
             document.getElementById("age").value = d.age || "";
             document.getElementById("date").value = d.date || "";
@@ -2662,6 +2794,7 @@
                 musicMode = "default";
             }
             wishes = Array.isArray(d.wishes) ? [...d.wishes] : [];
+            setEditLinkMode("birthday", item.id || null);
             saveBirthdayDraft();
             renderThemeSelector();
             renderFinaleEffectSelector();
@@ -2669,9 +2802,9 @@
             updateMusicUI();
             renderWishes();
             switchTab("birthday");
-            showToast(`Đã nạp dữ liệu "${d.name}" vào trình chỉnh sửa!`, "success");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast(`Đang sửa trực tiếp link "${d.name || item.id}" — bấm Lưu để cập nhật! ✏️`, "success", 3600);
         } else if (item.type === "firework") {
-            const d = item.payload;
             document.getElementById("fireworkTitle").value = d.title || "";
             localStorage.setItem(KEYS.fwTitle, d.title || "");
             fireworkWishes = Array.isArray(d.wishes) ? [...d.wishes] : [];
@@ -2688,6 +2821,7 @@
                 musicUrl: d.musicUrl || "",
                 musicStartSeconds: Number(d.musicStartSeconds) || 0
             };
+            setEditLinkMode("firework", item.id || null);
             saveFwConfig();
             localStorage.setItem(KEYS.fwWishes, JSON.stringify(fireworkWishes));
             saveFwImagesDraft();
@@ -2700,9 +2834,9 @@
             renderFireworkImages();
             renderFireworkVideos();
             switchTab("firework");
-            showToast("Đã nạp dữ liệu pháo hoa vào trình chỉnh sửa!", "success");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast(`Đang sửa trực tiếp link pháo hoa (ID: ${item.id}) — bấm Lưu để cập nhật! ✏️`, "success", 3600);
         } else if (item.type === "christmas") {
-            const d = item.payload;
             const base = JSON.parse(JSON.stringify(DEFAULT_XMAS_DATA));
             if (d.cover) Object.assign(base.cover, d.cover);
             if (d.greeting) Object.assign(base.greeting, d.greeting);
@@ -2711,12 +2845,14 @@
                 base.gifts = base.gifts.map((def, i) => Object.assign({}, def, d.gifts[i] || {}));
             }
             xmasData = base;
+            setEditLinkMode("christmas", item.id || null);
             saveXmasDraft();
             syncXmasInputs();
             renderXmasGiftsEditor();
             updateChristmasLivePreview();
             switchTab("christmas");
-            showToast("Đã nạp dữ liệu thiệp Giáng sinh vào trình chỉnh sửa!", "success");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast(`Đang sửa trực tiếp link Giáng Sinh (ID: ${item.id}) — bấm Lưu để cập nhật! ✏️`, "success", 3600);
         }
     }
 
@@ -2917,11 +3053,10 @@
 
     async function saveChristmasCard() {
         const btn = document.getElementById("btnSaveChristmas");
-        const origHtml = btn.innerHTML;
+        const isUpdating = Boolean(editingLinkIds.christmas);
+        const shortId = editingLinkIds.christmas || generateShortId();
         btn.disabled = true;
-        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Đang lưu thiệp Giáng Sinh...</span>`;
-
-        const shortId = generateShortId();
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>${isUpdating ? "Đang cập nhật link Giáng Sinh cũ..." : "Đang lưu thiệp Giáng Sinh..."}</span>`;
         const payload = {
             cover: {
                 badge: (xmasData.cover.badge || "").trim() || DEFAULT_XMAS_DATA.cover.badge,
@@ -2984,14 +3119,20 @@
             });
 
             renderShareResult("christmas-result", {
-                title: "Thiệp Giáng Sinh 3D đã sẵn sàng!",
+                title: isUpdating ? "Đã cập nhật nội dung vào link Giáng Sinh cũ!" : "Thiệp Giáng Sinh 3D đã sẵn sàng!",
                 shortId,
                 summary,
                 url: shareUrl,
                 isFirework: false
             });
 
-            showToast("Đã tạo link thiệp Giáng Sinh 3D thành công! 🎄", "success");
+            showToast(
+                isUpdating
+                    ? `Đã cập nhật trực tiếp link Giáng Sinh (ID: ${shortId})! Link cũ giữ nguyên 🎄`
+                    : "Đã tạo link thiệp Giáng Sinh 3D thành công! 🎄",
+                "success",
+                3800
+            );
         } catch (err) {
             console.error("[Christmas] Save failed:", err);
             const errText = `${err?.code || ""} ${err?.message || ""}`;
@@ -3035,7 +3176,7 @@
             }
         } finally {
             btn.disabled = false;
-            btn.innerHTML = origHtml;
+            syncEditLinkUI("christmas");
         }
     }
 
@@ -4206,6 +4347,7 @@
             selectedFinaleEffect = "heart";
             selectedCoverStyle = "luxury";
             uploadedCoverBgDataUrl = "";
+            setEditLinkMode("birthday", null);
             updateCoverBgUploadUI();
             musicMode = "default";
             wishes = [];
@@ -4222,6 +4364,26 @@
             const data = collectBirthdayData(false);
             localStorage.setItem("birthday_test", JSON.stringify(data));
             window.open(buildRelativeUrl("home.html?preview=local"), "_blank", "noopener");
+        });
+
+        // Cancel Edit Mode buttons & Load Existing Link by URL/ID
+        document.querySelectorAll("[data-cancel-edit]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const type = btn.dataset.cancelEdit;
+                setEditLinkMode(type, null);
+                showToast("Đã chuyển về chế độ tạo link mới!", "info");
+            });
+        });
+
+        const existingLinkInput = document.getElementById("editExistingLinkInput");
+        document.getElementById("btnLoadExistingLink")?.addEventListener("click", () => {
+            loadExistingLinkByUrlOrId(existingLinkInput?.value || "");
+        });
+        existingLinkInput?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                loadExistingLinkByUrlOrId(existingLinkInput.value);
+            }
         });
 
         document.getElementById("btnAttachLastFirework").addEventListener("click", () => {
