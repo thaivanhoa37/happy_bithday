@@ -6,6 +6,10 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
     <title>Chúc Mừng Sinh Nhật 3D ✨ — Món Quà Đặc Biệt Dành Riêng Cho Bạn</title>
     <meta name="description" content="Mở thiệp chúc mừng sinh nhật 3D tương tác xoay 360° với hiệu ứng hạt phát sáng, thổi nến ước nguyện, thư bí mật, nhạc nền và 7 hiệu ứng 3D tuyệt đẹp.">
     <meta name="robots" content="index, follow">
@@ -42,8 +46,12 @@
         <div class="rotate-content">
             <div class="rotate-icon">📱</div>
             <div class="rotate-arrow">↻</div>
-            <h3>Xoay ngang để trải nghiệm đã mắt hơn!</h3>
-            <p>Hiệu ứng chữ hạt & trái tim sẽ hiển thị rộng và đẹp nhất ở màn hình ngang.</p>
+            <h3>Xoay ngang &amp; Toàn màn hình!</h3>
+            <p>Chạm nút bên dưới để tự động xoay ngang và phóng to toàn màn hình cho trải nghiệm 3D đẹp nhất.</p>
+            <button type="button" class="rotate-fullscreen-btn" id="autoRotateFullscreenBtn">
+                <i class="fas fa-expand"></i>
+                <span>Xoay ngang &amp; Toàn màn hình</span>
+            </button>
             <button type="button" class="rotate-dismiss-btn" id="dismissRotateBtn">
                 Vẫn xem màn hình dọc
             </button>

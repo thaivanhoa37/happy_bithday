@@ -23,7 +23,11 @@ html,
 body {
     width: 100%;
     height: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
     overflow: hidden;
+    position: fixed;
+    inset: 0;
     background: var(--theme-bg);
     background-size: 300% 300%;
     animation: gradientAnimation 16s ease infinite;
@@ -1196,7 +1200,37 @@ body.finale-3d-active.is-dragging {
 .rotate-content {
     text-align: center;
     color: #fff;
-    max-width: 320px;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.rotate-fullscreen-btn {
+    appearance: none;
+    width: 100%;
+    margin-top: 8px;
+    border: none;
+    border-radius: 16px;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, var(--theme-accent), var(--theme-accent-2));
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    cursor: pointer;
+    box-shadow: 0 12px 32px var(--theme-glow);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.rotate-fullscreen-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
 }
 
 .rotate-icon {

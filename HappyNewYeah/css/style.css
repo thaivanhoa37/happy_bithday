@@ -29,7 +29,11 @@ Enhanced Scenic Sky, Interactive Dock, Live Composer & Countdown UI
 html,
 body {
 	height: 100%;
+	height: 100dvh;
+	min-height: 100dvh;
 	width: 100%;
+	position: fixed;
+	inset: 0;
 }
 
 html {
@@ -1083,3 +1087,96 @@ body {
 /* Tự bật khi FPS thấp */
 .fw-perf-lite .sky-stars,
 .fw-perf-lite .sky-aurora { animation: none !important; }
+
+/* ===== MOBILE PORTRAIT AUTO-ROTATE & FULLSCREEN OVERLAY ===== */
+.fw-rotate-overlay {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	justify-content: center;
+	align-items: center;
+	padding: 24px;
+	background: linear-gradient(135deg, #050816 0%, #111838 55%, #1d1035 100%);
+}
+
+.fw-rotate-overlay.dismissed {
+	display: none !important;
+}
+
+.fw-rotate-content {
+	text-align: center;
+	color: #fff;
+	max-width: 340px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+}
+
+.fw-rotate-icon {
+	font-size: 60px;
+	line-height: 1;
+	animation: fwRotatePhone 2.2s ease-in-out infinite;
+}
+
+.fw-rotate-arrow {
+	font-size: 28px;
+	color: #fbbf24;
+	line-height: 1;
+}
+
+@keyframes fwRotatePhone {
+	0%, 100% { transform: rotate(0deg); }
+	50% { transform: rotate(-90deg); }
+}
+
+.fw-rotate-content h3 {
+	font-size: 1.2rem;
+	font-weight: 700;
+	margin: 4px 0 0;
+}
+
+.fw-rotate-content p {
+	font-size: 0.88rem;
+	color: rgba(226, 232, 240, 0.8);
+	line-height: 1.5;
+}
+
+.fw-rotate-fs-btn {
+	appearance: none;
+	width: 100%;
+	margin-top: 8px;
+	border: none;
+	border-radius: 16px;
+	padding: 14px 20px;
+	background: linear-gradient(135deg, #f97316, #ec4899);
+	color: #fff;
+	font-family: inherit;
+	font-size: 0.95rem;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	cursor: pointer;
+	box-shadow: 0 12px 30px rgba(249, 115, 22, 0.38);
+}
+
+.fw-rotate-dismiss-btn {
+	appearance: none;
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	color: rgba(255, 255, 255, 0.82);
+	padding: 9px 18px;
+	border-radius: 999px;
+	font-family: inherit;
+	font-size: 0.82rem;
+	cursor: pointer;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+	.fw-rotate-overlay:not(.dismissed) {
+		display: flex;
+	}
+}

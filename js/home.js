@@ -264,14 +264,79 @@
 
     // ===== INTERACTIVE CONTROLS & MODALS =====
     document.addEventListener("DOMContentLoaded", () => {
-        // Portrait rotate dismiss
+        // Portrait rotate overlay -> Auto Fullscreen + Landscape Orientation Lock
         const dismissRotateBtn = document.getElementById("dismissRotateBtn");
+        const autoRotateFsBtn = document.getElementById("autoRotateFullscreenBtn");
         const rotateOverlay = document.getElementById("rotateOverlay");
+
+        function triggerCanvasReflow() {
+            window.scrollTo(0, 1);
+            window.dispatchEvent(new Event("resize"));
+            setTimeout(() => window.dispatchEvent(new Event("resize")), 180);
+            setTimeout(() => window.dispatchEvent(new Event("resize")), 480);
+        }
+
+        async function enterFullscreenLandscape(lockLandscape = true) {
+            const elem = document.documentElement;
+            let enteredFs = isFullscreen();
+            if (!enteredFs) {
+                const req = elem.requestFullscreen || elem.webkitRequestFullscreen || elem.msRequestFullscreen;
+                if (req) {
+                    try {
+                        await req.call(elem, { navigationUI: "hide" });
+                        enteredFs = true;
+                    } catch (_) {
+                        try {
+                            await req.call(elem);
+                            enteredFs = true;
+                        } catch (__) {}
+                    }
+                }
+            }
+            if (lockLandscape && screen.orientation && typeof screen.orientation.lock === "function") {
+                try {
+                    await screen.orientation.lock("landscape");
+                } catch (_) {}
+            }
+            triggerCanvasReflow();
+            return enteredFs;
+        }
+
+        if (autoRotateFsBtn && rotateOverlay) {
+            autoRotateFsBtn.addEventListener("click", async () => {
+                rotateOverlay.classList.add("dismissed");
+                const ok = await enterFullscreenLandscape(true);
+                if (!ok) {
+                    window.showHomeToast(
+                        "Nếu dùng iPhone Safari, hãy xoay ngang máy hoặc chọn Chia sẻ → Thêm vào MH chính để ẩn thanh địa chỉ nhé!",
+                        4200
+                    );
+                }
+            });
+        }
+
         if (dismissRotateBtn && rotateOverlay) {
             dismissRotateBtn.addEventListener("click", () => {
                 rotateOverlay.classList.add("dismissed");
+                triggerCanvasReflow();
             });
         }
+
+        // Also request fullscreen on mobile when clicking "Mở Quà Ngay" so address bar hides cleanly
+        const isTouchMobile = window.matchMedia?.("(pointer: coarse)").matches || window.innerWidth <= 920;
+        if (isTouchMobile) {
+            document.getElementById("openGiftBtn")?.addEventListener("click", () => {
+                if (!isFullscreen()) {
+                    enterFullscreenLandscape(false);
+                }
+            });
+        }
+
+        // Keep canvases perfectly full-screen when device rotates or browser bars collapse
+        window.addEventListener("orientationchange", triggerCanvasReflow);
+        window.visualViewport?.addEventListener("resize", () => {
+            window.dispatchEvent(new Event("resize"));
+        });
 
         // Birthday Card Modal open/close
         const cardModal = document.getElementById("birthdayCardModal");
@@ -342,16 +407,17 @@
                 ? `<i class="fas fa-compress"></i>`
                 : `<i class="fas fa-expand"></i>`;
         }
-        fsBtn?.addEventListener("click", () => {
-            const elem = document.documentElement;
+        fsBtn?.addEventListener("click", async () => {
             if (isFullscreen()) {
-                (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+                try {
+                    await (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+                    screen.orientation?.unlock?.();
+                } catch (_) {}
+                triggerCanvasReflow();
             } else {
-                const req = elem.requestFullscreen || elem.webkitRequestFullscreen;
-                if (req) {
-                    Promise.resolve(req.call(elem)).catch(() => {
-                        window.showHomeToast("Trình duyệt không hỗ trợ toàn màn hình.");
-                    });
+                const ok = await enterFullscreenLandscape(isTouchMobile);
+                if (!ok) {
+                    window.showHomeToast("Trình duyệt không hỗ trợ toàn màn hình trực tiếp (iPhone Safari hãy Thêm vào MH chính).", 3600);
                 }
             }
         });

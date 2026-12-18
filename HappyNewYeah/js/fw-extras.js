@@ -454,4 +454,70 @@
 		requestAnimationFrame(perfTick);
 	}
 	requestAnimationFrame(perfTick);
+
+	// ---- Mobile Auto-Rotate & True Fullscreen Controller --------------------
+	function triggerFwReflow() {
+		window.scrollTo(0, 1);
+		if (typeof handleResize === "function") handleResize();
+		window.dispatchEvent(new Event("resize"));
+		setTimeout(() => {
+			if (typeof handleResize === "function") handleResize();
+			window.dispatchEvent(new Event("resize"));
+		}, 180);
+		setTimeout(() => {
+			if (typeof handleResize === "function") handleResize();
+			window.dispatchEvent(new Event("resize"));
+		}, 480);
+	}
+
+	async function enterFwFullscreenLandscape(lockLandscape = true) {
+		const elem = document.documentElement;
+		let entered = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+		if (!entered) {
+			const req = elem.requestFullscreen || elem.webkitRequestFullscreen || elem.msRequestFullscreen;
+			if (req) {
+				try {
+					await req.call(elem, { navigationUI: "hide" });
+					entered = true;
+				} catch (_) {
+					try {
+						await req.call(elem);
+						entered = true;
+					} catch (__) {}
+				}
+			}
+		}
+		if (lockLandscape && screen.orientation && typeof screen.orientation.lock === "function") {
+			try {
+				await screen.orientation.lock("landscape");
+			} catch (_) {}
+		}
+		triggerFwReflow();
+		return entered;
+	}
+
+	const fwRotateOverlay = document.getElementById("fwRotateOverlay");
+	const fwAutoRotateFsBtn = document.getElementById("fwAutoRotateFsBtn");
+	const fwDismissRotateBtn = document.getElementById("fwDismissRotateBtn");
+
+	fwAutoRotateFsBtn?.addEventListener("click", async () => {
+		fwRotateOverlay?.classList.add("dismissed");
+		const ok = await enterFwFullscreenLandscape(true);
+		if (!ok && typeof showFwToast === "function") {
+			showFwToast(
+				"Nếu dùng iPhone Safari, hãy xoay ngang máy hoặc chọn Chia sẻ → Thêm vào MH chính để ẩn thanh địa chỉ nhé!",
+				4200
+			);
+		}
+	});
+
+	fwDismissRotateBtn?.addEventListener("click", () => {
+		fwRotateOverlay?.classList.add("dismissed");
+		triggerFwReflow();
+	});
+
+	window.addEventListener("orientationchange", triggerFwReflow);
+	window.visualViewport?.addEventListener("resize", () => {
+		if (typeof handleResize === "function") handleResize();
+	});
 })();

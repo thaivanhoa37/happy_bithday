@@ -6,6 +6,10 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
     <title>Thiệp Giáng Sinh 3D Tương Tác 360° — Merry Christmas ✨</title>
     <meta name="description"
         content="Thiệp chúc mừng Giáng sinh 3D tương tác xoay 360 độ với cây thông Noel 3D, đèn nhấp nháy lung linh, nhạc hộp Giáng sinh và 8 hộp quà xung quanh mở ảnh kỷ niệm.">
@@ -1985,10 +1989,123 @@
                 padding: 18px;
             }
         }
+
+        /* ===== MOBILE PORTRAIT AUTO-ROTATE & FULLSCREEN OVERLAY ===== */
+        .xmas-rotate-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 50% 20%, rgba(165, 22, 42, 0.35), transparent 55%),
+                linear-gradient(155deg, #160c0e 0%, #0d090a 55%, #091711 100%);
+        }
+
+        .xmas-rotate-overlay.dismissed {
+            display: none !important;
+        }
+
+        .xmas-rotate-content {
+            text-align: center;
+            color: var(--cream-text);
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .xmas-rotate-icon {
+            font-size: 60px;
+            line-height: 1;
+            animation: xmasRotatePhone 2.2s ease-in-out infinite;
+        }
+
+        .xmas-rotate-arrow {
+            font-size: 28px;
+            color: var(--gold-bright);
+            line-height: 1;
+        }
+
+        @keyframes xmasRotatePhone {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-90deg); }
+        }
+
+        .xmas-rotate-content h3 {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.55rem;
+            color: var(--gold-bright);
+            margin: 2px 0 0;
+        }
+
+        .xmas-rotate-content p {
+            font-size: 0.86rem;
+            color: rgba(248, 236, 214, 0.8);
+            line-height: 1.5;
+        }
+
+        .xmas-rotate-fs-btn {
+            appearance: none;
+            width: 100%;
+            margin-top: 8px;
+            border: 1.5px solid rgba(255, 236, 178, 0.82);
+            border-radius: 999px;
+            padding: 13px 20px;
+            background: linear-gradient(135deg, #b91c2e 0%, #8f1422 48%, #c98b2c 100%);
+            color: #fff8e7;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(155, 22, 38, 0.45);
+        }
+
+        .xmas-rotate-dismiss-btn {
+            appearance: none;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(250, 216, 134, 0.28);
+            color: rgba(255, 244, 224, 0.85);
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) and (orientation: portrait) {
+            .xmas-rotate-overlay:not(.dismissed) {
+                display: flex;
+            }
+        }
     </style>
 </head>
 
 <body>
+    <!-- Mobile Portrait Auto-Rotate & Fullscreen Prompt -->
+    <div class="xmas-rotate-overlay" id="xmasRotateOverlay">
+        <div class="xmas-rotate-content">
+            <div class="xmas-rotate-icon">📱</div>
+            <div class="xmas-rotate-arrow">↻</div>
+            <h3>Xoay ngang &amp; Toàn màn hình!</h3>
+            <p>Chạm nút bên dưới để tự động xoay ngang và phóng to toàn màn hình ngắm cây thông Noel 3D &amp; mở 8 hộp quà.</p>
+            <button type="button" class="xmas-rotate-fs-btn" id="xmasAutoRotateFsBtn">
+                <i class="fas fa-expand"></i>
+                <span>Xoay ngang &amp; Toàn màn hình</span>
+            </button>
+            <button type="button" class="xmas-rotate-dismiss-btn" id="xmasDismissRotateBtn">
+                Vẫn xem màn hình dọc
+            </button>
+        </div>
+    </div>
+
     <!-- Warm Cozy Studio Backdrop -->
     <div class="parlor-backdrop" aria-hidden="true"></div>
     <div class="bokeh-layer" aria-hidden="true">
@@ -2089,6 +2206,9 @@
                 title="Tùy chỉnh lời chúc & tải ảnh quà từ máy">
                 <i class="fas fa-wand-magic-sparkles"></i>
                 <span class="hud-hide-xs">Tùy chỉnh</span>
+            </button>
+            <button type="button" class="hud-pill" id="btnXmasFullscreen" title="Bật / Tắt toàn màn hình">
+                <i class="fas fa-expand"></i>
             </button>
             <a href="index.html" class="hud-pill" id="btnGoStudio" title="Quay về Celebration Studio">
                 <i class="fas fa-house"></i>
@@ -4879,9 +4999,104 @@
                     openChristmasCard();
                 });
 
+                // Mobile Auto-Rotate & True Fullscreen Controller
+                const xmasRotateOverlay = document.getElementById("xmasRotateOverlay");
+                const xmasAutoRotateFsBtn = document.getElementById("xmasAutoRotateFsBtn");
+                const xmasDismissRotateBtn = document.getElementById("xmasDismissRotateBtn");
+                const xmasFsBtn = document.getElementById("btnXmasFullscreen");
+                const isXmasTouchMobile = window.matchMedia?.("(pointer: coarse)").matches || window.innerWidth <= 920;
+
+                function isXmasFullscreen() {
+                    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+                }
+
+                function syncXmasFsIcon() {
+                    if (!xmasFsBtn) return;
+                    xmasFsBtn.innerHTML = isXmasFullscreen()
+                        ? '<i class="fas fa-compress"></i>'
+                        : '<i class="fas fa-expand"></i>';
+                }
+
+                function triggerXmasReflow() {
+                    window.scrollTo(0, 1);
+                    ChristmasScene3D.handleResize();
+                    setTimeout(() => ChristmasScene3D.handleResize(), 180);
+                    setTimeout(() => ChristmasScene3D.handleResize(), 480);
+                }
+
+                async function enterXmasFullscreenLandscape(lockLandscape = true) {
+                    const elem = document.documentElement;
+                    let entered = isXmasFullscreen();
+                    if (!entered) {
+                        const req = elem.requestFullscreen || elem.webkitRequestFullscreen || elem.msRequestFullscreen;
+                        if (req) {
+                            try {
+                                await req.call(elem, { navigationUI: "hide" });
+                                entered = true;
+                            } catch (_) {
+                                try {
+                                    await req.call(elem);
+                                    entered = true;
+                                } catch (__) {}
+                            }
+                        }
+                    }
+                    if (lockLandscape && screen.orientation && typeof screen.orientation.lock === "function") {
+                        try {
+                            await screen.orientation.lock("landscape");
+                        } catch (_) {}
+                    }
+                    syncXmasFsIcon();
+                    triggerXmasReflow();
+                    return entered;
+                }
+
+                xmasAutoRotateFsBtn?.addEventListener("click", async () => {
+                    xmasRotateOverlay?.classList.add("dismissed");
+                    const ok = await enterXmasFullscreenLandscape(true);
+                    if (!ok) {
+                        showToast("Nếu dùng iPhone Safari, hãy xoay ngang máy hoặc chọn Chia sẻ → Thêm vào MH chính để ẩn thanh địa chỉ nhé!");
+                    }
+                });
+
+                xmasDismissRotateBtn?.addEventListener("click", () => {
+                    xmasRotateOverlay?.classList.add("dismissed");
+                    triggerXmasReflow();
+                });
+
+                xmasFsBtn?.addEventListener("click", async () => {
+                    if (isXmasFullscreen()) {
+                        try {
+                            await (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+                            screen.orientation?.unlock?.();
+                        } catch (_) {}
+                        syncXmasFsIcon();
+                        triggerXmasReflow();
+                    } else {
+                        const ok = await enterXmasFullscreenLandscape(isXmasTouchMobile);
+                        if (!ok) {
+                            showToast("Trình duyệt không hỗ trợ toàn màn hình trực tiếp (iPhone Safari hãy Thêm vào MH chính).");
+                        }
+                    }
+                });
+
+                document.addEventListener("fullscreenchange", () => {
+                    syncXmasFsIcon();
+                    triggerXmasReflow();
+                });
+                document.addEventListener("webkitfullscreenchange", () => {
+                    syncXmasFsIcon();
+                    triggerXmasReflow();
+                });
+                window.addEventListener("orientationchange", triggerXmasReflow);
+                window.visualViewport?.addEventListener("resize", () => ChristmasScene3D.handleResize());
+
                 document.getElementById("btnCloseCard").addEventListener("click", closeChristmasCard);
                 document.getElementById("btnEnter3DGifts")?.addEventListener("click", () => {
                     setInsideViewMode("tree-3d");
+                    if (isXmasTouchMobile && !isXmasFullscreen()) {
+                        enterXmasFullscreenLandscape(false);
+                    }
                     showToast("Kéo xoay 360° & chạm vào từng hộp quà quanh gốc cây nhé! 🎄");
                 });
                 document.getElementById("btnBackToGreeting")?.addEventListener("click", () => {
