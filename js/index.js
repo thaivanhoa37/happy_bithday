@@ -38,6 +38,8 @@
 
     let selectedTheme = "rose";
     let selectedFinaleEffect = "heart";
+    let selectedCoverStyle = "luxury";
+    let uploadedCoverBgDataUrl = "";
     let musicMode = "default";
     let uploadedAvatarDataUrl = "";
     let lastCreatedFireworkUrl = null;
@@ -473,9 +475,8 @@
 
             const meta = document.createElement("div");
             meta.className = "lib-wish-card-meta";
-            meta.innerHTML = `<span>${escapeHtml(catLabel)}</span><span class="lib-wish-status">${
-                already ? "✓ Đã có" : selected ? "✓ Đã chọn" : "+ Chọn"
-            }</span>`;
+            meta.innerHTML = `<span>${escapeHtml(catLabel)}</span><span class="lib-wish-status">${already ? "✓ Đã có" : selected ? "✓ Đã chọn" : "+ Chọn"
+                }</span>`;
 
             card.append(body, meta);
 
@@ -733,6 +734,61 @@
             });
             container.appendChild(btn);
         });
+    }
+
+    function renderCoverStyleSelector() {
+        const container = document.getElementById("bdayCoverStyleSelector");
+        if (!container || !window.BIRTHDAY_COVER_STYLES) return;
+        container.innerHTML = "";
+
+        Object.values(window.BIRTHDAY_COVER_STYLES).forEach((st) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "finale-option" + (st.id === selectedCoverStyle ? " active" : "");
+            btn.setAttribute("role", "radio");
+            btn.setAttribute("aria-checked", String(st.id === selectedCoverStyle));
+            btn.innerHTML = `
+                <span class="finale-option-emoji" aria-hidden="true">${st.emoji}</span>
+                <span class="finale-option-text">
+                    <span class="finale-option-name">${escapeHtml(st.name)}</span>
+                    <span class="finale-option-desc">${escapeHtml(st.desc)}</span>
+                </span>
+            `;
+            btn.addEventListener("click", () => {
+                selectedCoverStyle = st.id;
+                renderCoverStyleSelector();
+                saveBirthdayDraft();
+                updateLivePreview();
+            });
+            container.appendChild(btn);
+        });
+    }
+
+    function updateCoverBgUploadUI() {
+        const preview = document.getElementById("coverBgPreview");
+        const label = document.getElementById("coverBgUploadBtnLabel");
+        const status = document.getElementById("coverBgUploadStatus");
+        const clearBtn = document.getElementById("btnClearCoverBg");
+        const hasBg = Boolean(uploadedCoverBgDataUrl);
+
+        if (preview) {
+            if (hasBg) {
+                preview.src = uploadedCoverBgDataUrl;
+                preview.classList.remove("hidden");
+            } else {
+                preview.classList.add("hidden");
+            }
+        }
+        if (label) label.textContent = hasBg ? "Đổi ảnh nền bìa" : "Tải ảnh nền bìa từ thiết bị";
+        if (status) {
+            if (hasBg) {
+                status.innerHTML = '<i class="fas fa-check-circle"></i> Đã chọn ảnh nền bìa';
+                status.classList.remove("hidden");
+            } else {
+                status.classList.add("hidden");
+            }
+        }
+        if (clearBtn) clearBtn.classList.toggle("hidden", !hasBg);
     }
 
     // ===== FIREWORK SKY THEME & WORDS CONTROLS =====
@@ -1335,9 +1391,8 @@
             if (yt && ytCard && ytThumb && ytInfo) {
                 ytThumb.src = yt.thumbnail;
                 const effStart = startVal > 0 ? startVal : yt.startSeconds;
-                ytInfo.textContent = `ID: ${yt.videoId}${
-                    effStart > 0 ? ` • Bắt đầu từ ${window.formatAudioSeconds(effStart)}` : ""
-                } • Nhấn Nghe thử để kiểm tra phát nhúng`;
+                ytInfo.textContent = `ID: ${yt.videoId}${effStart > 0 ? ` • Bắt đầu từ ${window.formatAudioSeconds(effStart)}` : ""
+                    } • Nhấn Nghe thử để kiểm tra phát nhúng`;
                 ytCard.classList.remove("hidden");
                 previewLabel.textContent = name || `YouTube (${yt.videoId}) ♪`;
             } else {
@@ -1364,9 +1419,8 @@
         if (yt && ytCard && ytThumb && ytInfo) {
             ytThumb.src = yt.thumbnail;
             const effStart = fwConfig.musicStartSeconds > 0 ? fwConfig.musicStartSeconds : yt.startSeconds;
-            ytInfo.textContent = `ID: ${yt.videoId}${
-                effStart > 0 ? ` • Bắt đầu từ ${window.formatAudioSeconds(effStart)}` : ""
-            } • Phát nền cùng tiếng pháo hoa`;
+            ytInfo.textContent = `ID: ${yt.videoId}${effStart > 0 ? ` • Bắt đầu từ ${window.formatAudioSeconds(effStart)}` : ""
+                } • Phát nền cùng tiếng pháo hoa`;
             ytCard.classList.remove("hidden");
         } else {
             ytCard?.classList.add("hidden");
@@ -1528,6 +1582,12 @@
             fireworkLink: document.getElementById("fireworkLink").value,
             theme: selectedTheme,
             finaleEffect: selectedFinaleEffect,
+            coverStyle: selectedCoverStyle,
+            coverBgImage: uploadedCoverBgDataUrl || "",
+            coverBadge: document.getElementById("coverBadge")?.value || "",
+            coverKicker: document.getElementById("coverKicker")?.value || "",
+            coverSubtitle: document.getElementById("coverSubtitle")?.value || "",
+            coverButtonText: document.getElementById("coverButtonText")?.value || "",
             musicMode,
             customMusicUrl: document.getElementById("customMusicUrl").value,
             customMusicName: document.getElementById("customMusicName").value,
@@ -1560,6 +1620,16 @@
             draft.finaleEffect && window.BIRTHDAY_FINALE_EFFECTS?.[draft.finaleEffect]
                 ? draft.finaleEffect
                 : "heart";
+        selectedCoverStyle =
+            draft.coverStyle && window.BIRTHDAY_COVER_STYLES?.[draft.coverStyle]
+                ? draft.coverStyle
+                : "luxury";
+        uploadedCoverBgDataUrl = draft.coverBgImage || "";
+        if (document.getElementById("coverBadge")) document.getElementById("coverBadge").value = draft.coverBadge || "";
+        if (document.getElementById("coverKicker")) document.getElementById("coverKicker").value = draft.coverKicker || "";
+        if (document.getElementById("coverSubtitle")) document.getElementById("coverSubtitle").value = draft.coverSubtitle || "";
+        if (document.getElementById("coverButtonText")) document.getElementById("coverButtonText").value = draft.coverButtonText || "";
+        updateCoverBgUploadUI();
         musicMode = draft.musicMode || "default";
         document.getElementById("customMusicUrl").value = draft.customMusicUrl || "";
         document.getElementById("customMusicName").value = draft.customMusicName || "";
@@ -1794,6 +1864,12 @@
             wishes: filteredWishes.length ? filteredWishes : ["Chúc mừng sinh nhật thật hạnh phúc! ❤️"],
             theme: selectedTheme,
             finaleEffect: selectedFinaleEffect,
+            coverStyle: selectedCoverStyle,
+            coverBgImage: uploadedCoverBgDataUrl || null,
+            coverBadge: (document.getElementById("coverBadge")?.value || "").trim() || null,
+            coverKicker: (document.getElementById("coverKicker")?.value || "").trim() || null,
+            coverSubtitle: (document.getElementById("coverSubtitle")?.value || "").trim() || null,
+            coverButtonText: (document.getElementById("coverButtonText")?.value || "").trim() || null,
             avatarUrl: avatarUrl || null,
             secretLetter: secretLetter || null,
             fireworkLink: fireworkLink || null,
@@ -1874,16 +1950,14 @@
                 <button type="button" class="share-btn" data-action="qr">
                     <i class="fas fa-qrcode"></i> Mã QR
                 </button>
-                ${
-                    navigator.share
-                        ? `<button type="button" class="share-btn" data-action="native-share"><i class="fas fa-share-nodes"></i> Chia sẻ</button>`
-                        : ""
-                }
-                ${
-                    isFirework
-                        ? `<button type="button" class="share-btn share-btn-accent" data-action="attach-bday"><i class="fas fa-cake-candles"></i> Gắn vào Trang Sinh Nhật</button>`
-                        : ""
-                }
+                ${navigator.share
+                ? `<button type="button" class="share-btn" data-action="native-share"><i class="fas fa-share-nodes"></i> Chia sẻ</button>`
+                : ""
+            }
+                ${isFirework
+                ? `<button type="button" class="share-btn share-btn-accent" data-action="attach-bday"><i class="fas fa-cake-candles"></i> Gắn vào Trang Sinh Nhật</button>`
+                : ""
+            }
             </div>
         `;
 
@@ -1893,15 +1967,15 @@
                 containerId === "christmas-result"
                     ? "christmas"
                     : isFirework
-                    ? "firework"
-                    : "birthday";
+                        ? "firework"
+                        : "birthday";
             openFestiveQrForLink(url, summary, inferredType);
         });
 
         const nativeBtn = box.querySelector('[data-action="native-share"]');
         if (nativeBtn) {
             nativeBtn.addEventListener("click", () => {
-                navigator.share({ title, text: summary, url }).catch(() => {});
+                navigator.share({ title, text: summary, url }).catch(() => { });
             });
         }
 
@@ -2161,7 +2235,7 @@
             video.loop = true;
             video.playsInline = true;
             if (videoUrl) video.src = videoUrl;
-            video.addEventListener("mouseenter", () => video.play().catch(() => {}));
+            video.addEventListener("mouseenter", () => video.play().catch(() => { }));
             video.addEventListener("mouseleave", () => video.pause());
 
             const input = document.createElement("input");
@@ -2332,7 +2406,7 @@
             historyItems = historyItems.slice(0, 15).map((item) => ({ ...item, payload: null }));
             try {
                 localStorage.setItem(KEYS.history, JSON.stringify(historyItems));
-            } catch (__) {}
+            } catch (__) { }
         }
         updateHistoryBadge();
     }
@@ -2439,6 +2513,16 @@
                 d.finaleEffect && window.BIRTHDAY_FINALE_EFFECTS?.[d.finaleEffect]
                     ? d.finaleEffect
                     : "heart";
+            selectedCoverStyle =
+                d.coverStyle && window.BIRTHDAY_COVER_STYLES?.[d.coverStyle]
+                    ? d.coverStyle
+                    : "luxury";
+            uploadedCoverBgDataUrl = d.coverBgImage || "";
+            if (document.getElementById("coverBadge")) document.getElementById("coverBadge").value = d.coverBadge || "";
+            if (document.getElementById("coverKicker")) document.getElementById("coverKicker").value = d.coverKicker || "";
+            if (document.getElementById("coverSubtitle")) document.getElementById("coverSubtitle").value = d.coverSubtitle || "";
+            if (document.getElementById("coverButtonText")) document.getElementById("coverButtonText").value = d.coverButtonText || "";
+            updateCoverBgUploadUI();
             if (d.music && d.music.enabled === false) {
                 musicMode = "none";
             } else if (d.music && d.music.data) {
@@ -2454,6 +2538,7 @@
             saveBirthdayDraft();
             renderThemeSelector();
             renderFinaleEffectSelector();
+            renderCoverStyleSelector();
             updateMusicUI();
             renderWishes();
             switchTab("birthday");
@@ -2879,6 +2964,143 @@
         });
 
         document.getElementById("btnSaveChristmas")?.addEventListener("click", saveChristmasCard);
+
+        // Groq AI generator for all 8 Christmas 3D Gift Boxes
+        const xmasAiInput = document.getElementById("xmasAiGiftsNote");
+        const xmasAiBtn = document.getElementById("btnAiGenerateXmasGifts");
+
+        async function runAiGenerateXmasGifts() {
+            if (!xmasAiBtn) return;
+            const apiKey = (localStorage.getItem("celebration_groq_api_key") || "").trim();
+            if (!apiKey) {
+                showToast("Chưa có Groq API Key — hãy bấm 'Tạo lời chúc' → mở mục Cài đặt Groq AI để dán Key miễn phí nhé!", "warning", 4500);
+                return;
+            }
+
+            const recipient = (document.getElementById("xmasRecipient")?.value || "").trim() || "người thương quý";
+            const extraNote = (xmasAiInput?.value || "").trim();
+            const origHtml = xmasAiBtn.innerHTML;
+            xmasAiBtn.disabled = true;
+            xmasAiBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>AI đang viết 8 hộp quà...</span>';
+
+            const systemPrompt =
+                "Bạn là nhà viết thiệp Giáng Sinh tiếng Việt tinh tế, giàu cảm xúc. " +
+                "Hãy trả về DUY NHẤT một mảng JSON gồm đúng 8 phần tử tương ứng 8 hộp quà Noel khác nhau. " +
+                "Mỗi phần tử có đúng 2 khóa: \"name\" (tên hộp quà 2-5 từ thật thơ mộng) và \"wish\" (lời chúc Giáng Sinh 1-2 câu ấm áp, ~20-40 từ, có 1-2 emoji tinh tế). " +
+                "Không giải thích thêm, không bọc markdown.";
+            const userPrompt =
+                `Viết nội dung cho 8 hộp quà Giáng Sinh 3D:\n` +
+                `- Người nhận: ${recipient}\n` +
+                `- Phong cách / ghi chú: ${extraNote || "Ấm áp, chân thành, ngập tràn không khí Noel"}\n` +
+                `- Mỗi hộp quà mang một chủ đề nhỏ riêng (hơi ấm, bình an, kỷ niệm, niềm vui, sức khỏe, ước mơ, yêu thương, năm mới).\n` +
+                `Trả về đúng mảng JSON 8 phần tử [{ "name": "...", "wish": "..." }, ...].`;
+
+            const callGroq = (modelId) =>
+                fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: modelId,
+                        temperature: 0.85,
+                        max_tokens: 2000,
+                        messages: [
+                            { role: "system", content: systemPrompt },
+                            { role: "user", content: userPrompt }
+                        ]
+                    })
+                });
+
+            try {
+                let model = localStorage.getItem("celebration_groq_model") || "llama-3.1-8b-instant";
+                let res = await callGroq(model);
+
+                if (!res.ok && (res.status === 400 || res.status === 404) && window.WishGenerator?.fetchAvailableGroqModels) {
+                    const live = await window.WishGenerator.fetchAvailableGroqModels(apiKey);
+                    const fb = live.find((m) => m.id !== model) || live[0];
+                    if (fb) {
+                        model = fb.id;
+                        localStorage.setItem("celebration_groq_model", model);
+                        res = await callGroq(model);
+                    }
+                }
+
+                if (!res.ok) {
+                    let detail = "";
+                    try {
+                        detail = (await res.json())?.error?.message || "";
+                    } catch (_) { }
+                    throw new Error(detail || `Lỗi Groq API (HTTP ${res.status})`);
+                }
+
+                let data = await res.json();
+                let raw = String(data?.choices?.[0]?.message?.content || "")
+                    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+                    .replace(/```(?:json)?/gi, "")
+                    .replace(/```/g, "")
+                    .trim();
+
+                if (!raw && model !== "llama-3.1-8b-instant") {
+                    const retry = await callGroq("llama-3.1-8b-instant");
+                    if (retry.ok) {
+                        data = await retry.json();
+                        raw = String(data?.choices?.[0]?.message?.content || "")
+                            .replace(/<think>[\s\S]*?<\/think>/gi, "")
+                            .replace(/```(?:json)?/gi, "")
+                            .replace(/```/g, "")
+                            .trim();
+                    }
+                }
+
+                const start = raw.indexOf("[");
+                const end = raw.lastIndexOf("]");
+                if (start === -1 || end <= start) {
+                    throw new Error("Groq AI chưa trả về đúng định dạng 8 hộp quà, hãy thử bấm lại!");
+                }
+                const parsed = JSON.parse(raw.slice(start, end + 1));
+                if (!Array.isArray(parsed) || !parsed.length) {
+                    throw new Error("Không đọc được danh sách hộp quà từ Groq AI!");
+                }
+
+                xmasData.gifts.forEach((gift, idx) => {
+                    const item = parsed[idx];
+                    if (!item) return;
+                    if (item.name && String(item.name).trim()) {
+                        gift.name = String(item.name).trim().slice(0, 40);
+                    }
+                    if (item.wish && String(item.wish).trim()) {
+                        gift.wish = String(item.wish).trim().slice(0, 420);
+                    }
+                });
+
+                saveXmasDraft();
+                renderXmasGiftsEditor();
+                updateChristmasLivePreview();
+                showToast("🤖 Groq AI đã viết xong tên & lời chúc cho cả 8 hộp quà! 🎁✨", "success", 3600);
+            } catch (err) {
+                console.error("[Christmas / Groq AI Gifts]", err);
+                showToast(err.message || "Không tạo được nội dung hộp quà!", "error", 4200);
+            } finally {
+                xmasAiBtn.disabled = false;
+                xmasAiBtn.innerHTML = origHtml;
+            }
+        }
+
+        xmasAiBtn?.addEventListener("click", runAiGenerateXmasGifts);
+        xmasAiInput?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                runAiGenerateXmasGifts();
+            }
+        });
+        document.querySelectorAll("[data-xmas-ai-preset]").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                if (xmasAiInput) xmasAiInput.value = chip.dataset.xmasAiPreset || "";
+                runAiGenerateXmasGifts();
+            });
+        });
     }
 
     // ===== SMART DATE PICKER + AGE AUTO-CALC =====
@@ -3326,7 +3548,7 @@
             canvas.classList.add("is-dragging");
             try {
                 canvas.setPointerCapture(e.pointerId);
-            } catch (_) {}
+            } catch (_) { }
             e.preventDefault();
         });
 
@@ -3382,7 +3604,7 @@
             canvas.classList.remove("is-dragging");
             try {
                 if (e.pointerId != null) canvas.releasePointerCapture(e.pointerId);
-            } catch (_) {}
+            } catch (_) { }
             updateQrLivePreview();
         }
 
@@ -3446,10 +3668,10 @@
             itemType === "birthday"
                 ? "Quét để mở thiệp sinh nhật 🎂"
                 : itemType === "christmas"
-                ? "Quét để mở thiệp Giáng sinh 3D 🎄"
-                : itemType === "firework"
-                ? "Quét để ngắm pháo hoa & lời chúc 🎆"
-                : firstFrame?.defaultCaption || "Quét để mở thiệp";
+                    ? "Quét để mở thiệp Giáng sinh 3D 🎄"
+                    : itemType === "firework"
+                        ? "Quét để ngắm pháo hoa & lời chúc 🎆"
+                        : firstFrame?.defaultCaption || "Quét để mở thiệp";
 
         if (urlInput) urlInput.value = qrStudioState.url;
         if (cap1) cap1.value = qrStudioState.caption;
@@ -3646,7 +3868,7 @@
                 if (document.fonts && document.fonts.ready) {
                     await document.fonts.ready;
                 }
-            } catch (_) {}
+            } catch (_) { }
 
             const exportCanvas = document.createElement("canvas");
             let fileName = `qr-khung-${qrStudioState.frameId}.png`;
@@ -3766,7 +3988,7 @@
 
     // ===== WIRE EVENTS & INIT =====
     function initEvents() {
-        ["name", "age", "date", "title", "avatarUrl", "secretLetter", "fireworkLink", "customMusicUrl", "customMusicName", "customMusicStart"].forEach(
+        ["name", "age", "date", "title", "avatarUrl", "coverBadge", "coverKicker", "coverSubtitle", "coverButtonText", "secretLetter", "fireworkLink", "customMusicUrl", "customMusicName", "customMusicStart"].forEach(
             (id) => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -3807,6 +4029,28 @@
             showToast("Đã xóa ảnh đại diện", "info");
         });
 
+        document.getElementById("coverBgFileInput")?.addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressUploadedImage(file, 720, 0.76);
+                uploadedCoverBgDataUrl = dataUrl;
+                updateCoverBgUploadUI();
+                saveBirthdayDraft();
+                showToast("Đã tải ảnh nền bìa từ thiết bị! 🖼️", "success");
+            } catch (_) {
+                showToast("Không đọc được tệp ảnh này!", "error");
+            }
+            e.target.value = "";
+        });
+
+        document.getElementById("btnClearCoverBg")?.addEventListener("click", () => {
+            uploadedCoverBgDataUrl = "";
+            updateCoverBgUploadUI();
+            saveBirthdayDraft();
+            showToast("Đã xóa ảnh nền bìa", "info");
+        });
+
         document.getElementById("birthdayForm").addEventListener("submit", handleBirthdaySubmit);
         document.getElementById("btnAddWish").addEventListener("click", () => addWish());
 
@@ -3833,11 +4077,15 @@
             document.getElementById("title").value = "Chúc mừng sinh nhật";
             selectedTheme = "rose";
             selectedFinaleEffect = "heart";
+            selectedCoverStyle = "luxury";
+            uploadedCoverBgDataUrl = "";
+            updateCoverBgUploadUI();
             musicMode = "default";
             wishes = [];
             document.getElementById("result").classList.add("hidden");
             renderThemeSelector();
             renderFinaleEffectSelector();
+            renderCoverStyleSelector();
             updateMusicUI();
             renderWishes();
             showToast("Đã đặt lại biểu mẫu sinh nhật", "info");
@@ -4030,6 +4278,7 @@
         initDatePicker();
         renderThemeSelector();
         renderFinaleEffectSelector();
+        renderCoverStyleSelector();
         renderLetterTemplates();
         renderFwSkyThemeSelector();
         syncFwConfigInputs();

@@ -411,7 +411,7 @@
                         ctx.clearRect(0, 0, size, size);
                         ctx.putImageData(mImg, 0, 0);
                     }
-                } catch (_) {}
+                } catch (_) { }
             } else {
                 new QRious({
                     element: c,

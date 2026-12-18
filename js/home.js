@@ -22,6 +22,12 @@
         ],
         theme: "rose",
         finaleEffect: "heart",
+        coverStyle: "luxury",
+        coverBgImage: null,
+        coverBadge: null,
+        coverKicker: null,
+        coverSubtitle: null,
+        coverButtonText: null,
         avatarUrl: null,
         secretLetter: null,
         fireworkLink: null,
@@ -67,6 +73,12 @@
                     : window.customData.wishes,
             theme: raw.theme || "rose",
             finaleEffect: raw.finaleEffect || "heart",
+            coverStyle: raw.coverStyle || "luxury",
+            coverBgImage: raw.coverBgImage || null,
+            coverBadge: raw.coverBadge || null,
+            coverKicker: raw.coverKicker || null,
+            coverSubtitle: raw.coverSubtitle || null,
+            coverButtonText: raw.coverButtonText || null,
             avatarUrl: raw.avatarUrl || null,
             secretLetter: raw.secretLetter || null,
             fireworkLink: raw.fireworkLink || null,
@@ -95,16 +107,46 @@
         if (letterBtn) letterBtn.href = fwHref;
         if (cardFwLink) cardFwLink.href = fwHref;
 
-        // Welcome Gift Overlay content
+        // Welcome Gift Overlay content & custom cover design
+        const coverCard = document.getElementById("giftCoverCard");
+        const coverBgEl = document.getElementById("giftCoverBg");
+        const coverBadgeEl = document.getElementById("giftCoverBadge");
+        const coverSubtitleEl = document.getElementById("giftCoverSubtitle");
         const recipientEl = document.getElementById("giftRecipient");
         const kickerEl = document.getElementById("giftKicker");
         const metaEl = document.getElementById("giftMeta");
         const giftAvatarImg = document.getElementById("giftAvatarImg");
         const giftEmoji = document.getElementById("giftEmoji");
 
-        if (kickerEl) kickerEl.textContent = "✨ Một món quà sinh nhật đặc biệt dành cho";
+        const coverStyle = window.BIRTHDAY_COVER_STYLES?.[d.coverStyle] ? d.coverStyle : "luxury";
+        if (coverCard) {
+            coverCard.classList.remove("cover-luxury", "cover-photo", "cover-pastel", "cover-cosmos", "cover-minimal");
+            coverCard.classList.add(`cover-${coverStyle}`);
+        }
+
+        const bgSrc = d.coverBgImage || (coverStyle === "photo" ? d.avatarUrl : null);
+        if (coverBgEl) {
+            if (bgSrc) {
+                coverBgEl.style.backgroundImage = `url("${bgSrc.replace(/"/g, '\\"')}")`;
+                coverBgEl.classList.remove("hidden");
+            } else {
+                coverBgEl.style.backgroundImage = "";
+                coverBgEl.classList.add("hidden");
+            }
+        }
+
+        if (coverBadgeEl) {
+            coverBadgeEl.textContent = d.coverBadge || "✨ SPECIAL BIRTHDAY EDITION";
+        }
+        if (kickerEl) {
+            kickerEl.textContent = d.coverKicker || "✨ Một món quà sinh nhật đặc biệt dành cho";
+        }
         if (recipientEl) recipientEl.textContent = d.name;
         if (metaEl) metaEl.textContent = `HAPPY ${d.age}+ • ${d.date}`;
+        if (coverSubtitleEl) {
+            coverSubtitleEl.textContent =
+                d.coverSubtitle || "Chạm để mở thiệp, nghe nhạc và khám phá điều bất ngờ nhé!";
+        }
 
         if (d.avatarUrl && giftAvatarImg && giftEmoji) {
             giftAvatarImg.src = d.avatarUrl;
@@ -116,9 +158,10 @@
 
         const openGiftBtn = document.getElementById("openGiftBtn");
         const openSilentBtn = document.getElementById("openSilentBtn");
+        const btnLabel = d.coverButtonText || "Mở Quà Ngay";
         if (openGiftBtn) {
             openGiftBtn.disabled = false;
-            openGiftBtn.innerHTML = `<i class="fas fa-gift"></i><span>Mở Quà Ngay</span>`;
+            openGiftBtn.innerHTML = `<i class="fas fa-gift"></i><span>${btnLabel}</span>`;
         }
         if (openSilentBtn && (!d.music || d.music.enabled !== false)) {
             openSilentBtn.classList.remove("hidden");

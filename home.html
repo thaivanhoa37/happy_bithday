@@ -76,16 +76,26 @@
         </div>
     </header>
 
-    <!-- Welcome Gift Splash Veil (ensures crisp audio autoplay & full countdown visibility) -->
+    <!-- Welcome Gift Splash Veil (Luxury Interactive Birthday Cover) -->
     <div class="gift-overlay" id="giftOverlay">
-        <div class="gift-card">
+        <div class="gift-card cover-luxury" id="giftCoverCard">
+            <div class="gift-card-bg hidden" id="giftCoverBg"></div>
+            <div class="gift-card-frame" aria-hidden="true"></div>
+            <div class="gift-card-sparkles" aria-hidden="true">
+                <span>✦</span><span>✧</span><span>✦</span><span>✧</span>
+            </div>
+
+            <div class="gift-cover-badge" id="giftCoverBadge">✨ SPECIAL BIRTHDAY EDITION</div>
+
             <div class="gift-avatar-ring" id="giftAvatarRing">
                 <img id="giftAvatarImg" class="hidden" alt="Ảnh sinh nhật">
                 <span class="gift-emoji" id="giftEmoji">🎁</span>
             </div>
+
             <p class="gift-kicker" id="giftKicker">Đang chuẩn bị món quà đặc biệt...</p>
             <h1 class="gift-recipient" id="giftRecipient">Chúc Mừng Sinh Nhật</h1>
             <p class="gift-meta" id="giftMeta"></p>
+            <p class="gift-cover-subtitle" id="giftCoverSubtitle">Chạm để mở thiệp, nghe nhạc và khám phá điều bất ngờ nhé!</p>
 
             <button type="button" class="open-gift-btn" id="openGiftBtn" disabled>
                 <i class="fas fa-spinner fa-spin"></i>

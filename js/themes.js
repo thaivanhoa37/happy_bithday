@@ -137,3 +137,41 @@ window.BIRTHDAY_FINALE_EFFECTS = {
 window.getBirthdayFinaleEffect = function (effectId) {
     return window.BIRTHDAY_FINALE_EFFECTS[effectId] || window.BIRTHDAY_FINALE_EFFECTS.heart;
 };
+
+// Shared Birthday Cover Styles (selectable in Creator Studio & rendered on home.html)
+window.BIRTHDAY_COVER_STYLES = {
+    luxury: {
+        id: "luxury",
+        name: "Ép Kim Hoàng Gia",
+        emoji: "✨",
+        desc: "Nhung tối sang trọng, viền vàng ánh kim lấp lánh"
+    },
+    photo: {
+        id: "photo",
+        name: "Ảnh Nền Tràn Viền",
+        emoji: "🖼️",
+        desc: "Ảnh bìa / đại diện phủ toàn thiệp kiểu tạp chí"
+    },
+    pastel: {
+        id: "pastel",
+        name: "Pastel Mộng Mơ",
+        emoji: "🌸",
+        desc: "Hồng tím dịu ngọt, hiệu ứng kính mờ lung linh"
+    },
+    cosmos: {
+        id: "cosmos",
+        name: "Bầu Trời Tinh Hà",
+        emoji: "🪐",
+        desc: "Dải ngân hà huyền ảo với ánh sao lấp lánh"
+    },
+    minimal: {
+        id: "minimal",
+        name: "Tối Giản Cao Cấp",
+        emoji: "🤍",
+        desc: "Thiệp giấy kem thanh lịch, chữ mực sang trọng"
+    }
+};
+
+window.getBirthdayCoverStyle = function (styleId) {
+    return window.BIRTHDAY_COVER_STYLES[styleId] || window.BIRTHDAY_COVER_STYLES.luxury;
+};

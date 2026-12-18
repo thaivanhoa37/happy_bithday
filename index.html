@@ -2,14 +2,16 @@
 <html lang="vi">
 
 <head>
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Celebration Studio — Sinh Nhật, Pháo Hoa & Thiệp Giáng Sinh 3D</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/index.css">
 </head>
@@ -28,7 +30,8 @@
                 <span>Celebration Studio</span>
             </div>
             <h1>Tạo Quà Sinh Nhật, Pháo Hoa & Thiệp Giáng Sinh</h1>
-            <p class="hero-subtitle">Thiết kế trang chúc mừng cá nhân hóa với hiệu ứng hạt 3D, thiệp Giáng sinh 3D mở quà, nhạc nền và màn pháo hoa rực rỡ</p>
+            <p class="hero-subtitle">Thiết kế trang chúc mừng cá nhân hóa với hiệu ứng hạt 3D, thiệp Giáng sinh 3D mở
+                quà, nhạc nền và màn pháo hoa rực rỡ</p>
 
             <!-- Mode Navigation Tabs -->
             <nav class="studio-tabs" role="tablist" aria-label="Chế độ tạo trang">
@@ -69,20 +72,26 @@
 
                         <div class="form-grid">
                             <div class="form-group">
-                                <label for="name"><i class="fas fa-signature"></i> Tên người sinh nhật <span class="req">*</span></label>
-                                <input type="text" id="name" name="name" required maxlength="40" placeholder="VD: Minh Anh">
+                                <label for="name"><i class="fas fa-signature"></i> Tên người sinh nhật <span
+                                        class="req">*</span></label>
+                                <input type="text" id="name" name="name" required maxlength="40"
+                                    placeholder="VD: Minh Anh">
                             </div>
                             <div class="form-group">
-                                <label for="age"><i class="fas fa-cake-candles"></i> Tuổi mới <span class="req">*</span></label>
-                                <input type="number" id="age" name="age" min="1" max="120" required placeholder="VD: 22">
+                                <label for="age"><i class="fas fa-cake-candles"></i> Tuổi mới <span
+                                        class="req">*</span></label>
+                                <input type="number" id="age" name="age" min="1" max="120" required
+                                    placeholder="VD: 22">
                             </div>
                         </div>
 
                         <div class="form-grid">
                             <div class="form-group">
-                                <label for="date"><i class="fas fa-calendar-day"></i> Ngày sinh (DD.MM.YY) <span class="req">*</span></label>
+                                <label for="date"><i class="fas fa-calendar-day"></i> Ngày sinh (DD.MM.YY) <span
+                                        class="req">*</span></label>
                                 <div class="date-combo">
-                                    <input type="text" id="date" name="date" required placeholder="28.07.03" maxlength="10">
+                                    <input type="text" id="date" name="date" required placeholder="28.07.03"
+                                        maxlength="10">
                                     <label class="date-picker-trigger" title="Chọn từ lịch (tự tính tuổi)">
                                         <i class="fas fa-calendar-alt"></i>
                                         <input type="date" id="birthDatePicker" aria-label="Chọn ngày sinh từ lịch">
@@ -90,31 +99,101 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="title"><i class="fas fa-heading"></i> Tiêu đề trang <span class="req">*</span></label>
-                                <input type="text" id="title" name="title" required maxlength="80" placeholder="Chúc mừng sinh nhật">
+                                <label for="title"><i class="fas fa-heading"></i> Tiêu đề trang <span
+                                        class="req">*</span></label>
+                                <input type="text" id="title" name="title" required maxlength="80"
+                                    placeholder="Chúc mừng sinh nhật">
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label for="avatarFileInput"><i class="fas fa-image"></i> Ảnh đại diện / Kỷ niệm <span class="opt">(tùy chọn)</span></label>
+                            <label for="avatarFileInput"><i class="fas fa-image"></i> Ảnh đại diện / Kỷ niệm <span
+                                    class="opt">(tùy chọn)</span></label>
                             <div class="avatar-upload-bar">
                                 <img id="avatarPreview" class="avatar-thumb hidden" alt="Xem trước ảnh đại diện">
-                                <label class="device-upload-btn avatar-upload-btn" title="Chọn ảnh trực tiếp từ điện thoại hoặc máy tính">
+                                <label class="device-upload-btn avatar-upload-btn"
+                                    title="Chọn ảnh trực tiếp từ điện thoại hoặc máy tính">
                                     <i class="fas fa-camera"></i>
                                     <span id="avatarUploadBtnLabel">Tải ảnh từ thiết bị</span>
                                     <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
                                 </label>
                                 <span id="avatarUploadStatus" class="upload-status-pill hidden"></span>
-                                <button type="button" id="btnClearAvatar" class="ghost-danger-btn compact-clear-btn hidden" title="Xóa ảnh đại diện">
+                                <button type="button" id="btnClearAvatar"
+                                    class="ghost-danger-btn compact-clear-btn hidden" title="Xóa ảnh đại diện">
                                     <i class="fas fa-times"></i> Xóa ảnh
                                 </button>
                             </div>
                             <details class="compact-guide fallback-link-details" id="avatarUrlFallback">
                                 <summary><i class="fas fa-link"></i> Hoặc dán link ảnh (dự phòng)</summary>
                                 <div class="fallback-link-body">
-                                    <input type="url" id="avatarUrl" name="avatarUrl" placeholder="Dán link ảnh trực tiếp (Postimg, Google Drive...)">
+                                    <input type="url" id="avatarUrl" name="avatarUrl"
+                                        placeholder="Dán link ảnh trực tiếp (Postimg, Google Drive...)">
                                 </div>
                             </details>
+                        </div>
+                    </div>
+
+                    <!-- Block 1.5: Birthday Cover Design & Text Customization -->
+                    <div class="card-section">
+                        <div class="section-heading">
+                            <span class="section-icon icon-amber"><i class="fas fa-envelope-open-text"></i></span>
+                            <div>
+                                <h2>Thiết Kế Bìa Mở Đầu &amp; Nội Dung Trên Bìa</h2>
+                                <p>Tùy chỉnh phong cách thiệp mở đầu, ảnh nền bìa và chữ hiển thị trước khi mở quà</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-swatchbook"></i> Phong cách bìa thiệp</label>
+                            <div class="finale-effect-grid" id="bdayCoverStyleSelector" role="radiogroup"
+                                aria-label="Chọn phong cách bìa thiệp"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="coverBgFileInput"><i class="fas fa-image"></i> Ảnh nền bìa thiệp <span
+                                    class="opt">(tùy chọn — đặc biệt đẹp với kiểu Ảnh Nền Tràn Viền)</span></label>
+                            <div class="avatar-upload-bar">
+                                <img id="coverBgPreview" class="avatar-thumb hidden" style="border-radius: 10px;"
+                                    alt="Xem trước ảnh nền bìa">
+                                <label class="device-upload-btn avatar-upload-btn"
+                                    title="Chọn ảnh nền bìa trực tiếp từ điện thoại hoặc máy tính">
+                                    <i class="fas fa-panorama"></i>
+                                    <span id="coverBgUploadBtnLabel">Tải ảnh nền bìa từ thiết bị</span>
+                                    <input type="file" id="coverBgFileInput" accept="image/*" class="hidden">
+                                </label>
+                                <span id="coverBgUploadStatus" class="upload-status-pill hidden"></span>
+                                <button type="button" id="btnClearCoverBg"
+                                    class="ghost-danger-btn compact-clear-btn hidden" title="Xóa ảnh nền bìa">
+                                    <i class="fas fa-times"></i> Xóa ảnh nền
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="coverBadge"><i class="fas fa-ribbon"></i> Nhãn trên đầu bìa</label>
+                                <input type="text" id="coverBadge" maxlength="40"
+                                    placeholder="VD: ✨ SPECIAL BIRTHDAY EDITION">
+                            </div>
+                            <div class="form-group">
+                                <label for="coverButtonText"><i class="fas fa-hand-pointer"></i> Chữ trên nút mở
+                                    quà</label>
+                                <input type="text" id="coverButtonText" maxlength="32" placeholder="VD: Mở Quà Ngay 🎁">
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="coverKicker"><i class="fas fa-sparkles"></i> Dòng dẫn phía trên tên</label>
+                                <input type="text" id="coverKicker" maxlength="70"
+                                    placeholder="VD: Một món quà sinh nhật đặc biệt dành cho">
+                            </div>
+                            <div class="form-group">
+                                <label for="coverSubtitle"><i class="fas fa-quote-left"></i> Lời nhắn ngắn trên
+                                    bìa</label>
+                                <input type="text" id="coverSubtitle" maxlength="110"
+                                    placeholder="VD: Chạm để mở thiệp, nghe nhạc và khám phá điều bất ngờ nhé!">
+                            </div>
                         </div>
                     </div>
 
@@ -130,12 +209,15 @@
 
                         <div class="form-group">
                             <label><i class="fas fa-wand-magic-sparkles"></i> Chủ đề màu sắc</label>
-                            <div class="theme-grid" id="themeSelector" role="radiogroup" aria-label="Chọn chủ đề màu"></div>
+                            <div class="theme-grid" id="themeSelector" role="radiogroup" aria-label="Chọn chủ đề màu">
+                            </div>
                         </div>
 
                         <div class="form-group">
-                            <label><i class="fas fa-sparkles"></i> Hiệu ứng cuối trang (sau khi chạy xong lời chúc)</label>
-                            <div class="finale-effect-grid" id="finaleEffectSelector" role="radiogroup" aria-label="Chọn hiệu ứng cuối trang"></div>
+                            <label><i class="fas fa-sparkles"></i> Hiệu ứng cuối trang (sau khi chạy xong lời
+                                chúc)</label>
+                            <div class="finale-effect-grid" id="finaleEffectSelector" role="radiogroup"
+                                aria-label="Chọn hiệu ứng cuối trang"></div>
                         </div>
 
                         <div class="form-group">
@@ -154,18 +236,23 @@
 
                             <div id="customMusicFields" class="custom-music-box hidden">
                                 <div class="form-group">
-                                    <input type="url" id="customMusicUrl" placeholder="Dán link YouTube (youtube.com / youtu.be) hoặc link .mp3 trực tiếp...">
+                                    <input type="url" id="customMusicUrl"
+                                        placeholder="Dán link YouTube (youtube.com / youtu.be) hoặc link .mp3 trực tiếp...">
                                 </div>
                                 <div id="bdayYtPreviewCard" class="yt-preview-card hidden">
                                     <img id="bdayYtThumb" class="yt-thumb" alt="YouTube thumbnail">
                                     <div class="yt-meta">
-                                        <span class="yt-badge"><i class="fab fa-youtube"></i> Đã nhận diện nhạc YouTube</span>
-                                        <span class="yt-info" id="bdayYtInfo">Sẵn sàng phát nền • Bấm Nghe thử để kiểm tra</span>
+                                        <span class="yt-badge"><i class="fab fa-youtube"></i> Đã nhận diện nhạc
+                                            YouTube</span>
+                                        <span class="yt-info" id="bdayYtInfo">Sẵn sàng phát nền • Bấm Nghe thử để kiểm
+                                            tra</span>
                                     </div>
                                 </div>
                                 <div class="form-grid">
-                                    <input type="text" id="customMusicName" placeholder="Tên hiển thị bài hát (tùy chọn)" maxlength="50">
-                                    <input type="number" id="customMusicStart" min="0" max="7200" placeholder="Bắt đầu từ giây thứ... (VD: 45)">
+                                    <input type="text" id="customMusicName"
+                                        placeholder="Tên hiển thị bài hát (tùy chọn)" maxlength="50">
+                                    <input type="number" id="customMusicStart" min="0" max="7200"
+                                        placeholder="Bắt đầu từ giây thứ... (VD: 45)">
                                 </div>
                             </div>
 
@@ -174,7 +261,8 @@
                                     <i class="fas fa-play"></i>
                                     <span>Nghe thử nhạc</span>
                                 </button>
-                                <span class="music-preview-label" id="musicPreviewLabel">Happy Birthday ♪ (Mặc định)</span>
+                                <span class="music-preview-label" id="musicPreviewLabel">Happy Birthday ♪ (Mặc
+                                    định)</span>
                                 <audio id="studioAudioPreview" preload="none"></audio>
                             </div>
                         </div>
@@ -190,7 +278,8 @@
                                     <p>Hiển thị lần lượt bằng hiệu ứng hạt & trong trái tim</p>
                                 </div>
                             </div>
-                            <button type="button" class="ghost-danger-btn" id="btnClearBirthdayWishes" title="Xóa hết lời chúc">
+                            <button type="button" class="ghost-danger-btn" id="btnClearBirthdayWishes"
+                                title="Xóa hết lời chúc">
                                 <i class="fas fa-eraser"></i> Xóa hết
                             </button>
                         </div>
@@ -201,8 +290,10 @@
                                 <i class="fas fa-book-open"></i> Mở Thư Viện Mẫu (200 câu)
                             </button>
                             <button type="button" class="template-chip" data-bday-tpl="lover">❤️ Người yêu</button>
-                            <button type="button" class="template-chip" data-bday-tpl="younger_brother">👦 Em trai</button>
-                            <button type="button" class="template-chip" data-bday-tpl="younger_sister">👧 Em gái</button>
+                            <button type="button" class="template-chip" data-bday-tpl="younger_brother">👦 Em
+                                trai</button>
+                            <button type="button" class="template-chip" data-bday-tpl="younger_sister">👧 Em
+                                gái</button>
                             <button type="button" class="template-chip" data-bday-tpl="friends">🥳 Bạn bè</button>
                             <button type="button" class="template-chip" data-bday-tpl="bestie">👯 Bạn thân</button>
                             <button type="button" class="template-chip" data-bday-tpl="parents">🌸 Bố/Mẹ</button>
@@ -228,7 +319,8 @@
 
                         <div class="form-group">
                             <label for="secretLetter">
-                                <i class="fas fa-feather-pointed"></i> Lá thư sinh nhật <span class="opt">(tùy chọn)</span>
+                                <i class="fas fa-feather-pointed"></i> Lá thư sinh nhật <span class="opt">(tùy
+                                    chọn)</span>
                                 <span class="char-counter" id="letterCharCount">0 / 1200</span>
                             </label>
                             <div class="template-bar letter-template-bar" id="letterTemplateBar"></div>
@@ -237,11 +329,13 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="fireworkLink"><i class="fas fa-fire-alt"></i> Link trang pháo hoa đi kèm <span class="opt">(tùy chọn)</span></label>
+                            <label for="fireworkLink"><i class="fas fa-fire-alt"></i> Link trang pháo hoa đi kèm <span
+                                    class="opt">(tùy chọn)</span></label>
                             <div class="input-action-row">
                                 <input type="url" id="fireworkLink" name="fireworkLink"
                                     placeholder="Để trống sẽ mở màn pháo hoa mặc định...">
-                                <button type="button" class="secondary-mini-btn" id="btnGoCreateFirework" title="Tạo trang pháo hoa tùy chỉnh">
+                                <button type="button" class="secondary-mini-btn" id="btnGoCreateFirework"
+                                    title="Tạo trang pháo hoa tùy chỉnh">
                                     <i class="fas fa-wand-sparkles"></i> Tạo pháo hoa
                                 </button>
                             </div>
@@ -284,7 +378,8 @@
                         <div class="preview-stage" id="livePreviewStage">
                             <div class="preview-hud-top">
                                 <span class="preview-pill"><i class="fas fa-envelope-open-text"></i> Thiệp</span>
-                                <span class="preview-pill" id="previewMusicBadge"><i class="fas fa-music"></i> Happy Birthday ♪</span>
+                                <span class="preview-pill" id="previewMusicBadge"><i class="fas fa-music"></i> Happy
+                                    Birthday ♪</span>
                             </div>
 
                             <div class="preview-center">
@@ -313,7 +408,8 @@
 
                         <div class="preview-tips">
                             <i class="fas fa-lightbulb"></i>
-                            <span>Mẹo: Bạn có thể tạo trang <strong>Pháo Hoa</strong> riêng ở tab bên cạnh rồi gắn vào trang sinh nhật chỉ bằng 1 cú click!</span>
+                            <span>Mẹo: Bạn có thể tạo trang <strong>Pháo Hoa</strong> riêng ở tab bên cạnh rồi gắn vào
+                                trang sinh nhật chỉ bằng 1 cú click!</span>
                         </div>
                     </div>
                 </aside>
@@ -335,13 +431,16 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="fireworkTitle"><i class="fas fa-heading"></i> Tiêu đề trang pháo hoa <span class="opt">(tùy chọn)</span></label>
-                            <input type="text" id="fireworkTitle" maxlength="80" placeholder="VD: Chúc Mừng Năm Mới 2026 🎆 hoặc Pháo Hoa Cho Minh Anh">
+                            <label for="fireworkTitle"><i class="fas fa-heading"></i> Tiêu đề trang pháo hoa <span
+                                    class="opt">(tùy chọn)</span></label>
+                            <input type="text" id="fireworkTitle" maxlength="80"
+                                placeholder="VD: Chúc Mừng Năm Mới 2026 🎆 hoặc Pháo Hoa Cho Minh Anh">
                         </div>
 
                         <div class="form-group">
                             <label><i class="fas fa-moon"></i> Khung cảnh bầu trời đêm</label>
-                            <div class="theme-grid" id="fwSkyThemeSelector" role="radiogroup" aria-label="Chọn khung cảnh bầu trời"></div>
+                            <div class="theme-grid" id="fwSkyThemeSelector" role="radiogroup"
+                                aria-label="Chọn khung cảnh bầu trời"></div>
                         </div>
 
                         <div class="form-grid">
@@ -370,13 +469,15 @@
                         </div>
 
                         <div id="fwCountdownDateGroup" class="form-group hidden">
-                            <label for="fwCountdownTarget"><i class="fas fa-clock"></i> Thời điểm bung pháo hoa đại tiệc</label>
+                            <label for="fwCountdownTarget"><i class="fas fa-clock"></i> Thời điểm bung pháo hoa đại
+                                tiệc</label>
                             <input type="datetime-local" id="fwCountdownTarget" class="studio-datetime">
                         </div>
 
                         <label class="toggle-switch-row">
                             <input type="checkbox" id="fwOpeningSalvo" checked>
-                            <span><i class="fas fa-rocket" style="color: var(--amber);"></i> Tự động bắn loạt pháo chào mừng hoành tráng khi mở trang</span>
+                            <span><i class="fas fa-rocket" style="color: var(--amber);"></i> Tự động bắn loạt pháo chào
+                                mừng hoành tráng khi mở trang</span>
                         </label>
                     </div>
 
@@ -385,8 +486,10 @@
                         <div class="section-heading">
                             <span class="section-icon icon-pink"><i class="fas fa-font"></i></span>
                             <div>
-                                <h2>Pháo Hoa Chữ, Chân Dung Điểm Ảnh & Nhạc Nền <span class="count-pill count-pill-warm" id="fwWordCountPill">0</span></h2>
-                                <p>Bắn pháo hoa chữ phát sáng hoặc tách điểm ảnh chân dung người ấy nổ rực rỡ trên bầu trời đêm</p>
+                                <h2>Pháo Hoa Chữ, Chân Dung Điểm Ảnh & Nhạc Nền <span class="count-pill count-pill-warm"
+                                        id="fwWordCountPill">0</span></h2>
+                                <p>Bắn pháo hoa chữ phát sáng hoặc tách điểm ảnh chân dung người ấy nổ rực rỡ trên bầu
+                                    trời đêm</p>
                             </div>
                         </div>
 
@@ -400,7 +503,8 @@
                         </div>
 
                         <div class="input-action-row" style="margin-bottom: 10px;">
-                            <input type="text" id="fwSkyWordInput" maxlength="14" placeholder="Nhập từ ngắn (VD: MINH ANH, 2026, LOVE)...">
+                            <input type="text" id="fwSkyWordInput" maxlength="14"
+                                placeholder="Nhập từ ngắn (VD: MINH ANH, 2026, LOVE)...">
                             <button type="button" class="secondary-mini-btn" id="btnAddFwWord">
                                 <i class="fas fa-plus"></i> Thêm chữ
                             </button>
@@ -417,9 +521,11 @@
                                         Pháo Hoa Điểm Ảnh Chân Dung
                                         <span class="count-pill count-pill-warm" id="fwPortraitCountPill">0</span>
                                     </h3>
-                                    <p>Tải ảnh chân dung lên → tự động tách thành hàng nghìn điểm ảnh phát sáng để bắn nổ ra hình người ấy giữa trời đêm!</p>
+                                    <p>Tải ảnh chân dung lên → tự động tách thành hàng nghìn điểm ảnh phát sáng để bắn
+                                        nổ ra hình người ấy giữa trời đêm!</p>
                                 </div>
-                                <label class="portrait-upload-cta" title="Chọn ảnh chân dung từ máy tính hoặc điện thoại">
+                                <label class="portrait-upload-cta"
+                                    title="Chọn ảnh chân dung từ máy tính hoặc điện thoại">
                                     <i class="fas fa-cloud-arrow-up"></i>
                                     <span>Tải ảnh tách điểm</span>
                                     <input type="file" id="fwPortraitFileInput" accept="image/*" class="hidden">
@@ -435,21 +541,26 @@
 
                                 <div class="portrait-controls-col">
                                     <div class="form-group">
-                                        <label for="fwPortraitName"><i class="fas fa-tag"></i> Tên hiển thị khi bắn</label>
-                                        <input type="text" id="fwPortraitName" maxlength="28" placeholder="VD: Minh Anh ✨">
+                                        <label for="fwPortraitName"><i class="fas fa-tag"></i> Tên hiển thị khi
+                                            bắn</label>
+                                        <input type="text" id="fwPortraitName" maxlength="28"
+                                            placeholder="VD: Minh Anh ✨">
                                     </div>
 
                                     <div class="form-grid">
                                         <div class="form-group">
-                                            <label for="fwPortraitMode"><i class="fas fa-wand-magic-sparkles"></i> Kiểu điểm ảnh</label>
+                                            <label for="fwPortraitMode"><i class="fas fa-wand-magic-sparkles"></i> Kiểu
+                                                điểm ảnh</label>
                                             <select id="fwPortraitMode" class="studio-select">
-                                                <option value="color-edge">✨ Màu chân dung + Nét sáng (Đẹp nhất)</option>
+                                                <option value="color-edge">✨ Màu chân dung + Nét sáng (Đẹp nhất)
+                                                </option>
                                                 <option value="color">🎨 Toàn màu rực rỡ</option>
                                                 <option value="gold-sketch">🌟 Phác họa tia vàng kim</option>
                                             </select>
                                         </div>
                                         <div class="form-group">
-                                            <label for="fwPortraitShape"><i class="fas fa-crop-simple"></i> Khung cắt ảnh</label>
+                                            <label for="fwPortraitShape"><i class="fas fa-crop-simple"></i> Khung cắt
+                                                ảnh</label>
                                             <select id="fwPortraitShape" class="studio-select">
                                                 <option value="oval">🥚 Khung Oval chân dung</option>
                                                 <option value="heart">❤️ Khung Trái Tim</option>
@@ -460,31 +571,38 @@
 
                                     <div class="form-grid">
                                         <div class="form-group">
-                                            <label for="fwPortraitDensity"><i class="fas fa-braille"></i> Mật độ điểm sáng</label>
+                                            <label for="fwPortraitDensity"><i class="fas fa-braille"></i> Mật độ điểm
+                                                sáng</label>
                                             <select id="fwPortraitDensity" class="studio-select">
                                                 <option value="medium">Vừa (~900 điểm • Nhẹ máy)</option>
-                                                <option value="high" selected>Sắc nét (~1.450 điểm • Khuyên dùng)</option>
+                                                <option value="high" selected>Sắc nét (~1.450 điểm • Khuyên dùng)
+                                                </option>
                                                 <option value="ultra">Siêu nét (~2.100 điểm • Rõ mặt nhất)</option>
                                             </select>
                                         </div>
                                         <div class="form-group">
                                             <label for="fwPortraitThreshold">
-                                                <i class="fas fa-sliders"></i> Lọc nền / Độ nét: <span id="fwPortraitThreshVal">22</span>%
+                                                <i class="fas fa-sliders"></i> Lọc nền / Độ nét: <span
+                                                    id="fwPortraitThreshVal">22</span>%
                                             </label>
-                                            <input type="range" id="fwPortraitThreshold" min="0" max="65" value="22" class="portrait-range">
+                                            <input type="range" id="fwPortraitThreshold" min="0" max="65" value="22"
+                                                class="portrait-range">
                                         </div>
                                     </div>
 
                                     <label class="toggle-switch-row" style="margin-top: 2px; margin-bottom: 10px;">
                                         <input type="checkbox" id="fwPortraitRemoveBg" checked>
-                                        <span>Tự động giảm nền đơn sắc xung quanh để khuôn mặt nổi bật hơn trên trời đêm</span>
+                                        <span>Tự động giảm nền đơn sắc xung quanh để khuôn mặt nổi bật hơn trên trời
+                                            đêm</span>
                                     </label>
 
                                     <div class="portrait-wb-actions">
-                                        <button type="button" class="primary-cta-btn compact-btn cta-firework" id="btnConfirmAddPortrait">
+                                        <button type="button" class="primary-cta-btn compact-btn cta-firework"
+                                            id="btnConfirmAddPortrait">
                                             <i class="fas fa-plus-circle"></i> Thêm vào Pháo Hoa Chân Dung
                                         </button>
-                                        <button type="button" class="outline-btn compact-outline-btn" id="btnCancelPortraitWb">
+                                        <button type="button" class="outline-btn compact-outline-btn"
+                                            id="btnCancelPortraitWb">
                                             Hủy chọn
                                         </button>
                                     </div>
@@ -496,17 +614,21 @@
                         </div>
 
                         <div class="form-group" style="margin-top: 16px;">
-                            <label for="fwMusicUrl"><i class="fab fa-youtube" style="color: #ff4d6d;"></i> Nhạc nền cho màn pháo hoa <span class="opt">(link YouTube hoặc .mp3)</span></label>
-                            <input type="url" id="fwMusicUrl" placeholder="Dán link YouTube (youtube.com / youtu.be) hoặc link .mp3 (để trống chỉ phát tiếng pháo)">
+                            <label for="fwMusicUrl"><i class="fab fa-youtube" style="color: #ff4d6d;"></i> Nhạc nền cho
+                                màn pháo hoa <span class="opt">(link YouTube hoặc .mp3)</span></label>
+                            <input type="url" id="fwMusicUrl"
+                                placeholder="Dán link YouTube (youtube.com / youtu.be) hoặc link .mp3 (để trống chỉ phát tiếng pháo)">
                             <div id="fwYtPreviewCard" class="yt-preview-card hidden" style="margin-top: 10px;">
                                 <img id="fwYtThumb" class="yt-thumb" alt="YouTube thumbnail">
                                 <div class="yt-meta">
-                                    <span class="yt-badge"><i class="fab fa-youtube"></i> Đã nhận diện nhạc YouTube</span>
+                                    <span class="yt-badge"><i class="fab fa-youtube"></i> Đã nhận diện nhạc
+                                        YouTube</span>
                                     <span class="yt-info" id="fwYtInfo">Sẵn sàng phát nền cùng pháo hoa</span>
                                 </div>
                             </div>
                             <div id="fwMusicExtraRow" class="fw-music-extra hidden">
-                                <input type="number" id="fwMusicStart" min="0" max="7200" placeholder="Bắt đầu từ giây thứ... (VD: 30)">
+                                <input type="number" id="fwMusicStart" min="0" max="7200"
+                                    placeholder="Bắt đầu từ giây thứ... (VD: 30)">
                                 <button type="button" class="icon-chip-btn icon-chip-warm" id="btnPreviewFwMusic">
                                     <i class="fas fa-play"></i>
                                     <span>Nghe thử nhạc</span>
@@ -521,7 +643,8 @@
                             <div class="heading-left">
                                 <span class="section-icon icon-amber"><i class="fas fa-comment-dots"></i></span>
                                 <div>
-                                    <h2>Lời chúc bay trên bầu trời <span class="count-pill count-pill-warm" id="fwWishCountPill">0</span></h2>
+                                    <h2>Lời chúc bay trên bầu trời <span class="count-pill count-pill-warm"
+                                            id="fwWishCountPill">0</span></h2>
                                     <p>Có thể kéo xoay 3D, thu phóng hoặc để người xem tự thả thêm lời chúc</p>
                                 </div>
                             </div>
@@ -531,7 +654,8 @@
                         </div>
 
                         <div class="template-bar">
-                            <button type="button" class="open-library-btn open-library-warm" id="btnOpenFireworkLibrary">
+                            <button type="button" class="open-library-btn open-library-warm"
+                                id="btnOpenFireworkLibrary">
                                 <i class="fas fa-book-open"></i> Mở Thư Viện Mẫu (140 câu)
                             </button>
                             <button type="button" class="template-chip" data-fw-tpl="newyear">🎆 Năm mới</button>
@@ -556,7 +680,8 @@
                             <div class="heading-left">
                                 <span class="section-icon icon-cyan"><i class="fas fa-images"></i></span>
                                 <div>
-                                    <h2>Hình ảnh kỷ niệm <span class="count-pill count-pill-cyan" id="fwImageCountPill">0</span></h2>
+                                    <h2>Hình ảnh kỷ niệm <span class="count-pill count-pill-cyan"
+                                            id="fwImageCountPill">0</span></h2>
                                     <p>Xuất hiện bay lên bầu trời và nở hình trái tim / vòng tròn khi pháo nổ</p>
                                 </div>
                             </div>
@@ -568,21 +693,27 @@
                         <div id="fireworkImagesList" class="dynamic-list"></div>
 
                         <div class="fw-image-actions-row">
-                            <label class="device-upload-btn fw-upload-btn" title="Chọn một hoặc nhiều ảnh trực tiếp từ điện thoại hoặc máy tính">
+                            <label class="device-upload-btn fw-upload-btn"
+                                title="Chọn một hoặc nhiều ảnh trực tiếp từ điện thoại hoặc máy tính">
                                 <i class="fas fa-cloud-arrow-up"></i>
                                 <span>Tải ảnh từ thiết bị</span>
                                 <input type="file" id="fwImagesFileInput" accept="image/*" multiple class="hidden">
                             </label>
-                            <button type="button" class="outline-btn fw-fallback-link-btn" id="btnAddFwImage" title="Dán link ảnh từ Postimg, Google Drive hoặc Dropbox">
+                            <button type="button" class="outline-btn fw-fallback-link-btn" id="btnAddFwImage"
+                                title="Dán link ảnh từ Postimg, Google Drive hoặc Dropbox">
                                 <i class="fas fa-link"></i> Dán link ảnh (dự phòng)
                             </button>
                         </div>
 
                         <details class="compact-guide fallback-link-details">
-                            <summary><i class="fas fa-circle-info"></i> Hướng dẫn lấy link ảnh dự phòng (Postimg / Google Drive / Dropbox)</summary>
+                            <summary><i class="fas fa-circle-info"></i> Hướng dẫn lấy link ảnh dự phòng (Postimg /
+                                Google Drive / Dropbox)</summary>
                             <ol>
-                                <li>Truy cập <a href="https://postimg.cc/" target="_blank" rel="noopener">postimg.cc</a> → Tải ảnh lên → Copy mục <strong>"Liên kết trực tiếp" (Direct link)</strong>.</li>
-                                <li>Hoặc dán link chia sẻ <strong>Google Drive</strong> (chế độ công khai) / <strong>Dropbox</strong> — hệ thống tự chuyển thành link ảnh trực tiếp.</li>
+                                <li>Truy cập <a href="https://postimg.cc/" target="_blank" rel="noopener">postimg.cc</a>
+                                    → Tải ảnh lên → Copy mục <strong>"Liên kết trực tiếp" (Direct link)</strong>.</li>
+                                <li>Hoặc dán link chia sẻ <strong>Google Drive</strong> (chế độ công khai) /
+                                    <strong>Dropbox</strong> — hệ thống tự chuyển thành link ảnh trực tiếp.
+                                </li>
                             </ol>
                         </details>
                     </div>
@@ -593,7 +724,8 @@
                             <div class="heading-left">
                                 <span class="section-icon icon-purple"><i class="fas fa-film"></i></span>
                                 <div>
-                                    <h2>Video kỷ niệm (Catbox.moe / MP4) <span class="count-pill" id="fwVideoCountPill">0</span></h2>
+                                    <h2>Video kỷ niệm (Catbox.moe / MP4) <span class="count-pill"
+                                            id="fwVideoCountPill">0</span></h2>
                                     <p>Tự động phát lặp nhẹ nhàng khi bay lên cùng màn pháo hoa</p>
                                 </div>
                             </div>
@@ -603,10 +735,13 @@
                         </div>
 
                         <details class="compact-guide">
-                            <summary><i class="fas fa-circle-info"></i> Hướng dẫn upload video miễn phí lên Catbox.moe</summary>
+                            <summary><i class="fas fa-circle-info"></i> Hướng dẫn upload video miễn phí lên Catbox.moe
+                            </summary>
                             <ol>
-                                <li>Truy cập <a href="https://catbox.moe/" target="_blank" rel="noopener">catbox.moe</a> và chọn tệp video ngắn (`.mp4` / `.webm`).</li>
-                                <li>Copy đường dẫn trả về (dạng <code>https://files.catbox.moe/xxxxx.mp4</code>) và dán vào bên dưới.</li>
+                                <li>Truy cập <a href="https://catbox.moe/" target="_blank" rel="noopener">catbox.moe</a>
+                                    và chọn tệp video ngắn (`.mp4` / `.webm`).</li>
+                                <li>Copy đường dẫn trả về (dạng <code>https://files.catbox.moe/xxxxx.mp4</code>) và dán
+                                    vào bên dưới.</li>
                             </ol>
                         </details>
 
@@ -624,7 +759,8 @@
                             <span>Lưu & Tạo Link Pháo Hoa</span>
                         </button>
                         <div class="secondary-actions">
-                            <a href="HappyNewYeah/index.html?preview=local" target="_blank" rel="noopener" class="outline-btn" id="btnPreviewFirework">
+                            <a href="HappyNewYeah/index.html?preview=local" target="_blank" rel="noopener"
+                                class="outline-btn" id="btnPreviewFirework">
                                 <i class="fas fa-eye"></i> Xem thử bản nháp
                             </a>
                             <a href="HappyNewYeah/index.html" target="_blank" rel="noopener" class="outline-btn">
@@ -675,7 +811,9 @@
 
                         <div class="preview-tips">
                             <i class="fas fa-wand-magic-sparkles"></i>
-                            <span>Trên trang pháo hoa thực tế, người xem còn có thể <strong>tự gõ & thả lời chúc bay lên trời</strong>, bấm <strong>bắn pháo chữ</strong>, đổi bầu trời và <strong>chụp ảnh kỷ niệm PNG</strong>!</span>
+                            <span>Trên trang pháo hoa thực tế, người xem còn có thể <strong>tự gõ & thả lời chúc bay lên
+                                    trời</strong>, bấm <strong>bắn pháo chữ</strong>, đổi bầu trời và <strong>chụp ảnh
+                                    kỷ niệm PNG</strong>!</span>
                         </div>
                     </div>
                 </aside>
@@ -699,10 +837,12 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="xmasCoverTitle"><i class="fas fa-heading"></i> Tiêu đề bìa thiệp</label>
-                                <input type="text" id="xmasCoverTitle" maxlength="60" placeholder="VD: Giáng Sinh An Lành">
+                                <input type="text" id="xmasCoverTitle" maxlength="60"
+                                    placeholder="VD: Giáng Sinh An Lành">
                             </div>
                             <div class="form-group">
-                                <label for="xmasCoverBadge"><i class="fas fa-snowflake"></i> Dòng nhãn mùa lễ hội</label>
+                                <label for="xmasCoverBadge"><i class="fas fa-snowflake"></i> Dòng nhãn mùa lễ
+                                    hội</label>
                                 <input type="text" id="xmasCoverBadge" maxlength="40" placeholder="VD: Mùa Lễ Hội 2026">
                             </div>
                         </div>
@@ -710,21 +850,26 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="xmasRecipient"><i class="fas fa-heart"></i> Lời mở đầu (Người nhận)</label>
-                                <input type="text" id="xmasRecipient" maxlength="60" placeholder="VD: Gửi Minh Anh thân yêu,">
+                                <input type="text" id="xmasRecipient" maxlength="60"
+                                    placeholder="VD: Gửi Minh Anh thân yêu,">
                             </div>
                             <div class="form-group">
-                                <label for="xmasSignature"><i class="fas fa-feather-pointed"></i> Chữ ký người gửi</label>
-                                <input type="text" id="xmasSignature" maxlength="70" placeholder="VD: Thân mến, Gửi trọn yêu thương ♥">
+                                <label for="xmasSignature"><i class="fas fa-feather-pointed"></i> Chữ ký người
+                                    gửi</label>
+                                <input type="text" id="xmasSignature" maxlength="70"
+                                    placeholder="VD: Thân mến, Gửi trọn yêu thương ♥">
                             </div>
                         </div>
 
                         <div class="form-group">
                             <label for="xmasHeadline"><i class="fas fa-star"></i> Tiêu đề lời chúc bên trong</label>
-                            <input type="text" id="xmasHeadline" maxlength="80" placeholder="VD: Chúc Mừng Giáng Sinh Ấm Áp!">
+                            <input type="text" id="xmasHeadline" maxlength="80"
+                                placeholder="VD: Chúc Mừng Giáng Sinh Ấm Áp!">
                         </div>
 
                         <div class="form-group">
-                            <label for="xmasMessage"><i class="fas fa-envelope-open-text"></i> Nội dung lời chúc chính</label>
+                            <label for="xmasMessage"><i class="fas fa-envelope-open-text"></i> Nội dung lời chúc
+                                chính</label>
                             <div class="template-bar">
                                 <span class="template-label"><i class="fas fa-sparkles"></i> Mẫu nhanh:</span>
                                 <button type="button" class="template-chip" data-xmas-tpl="warm">🎄 Ấm áp</button>
@@ -732,7 +877,8 @@
                                 <button type="button" class="template-chip" data-xmas-tpl="friends">✨ Bạn thân</button>
                                 <button type="button" class="template-chip" data-xmas-tpl="family">🏡 Gia đình</button>
                             </div>
-                            <textarea id="xmasMessage" rows="4" maxlength="1000" placeholder="Viết lời chúc Giáng sinh ấm áp (nhấn Enter tạo đoạn văn mới)..."></textarea>
+                            <textarea id="xmasMessage" rows="4" maxlength="1000"
+                                placeholder="Viết lời chúc Giáng sinh ấm áp (nhấn Enter tạo đoạn văn mới)..."></textarea>
                         </div>
                     </div>
 
@@ -760,8 +906,10 @@
 
                         <div id="xmasCustomMusicBox" class="custom-music-box hidden" style="margin-top: 12px;">
                             <div class="form-grid">
-                                <input type="url" id="xmasCustomMusicUrl" placeholder="Dán link YouTube hoặc link .mp3 trực tiếp...">
-                                <input type="number" id="xmasCustomMusicStart" min="0" max="7200" placeholder="Bắt đầu từ giây... (VD: 15)">
+                                <input type="url" id="xmasCustomMusicUrl"
+                                    placeholder="Dán link YouTube hoặc link .mp3 trực tiếp...">
+                                <input type="number" id="xmasCustomMusicStart" min="0" max="7200"
+                                    placeholder="Bắt đầu từ giây... (VD: 15)">
                             </div>
                         </div>
                     </div>
@@ -772,7 +920,39 @@
                             <span class="section-icon icon-rose"><i class="fas fa-gifts"></i></span>
                             <div>
                                 <h2>8 Hộp Quà 3D Xoay 360° Quanh Gốc Cây Thông</h2>
-                                <p>Người nhận có thể xoay cây thông 3D mọi góc để mở nắp từng hộp quà. Bạn có thể dán link ảnh hoặc bấm <strong>Tải ảnh</strong> từ máy ngay tại đây!</p>
+                                <p>Người nhận có thể xoay cây thông 3D mọi góc để mở nắp từng hộp quà. Bạn có thể dán
+                                    link ảnh hoặc bấm <strong>Tải ảnh</strong> từ máy ngay tại đây!</p>
+                            </div>
+                        </div>
+
+                        <div class="qr-ai-box" style="margin-bottom: 14px;">
+                            <div class="qr-ai-header">
+                                <span class="qr-ai-badge"><i class="fas fa-robot"></i> Groq AI Viết Quà Noel</span>
+                                <p>Nhập đối tượng hoặc phong cách mong muốn — AI tự viết tên &amp; lời chúc riêng ý
+                                    nghĩa cho cả 8 hộp quà!</p>
+                            </div>
+                            <div class="qr-ai-input-row">
+                                <input type="text" id="xmasAiGiftsNote" maxlength="120"
+                                    placeholder="VD: Gửi người yêu Minh Anh — lãng mạn, ấm áp, hay thích uống trà sữa...">
+                                <button type="button" class="primary-cta-btn compact-btn qr-ai-gen-btn"
+                                    id="btnAiGenerateXmasGifts">
+                                    <i class="fas fa-wand-magic-sparkles"></i>
+                                    <span>AI viết 8 hộp quà</span>
+                                </button>
+                            </div>
+                            <div class="qr-ai-chips">
+                                <button type="button" class="template-chip"
+                                    data-xmas-ai-preset="Gửi người yêu — lãng mạn, ngọt ngào, ấm áp mùa đông">❤️ Người
+                                    yêu</button>
+                                <button type="button" class="template-chip"
+                                    data-xmas-ai-preset="Gửi bạn thân — vui vẻ, hài hước, chân thành, đầy kỷ niệm">👯
+                                    Bạn thân</button>
+                                <button type="button" class="template-chip"
+                                    data-xmas-ai-preset="Gửi gia đình, bố mẹ — ấm cúng, biết ơn, chúc sức khỏe bình an">🏡
+                                    Gia đình</button>
+                                <button type="button" class="template-chip"
+                                    data-xmas-ai-preset="Gửi em trai / em gái — dễ thương, động viên, vui tươi">🎁
+                                    Anh/Chị/Em</button>
                             </div>
                         </div>
 
@@ -814,7 +994,8 @@
                             </div>
 
                             <div class="xmas-pv-tree-ring">
-                                <img src="christmas/assets/christmas-tree-3d.jpg" alt="Cây thông Noel 3D" class="xmas-pv-tree-img">
+                                <img src="christmas/assets/christmas-tree-3d.jpg" alt="Cây thông Noel 3D"
+                                    class="xmas-pv-tree-img">
                             </div>
 
                             <div class="preview-center" style="margin-top: 4px;">
@@ -826,14 +1007,17 @@
                             </div>
 
                             <div class="preview-hud-bottom">
-                                <span><i class="fas fa-arrows-rotate" style="color: #fce39a;"></i> Xoay 360° mở 8 hộp quà 3D</span>
+                                <span><i class="fas fa-arrows-rotate" style="color: #fce39a;"></i> Xoay 360° mở 8 hộp
+                                    quà 3D</span>
                                 <span id="xmasPvPhotoCount">8 ảnh 3D Blender</span>
                             </div>
                         </div>
 
                         <div class="preview-tips">
                             <i class="fas fa-lock"></i>
-                            <span>Chế độ <strong>chỉ xem cho người nhận</strong>: khi gửi link chia sẻ (<code>?id=...</code>), người nhận chỉ có thể mở thiệp, xoay 3D & mở 8 hộp quà — <strong>không thể sửa lời chúc hay thay đổi ảnh</strong>!</span>
+                            <span>Chế độ <strong>chỉ xem cho người nhận</strong>: khi gửi link chia sẻ
+                                (<code>?id=...</code>), người nhận chỉ có thể mở thiệp, xoay 3D & mở 8 hộp quà —
+                                <strong>không thể sửa lời chúc hay thay đổi ảnh</strong>!</span>
                         </div>
                     </div>
                 </aside>
@@ -850,7 +1034,8 @@
                             <span class="section-icon icon-purple"><i class="fas fa-clock-rotate-left"></i></span>
                             <div>
                                 <h2>Lịch sử trang đã tạo</h2>
-                                <p>Các đường link sinh nhật, pháo hoa và thiệp Giáng sinh bạn tạo trên trình duyệt này — bấm nút QR để ghép khung lễ hội ngay!</p>
+                                <p>Các đường link sinh nhật, pháo hoa và thiệp Giáng sinh bạn tạo trên trình duyệt này —
+                                    bấm nút QR để ghép khung lễ hội ngay!</p>
                             </div>
                         </div>
                         <button type="button" class="ghost-danger-btn" id="btnClearHistory">
@@ -860,10 +1045,14 @@
 
                     <div class="history-filters" id="historyFilters">
                         <button type="button" class="pill-btn active" data-filter="all">Tất cả</button>
-                        <button type="button" class="pill-btn" data-filter="birthday"><i class="fas fa-cake-candles"></i> Sinh nhật</button>
-                        <button type="button" class="pill-btn" data-filter="firework"><i class="fas fa-fire"></i> Pháo hoa</button>
-                        <button type="button" class="pill-btn" data-filter="christmas"><i class="fas fa-tree"></i> Giáng sinh</button>
-                        <button type="button" class="pill-btn" data-filter="book"><i class="fas fa-book-open"></i> Sổ kỷ niệm</button>
+                        <button type="button" class="pill-btn" data-filter="birthday"><i
+                                class="fas fa-cake-candles"></i> Sinh nhật</button>
+                        <button type="button" class="pill-btn" data-filter="firework"><i class="fas fa-fire"></i> Pháo
+                            hoa</button>
+                        <button type="button" class="pill-btn" data-filter="christmas"><i class="fas fa-tree"></i> Giáng
+                            sinh</button>
+                        <button type="button" class="pill-btn" data-filter="book"><i class="fas fa-book-open"></i> Sổ kỷ
+                            niệm</button>
                     </div>
 
                     <div id="historyList" class="history-list"></div>
@@ -875,7 +1064,8 @@
                         <span class="section-icon icon-purple"><i class="fas fa-book-open"></i></span>
                         <div>
                             <h2>Cuốn Sổ Kỷ Niệm</h2>
-                            <p>Gom nhiều thiệp (sinh nhật, pháo hoa, Giáng sinh…) của cùng một người vào <strong>một link duy nhất</strong>. Người nhận chỉ xem, không sửa được.</p>
+                            <p>Gom nhiều thiệp (sinh nhật, pháo hoa, Giáng sinh…) của cùng một người vào <strong>một
+                                    link duy nhất</strong>. Người nhận chỉ xem, không sửa được.</p>
                         </div>
                     </div>
 
@@ -890,8 +1080,10 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="bookMessage"><i class="fas fa-feather-pointed"></i> Lời mở đầu <span class="opt">(tùy chọn)</span></label>
-                        <textarea id="bookMessage" rows="2" maxlength="300" placeholder="VD: Gom lại những khoảnh khắc mình đã dành tặng bạn trong năm nay 💖"></textarea>
+                        <label for="bookMessage"><i class="fas fa-feather-pointed"></i> Lời mở đầu <span
+                                class="opt">(tùy chọn)</span></label>
+                        <textarea id="bookMessage" rows="2" maxlength="300"
+                            placeholder="VD: Gom lại những khoảnh khắc mình đã dành tặng bạn trong năm nay 💖"></textarea>
                     </div>
 
                     <div class="form-group">
@@ -909,7 +1101,8 @@
                             <input type="url" id="bookExtraUrl" placeholder="https://...">
                         </div>
                     </div>
-                    <button type="button" class="add-item-btn" id="btnBookAddExtra"><i class="fas fa-plus"></i> Thêm link vào danh sách</button>
+                    <button type="button" class="add-item-btn" id="btnBookAddExtra"><i class="fas fa-plus"></i> Thêm
+                        link vào danh sách</button>
 
                     <div class="form-actions" style="margin-top:14px">
                         <button type="button" class="primary-cta-btn cta-qr-studio" id="btnSaveBook">
@@ -925,7 +1118,9 @@
                         <span class="section-icon icon-amber"><i class="fas fa-qrcode"></i></span>
                         <div>
                             <h2>Tạo Mã QR &amp; Chọn Khung Lễ Hội</h2>
-                            <p>Chọn khung thiết kế tinh tế có sẵn hoặc <strong>tự tải khung ảnh JPG / PNG của riêng bạn</strong> lên rồi kéo thả, căn chỉnh vị trí &amp; kích thước mã QR trực tiếp trên ảnh!</p>
+                            <p>Chọn khung thiết kế tinh tế có sẵn hoặc <strong>tự tải khung ảnh JPG / PNG của riêng
+                                    bạn</strong> lên rồi kéo thả, căn chỉnh vị trí &amp; kích thước mã QR trực tiếp trên
+                                ảnh!</p>
                         </div>
                     </div>
 
@@ -934,7 +1129,8 @@
                         <div class="qr-step-badge"><span>Bước 1</span> Nhập link hoặc chọn nhanh link đã tạo</div>
 
                         <div class="form-group">
-                            <label for="qrQuickLinkSelect"><i class="fas fa-clock-rotate-left"></i> Chọn nhanh từ danh sách link đã tạo <span class="opt">(tùy chọn)</span></label>
+                            <label for="qrQuickLinkSelect"><i class="fas fa-clock-rotate-left"></i> Chọn nhanh từ danh
+                                sách link đã tạo <span class="opt">(tùy chọn)</span></label>
                             <select id="qrQuickLinkSelect" class="studio-select">
                                 <option value="">— Hoặc tự nhập đường link / văn bản bất kỳ bên dưới —</option>
                             </select>
@@ -942,37 +1138,47 @@
 
                         <div class="form-grid">
                             <div class="form-group">
-                                <label for="qrStudioUrl"><i class="fas fa-link"></i> Đường link hoặc nội dung văn bản <span class="req">*</span></label>
-                                <input type="text" id="qrStudioUrl" placeholder="Dán link thiệp chúc mừng hoặc nội dung bất kỳ...">
+                                <label for="qrStudioUrl"><i class="fas fa-link"></i> Đường link hoặc nội dung văn bản
+                                    <span class="req">*</span></label>
+                                <input type="text" id="qrStudioUrl"
+                                    placeholder="Dán link thiệp chúc mừng hoặc nội dung bất kỳ...">
                             </div>
                             <div class="form-group">
-                                <label for="qrStudioCaption"><i class="fas fa-feather-pointed"></i> Dòng chữ ghi chú dưới mã QR</label>
-                                <input type="text" id="qrStudioCaption" maxlength="65" placeholder="VD: Quét để mở thiệp chúc mừng ✨" value="Quét để mở thiệp chúc mừng ✨">
+                                <label for="qrStudioCaption"><i class="fas fa-feather-pointed"></i> Dòng chữ ghi chú
+                                    dưới mã QR</label>
+                                <input type="text" id="qrStudioCaption" maxlength="65"
+                                    placeholder="VD: Quét để mở thiệp chúc mừng ✨" value="Quét để mở thiệp chúc mừng ✨">
                             </div>
                         </div>
 
                         <div class="qr-step1-actions">
-                            <button type="button" class="primary-cta-btn compact-btn cta-qr-studio" id="btnGenerateFestiveQr">
+                            <button type="button" class="primary-cta-btn compact-btn cta-qr-studio"
+                                id="btnGenerateFestiveQr">
                                 <i class="fas fa-qrcode"></i>
                                 <span>Tạo mã QR &amp; Chọn khung</span>
                             </button>
-                            <label class="outline-btn compact-outline-btn qr-quick-upload-trigger" title="Tải khung ảnh JPG hoặc PNG từ máy lên để chèn QR vào giữa">
+                            <label class="outline-btn compact-outline-btn qr-quick-upload-trigger"
+                                title="Tải khung ảnh JPG hoặc PNG từ máy lên để chèn QR vào giữa">
                                 <i class="fas fa-image"></i>
                                 <span>Tải khung JPG / PNG của bạn</span>
-                                <input type="file" id="qrCustomFrameInput" accept="image/png,image/jpeg,image/webp" class="hidden">
+                                <input type="file" id="qrCustomFrameInput" accept="image/png,image/jpeg,image/webp"
+                                    class="hidden">
                             </label>
-                            <span class="qr-step1-hint"><i class="fas fa-shield-check"></i> 100% offline • Xuất ảnh giữ nguyên độ nét</span>
+                            <span class="qr-step1-hint"><i class="fas fa-shield-check"></i> 100% offline • Xuất ảnh giữ
+                                nguyên độ nét</span>
                         </div>
                     </div>
 
                     <!-- STEP 2: CHOOSE FESTIVE FRAME OR EDIT ON UPLOADED JPG/PNG -->
                     <div id="qrStep2Panel" class="qr-step2-panel hidden">
-                        <div class="qr-step-badge qr-step-badge-2"><span>Bước 2</span> Chọn khung có sẵn hoặc tự tải khung JPG / PNG &amp; kéo thả vị trí QR</div>
+                        <div class="qr-step-badge qr-step-badge-2"><span>Bước 2</span> Chọn khung có sẵn hoặc tự tải
+                            khung JPG / PNG &amp; kéo thả vị trí QR</div>
 
                         <div class="qr-step2-layout">
                             <!-- Left: Category Tabs, Presets Grid OR Custom JPG/PNG Editor -->
                             <div class="qr-frames-controls">
-                                <div class="qr-cat-tabs" id="qrCategoryTabs" role="tablist" aria-label="Danh mục khung lễ hội"></div>
+                                <div class="qr-cat-tabs" id="qrCategoryTabs" role="tablist"
+                                    aria-label="Danh mục khung lễ hội"></div>
 
                                 <!-- Preset Frame Grid (hidden when in Custom Upload tab) -->
                                 <div class="qr-frame-grid" id="qrFrameGrid"></div>
@@ -982,8 +1188,10 @@
                                     <div id="qrCustomDropzone" class="qr-dropzone">
                                         <i class="fas fa-cloud-arrow-up"></i>
                                         <div>
-                                            <strong id="qrCustomFileName">Kéo thả hoặc bấm để tải khung ảnh JPG / PNG của bạn</strong>
-                                            <p>Hỗ trợ cả ảnh JPG thông thường lẫn khung PNG trong suốt (đục lỗ ở giữa)</p>
+                                            <strong id="qrCustomFileName">Kéo thả hoặc bấm để tải khung ảnh JPG / PNG
+                                                của bạn</strong>
+                                            <p>Hỗ trợ cả ảnh JPG thông thường lẫn khung PNG trong suốt (đục lỗ ở giữa)
+                                            </p>
                                         </div>
                                         <button type="button" class="secondary-mini-btn" id="btnTriggerCustomFrameFile">
                                             <i class="fas fa-folder-open"></i> Chọn ảnh khung
@@ -993,58 +1201,85 @@
                                     <div id="qrCustomControlsBody" class="qr-custom-controls hidden">
                                         <div class="qr-drag-tip">
                                             <i class="fas fa-hand-pointer"></i>
-                                            <span><strong>Mẹo:</strong> Kéo trực tiếp mã QR trên ảnh xem trước bên phải để di chuyển (tự hút căn giữa), hoặc kéo <strong>chấm hồng góc dưới-phải</strong> để chỉnh to/nhỏ!</span>
+                                            <span><strong>Mẹo:</strong> Kéo trực tiếp mã QR trên ảnh xem trước bên phải
+                                                để di chuyển (tự hút căn giữa), hoặc kéo <strong>chấm hồng góc
+                                                    dưới-phải</strong> để chỉnh to/nhỏ!</span>
                                         </div>
 
                                         <!-- Quick Align Buttons -->
                                         <div class="qr-align-bar">
-                                            <button type="button" class="pill-btn" id="btnQrCenterBoth" title="Đặt QR chính giữa khung ảnh"><i class="fas fa-crosshairs"></i> Chính giữa</button>
-                                            <button type="button" class="pill-btn" id="btnQrCenterX" title="Căn giữa theo chiều ngang"><i class="fas fa-arrows-left-right"></i> Giữa ngang</button>
-                                            <button type="button" class="pill-btn" id="btnQrCenterY" title="Căn giữa theo chiều dọc"><i class="fas fa-arrows-up-down"></i> Giữa dọc</button>
-                                            <button type="button" class="pill-btn" id="btnQrResetPos" title="Đặt lại vị trí & kích thước mặc định"><i class="fas fa-rotate-left"></i> Đặt lại</button>
+                                            <button type="button" class="pill-btn" id="btnQrCenterBoth"
+                                                title="Đặt QR chính giữa khung ảnh"><i class="fas fa-crosshairs"></i>
+                                                Chính giữa</button>
+                                            <button type="button" class="pill-btn" id="btnQrCenterX"
+                                                title="Căn giữa theo chiều ngang"><i
+                                                    class="fas fa-arrows-left-right"></i> Giữa ngang</button>
+                                            <button type="button" class="pill-btn" id="btnQrCenterY"
+                                                title="Căn giữa theo chiều dọc"><i class="fas fa-arrows-up-down"></i>
+                                                Giữa dọc</button>
+                                            <button type="button" class="pill-btn" id="btnQrResetPos"
+                                                title="Đặt lại vị trí & kích thước mặc định"><i
+                                                    class="fas fa-rotate-left"></i> Đặt lại</button>
                                         </div>
 
                                         <!-- Layer Mode (Above JPG vs Behind Transparent PNG) -->
                                         <div class="form-group" style="margin-top: 12px; margin-bottom: 12px;">
-                                            <label><i class="fas fa-layer-group"></i> Thứ tự lớp QR trên khung ảnh</label>
+                                            <label><i class="fas fa-layer-group"></i> Thứ tự lớp QR trên khung
+                                                ảnh</label>
                                             <div class="qr-ratio-pills" id="qrLayerModePills">
-                                                <button type="button" class="pill-btn active" data-qr-layer="above">QR nằm TRÊN ảnh (JPG / PNG)</button>
-                                                <button type="button" class="pill-btn" data-qr-layer="behind">QR nằm DƯỚI khung PNG trong suốt</button>
+                                                <button type="button" class="pill-btn active" data-qr-layer="above">QR
+                                                    nằm TRÊN ảnh (JPG / PNG)</button>
+                                                <button type="button" class="pill-btn" data-qr-layer="behind">QR nằm
+                                                    DƯỚI khung PNG trong suốt</button>
                                             </div>
                                         </div>
 
                                         <!-- Precision Sliders -->
                                         <div class="qr-sliders-grid">
                                             <div class="form-group">
-                                                <label for="qrCustomScale">Kích thước QR: <strong id="qrCustomScaleVal">42%</strong></label>
-                                                <input type="range" id="qrCustomScale" min="14" max="82" value="42" class="portrait-range">
+                                                <label for="qrCustomScale">Kích thước QR: <strong
+                                                        id="qrCustomScaleVal">42%</strong></label>
+                                                <input type="range" id="qrCustomScale" min="14" max="82" value="42"
+                                                    class="portrait-range">
                                             </div>
                                             <div class="form-group">
-                                                <label for="qrCustomRadius">Bo góc viền trắng: <strong id="qrCustomRadiusVal">18px</strong></label>
-                                                <input type="range" id="qrCustomRadius" min="0" max="44" value="18" class="portrait-range">
+                                                <label for="qrCustomRadius">Bo góc viền trắng: <strong
+                                                        id="qrCustomRadiusVal">18px</strong></label>
+                                                <input type="range" id="qrCustomRadius" min="0" max="44" value="18"
+                                                    class="portrait-range">
                                             </div>
                                             <div class="form-group">
-                                                <label for="qrCustomX">Vị trí ngang (X): <strong id="qrCustomXVal">50%</strong></label>
-                                                <input type="range" id="qrCustomX" min="5" max="95" value="50" class="portrait-range">
+                                                <label for="qrCustomX">Vị trí ngang (X): <strong
+                                                        id="qrCustomXVal">50%</strong></label>
+                                                <input type="range" id="qrCustomX" min="5" max="95" value="50"
+                                                    class="portrait-range">
                                             </div>
                                             <div class="form-group">
-                                                <label for="qrCustomY">Vị trí dọc (Y): <strong id="qrCustomYVal">50%</strong></label>
-                                                <input type="range" id="qrCustomY" min="5" max="95" value="50" class="portrait-range">
+                                                <label for="qrCustomY">Vị trí dọc (Y): <strong
+                                                        id="qrCustomYVal">50%</strong></label>
+                                                <input type="range" id="qrCustomY" min="5" max="95" value="50"
+                                                    class="portrait-range">
                                             </div>
                                             <div class="form-group">
-                                                <label for="qrCustomRot">Góc xoay nhẹ: <strong id="qrCustomRotVal">0°</strong></label>
-                                                <input type="range" id="qrCustomRot" min="-30" max="30" value="0" class="portrait-range">
+                                                <label for="qrCustomRot">Góc xoay nhẹ: <strong
+                                                        id="qrCustomRotVal">0°</strong></label>
+                                                <input type="range" id="qrCustomRot" min="-30" max="30" value="0"
+                                                    class="portrait-range">
                                             </div>
                                             <div class="form-group">
-                                                <label for="qrCustomPad">Viền trắng bảo vệ QR: <strong id="qrCustomPadVal">8%</strong></label>
-                                                <input type="range" id="qrCustomPad" min="3" max="16" value="8" class="portrait-range">
+                                                <label for="qrCustomPad">Viền trắng bảo vệ QR: <strong
+                                                        id="qrCustomPadVal">8%</strong></label>
+                                                <input type="range" id="qrCustomPad" min="3" max="16" value="8"
+                                                    class="portrait-range">
                                             </div>
                                         </div>
 
                                         <div class="qr-custom-toggles">
                                             <label class="toggle-switch-row">
                                                 <input type="checkbox" id="qrCustomWhiteBg">
-                                                <span>Thêm nền trắng lót dưới QR <small style="color: var(--text-muted);">(mặc định QR nền trong suốt PNG)</small></span>
+                                                <span>Thêm nền trắng lót dưới QR <small
+                                                        style="color: var(--text-muted);">(mặc định QR nền trong suốt
+                                                        PNG)</small></span>
                                             </label>
                                             <label class="toggle-switch-row">
                                                 <input type="checkbox" id="qrCustomShadow">
@@ -1056,11 +1291,14 @@
                                             </label>
                                         </div>
 
-                                        <div id="qrCustomCaptionColorRow" class="form-group hidden" style="margin-top: 8px; margin-bottom: 0;">
+                                        <div id="qrCustomCaptionColorRow" class="form-group hidden"
+                                            style="margin-top: 8px; margin-bottom: 0;">
                                             <label for="qrCustomCaptionColor">Màu chữ ghi chú trên khung ảnh</label>
                                             <div style="display: flex; align-items: center; gap: 10px;">
-                                                <input type="color" id="qrCustomCaptionColor" value="#ffffff" style="width: 44px; height: 34px; border: none; border-radius: 8px; cursor: pointer; background: transparent;">
-                                                <span style="font-size: 0.78rem; color: var(--text-secondary);">Chọn màu tương phản với nền ảnh của bạn</span>
+                                                <input type="color" id="qrCustomCaptionColor" value="#ffffff"
+                                                    style="width: 44px; height: 34px; border: none; border-radius: 8px; cursor: pointer; background: transparent;">
+                                                <span style="font-size: 0.78rem; color: var(--text-secondary);">Chọn màu
+                                                    tương phản với nền ảnh của bạn</span>
                                             </div>
                                         </div>
                                     </div>
@@ -1068,8 +1306,10 @@
 
                                 <div class="qr-customize-strip">
                                     <div class="form-group" id="qrStep2CaptionGroup">
-                                        <label for="qrStep2Caption"><i class="fas fa-pen"></i> Dòng chữ ghi chú dưới mã QR</label>
-                                        <input type="text" id="qrStep2Caption" maxlength="65" placeholder="VD: Chúc mừng năm mới! / Mở thiệp sinh nhật">
+                                        <label for="qrStep2Caption"><i class="fas fa-pen"></i> Dòng chữ ghi chú dưới mã
+                                            QR</label>
+                                        <input type="text" id="qrStep2Caption" maxlength="65"
+                                            placeholder="VD: Chúc mừng năm mới! / Mở thiệp sinh nhật">
                                     </div>
 
                                     <div class="qr-tune-row">
@@ -1080,8 +1320,10 @@
                                         <div class="form-group" id="qrPresetRatioGroup" style="margin-bottom: 0;">
                                             <label><i class="fas fa-expand"></i> Tỉ lệ khung mẫu PNG</label>
                                             <div class="qr-ratio-pills" id="qrRatioPills">
-                                                <button type="button" class="pill-btn active" data-qr-ratio="portrait">4:5 (1080×1350)</button>
-                                                <button type="button" class="pill-btn" data-qr-ratio="square">1:1 (1080×1080)</button>
+                                                <button type="button" class="pill-btn active"
+                                                    data-qr-ratio="portrait">4:5 (1080×1350)</button>
+                                                <button type="button" class="pill-btn" data-qr-ratio="square">1:1
+                                                    (1080×1080)</button>
                                             </div>
                                         </div>
                                     </div>
@@ -1091,7 +1333,8 @@
                             <!-- Right: Interactive Live Preview Canvas & Export Actions -->
                             <div class="qr-preview-panel">
                                 <div class="qr-preview-header">
-                                    <span id="qrActiveFrameLabel"><i class="fas fa-sparkles"></i> Noel 3D Cây Thông Vàng</span>
+                                    <span id="qrActiveFrameLabel"><i class="fas fa-sparkles"></i> Noel 3D Cây Thông
+                                        Vàng</span>
                                     <span class="live-dot" id="qrPreviewModeBadge">LIVE</span>
                                 </div>
 
@@ -1100,15 +1343,18 @@
                                 </div>
 
                                 <div class="qr-export-actions">
-                                    <button type="button" class="primary-cta-btn compact-btn cta-qr-studio" id="btnDownloadFramedQr">
+                                    <button type="button" class="primary-cta-btn compact-btn cta-qr-studio"
+                                        id="btnDownloadFramedQr">
                                         <i class="fas fa-download"></i>
                                         <span id="qrDownloadBtnLabel">Tải ảnh khung + mã QR (PNG)</span>
                                     </button>
                                     <div class="qr-export-secondary">
-                                        <button type="button" class="outline-btn compact-outline-btn" id="btnDownloadRawQr" title="Tải riêng mã QR PNG phông nền trong suốt">
+                                        <button type="button" class="outline-btn compact-outline-btn"
+                                            id="btnDownloadRawQr" title="Tải riêng mã QR PNG phông nền trong suốt">
                                             <i class="fas fa-qrcode"></i> Tải QR PNG trong suốt
                                         </button>
-                                        <button type="button" class="outline-btn compact-outline-btn" id="btnCopyStudioQrUrl">
+                                        <button type="button" class="outline-btn compact-outline-btn"
+                                            id="btnCopyStudioQrUrl">
                                             <i class="fas fa-copy"></i> Copy Link
                                         </button>
                                     </div>
@@ -1121,12 +1367,14 @@
         </section>
 
         <footer class="studio-footer">
-            <span>Made with <i class="fas fa-heart" style="color: #ff5ca4;"></i> • Lưu trữ an toàn trên Firebase Realtime Database</span>
+            <span>Made with <i class="fas fa-heart" style="color: #ff5ca4;"></i> • Lưu trữ an toàn trên Firebase
+                Realtime Database</span>
         </footer>
     </div>
 
     <!-- Wish Library Browser Modal -->
-    <div id="wishLibraryModal" class="studio-modal hidden" role="dialog" aria-modal="true" aria-labelledby="wishLibTitle">
+    <div id="wishLibraryModal" class="studio-modal hidden" role="dialog" aria-modal="true"
+        aria-labelledby="wishLibTitle">
         <div class="modal-backdrop" data-close-modal="wishLibraryModal"></div>
         <div class="modal-dialog modal-dialog-lg">
             <button type="button" class="modal-close" data-close-modal="wishLibraryModal" aria-label="Đóng thư viện">
@@ -1134,13 +1382,15 @@
             </button>
             <div class="lib-header">
                 <h3 id="wishLibTitle"><i class="fas fa-book-open"></i> Thư Viện Mẫu Lời Chúc</h3>
-                <p class="modal-subtitle" id="wishLibSubtitle">Chọn từng lời chúc yêu thích hoặc bấm chọn ngẫu nhiên để thêm vào danh sách</p>
+                <p class="modal-subtitle" id="wishLibSubtitle">Chọn từng lời chúc yêu thích hoặc bấm chọn ngẫu nhiên để
+                    thêm vào danh sách</p>
             </div>
 
             <div class="lib-toolbar">
                 <div class="lib-search-wrap">
                     <i class="fas fa-magnifying-glass"></i>
-                    <input type="text" id="wishLibSearch" placeholder="Tìm nhanh theo từ khóa (VD: bình an, bạn thân, 2026, hạnh phúc...)">
+                    <input type="text" id="wishLibSearch"
+                        placeholder="Tìm nhanh theo từ khóa (VD: bình an, bạn thân, 2026, hạnh phúc...)">
                 </div>
                 <div class="lib-quick-actions">
                     <button type="button" class="pill-btn" id="btnLibRandomPick">
@@ -1158,7 +1408,8 @@
             <div class="lib-footer">
                 <span class="lib-selection-info" id="wishLibSelectionInfo">Chưa chọn câu mới nào</span>
                 <div class="lib-footer-actions">
-                    <button type="button" class="outline-btn compact-outline-btn" data-close-modal="wishLibraryModal">Đóng</button>
+                    <button type="button" class="outline-btn compact-outline-btn"
+                        data-close-modal="wishLibraryModal">Đóng</button>
                     <button type="button" class="primary-cta-btn compact-btn" id="btnApplySelectedWishes" disabled>
                         <i class="fas fa-plus-circle"></i> Thêm lời chúc đã chọn
                     </button>
@@ -1192,7 +1443,8 @@
     </div>
 
     <!-- Custom Confirm Modal -->
-    <div id="confirmModal" class="studio-modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div id="confirmModal" class="studio-modal hidden" role="dialog" aria-modal="true"
+        aria-labelledby="confirmModalTitle">
         <div class="modal-backdrop" id="confirmBackdrop"></div>
         <div class="modal-dialog modal-dialog-sm">
             <div class="confirm-icon"><i class="fas fa-triangle-exclamation"></i></div>

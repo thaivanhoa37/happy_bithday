@@ -426,64 +426,86 @@
                 <button type="button" class="modal-close" data-wg-close aria-label="Đóng"><i class="fas fa-xmark"></i></button>
                 <div class="lib-header">
                     <h3><i class="fas fa-wand-magic-sparkles"></i> Trình Tạo Lời Chúc (Groq AI &amp; Offline)</h3>
-                    <p class="modal-subtitle">Nhập tên, chọn mối quan hệ &amp; tông giọng — tạo lời chúc cá nhân hóa siêu nhanh bằng <strong>Groq AI</strong> hoặc dùng ngay kho mẫu offline.</p>
+                    <p class="modal-subtitle">Tạo lời chúc cá nhân hóa siêu nhanh bằng <strong>Groq AI</strong> hoặc dùng ngay kho mẫu offline.</p>
                 </div>
-                <div class="form-grid" style="margin-top:12px">
-                    <div class="form-group"><label for="wgName">Tên người nhận</label><input type="text" id="wgName" maxlength="30" placeholder="VD: Minh Anh"></div>
-                    <div class="form-group"><label for="wgRelation">Mối quan hệ</label><select id="wgRelation" class="studio-select">${opt(RELATIONS)}</select></div>
-                </div>
-                <div class="form-grid">
-                    <div class="form-group"><label for="wgTone">Tông giọng</label><select id="wgTone" class="studio-select">${opt(TONES)}</select></div>
-                    <div class="form-group"><label for="wgOccasion">Dịp</label><select id="wgOccasion" class="studio-select">${opt(OCCASIONS)}</select></div>
-                </div>
-                <div class="form-group">
-                    <label for="wgExtraNote">Ghi chú / kỷ niệm riêng cho Groq AI <span class="opt">(tùy chọn)</span></label>
-                    <input type="text" id="wgExtraNote" maxlength="120" placeholder="VD: thích mèo, hay thức khuya, sắp thi đại học, mới đổi việc...">
-                </div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="wgCount">Số câu chúc muốn tạo</label>
-                        <select id="wgCount" class="studio-select">
-                            <option value="3">3 câu chúc</option>
-                            <option value="5" selected>5 câu chúc (mặc định)</option>
-                            <option value="8">8 câu chúc</option>
-                            <option value="10">10 câu chúc</option>
-                            <option value="12">12 câu chúc</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="wgTarget">Thêm lời chúc đã chọn vào</label>
-                        <select id="wgTarget" class="studio-select">
-                            <option value="birthday">Trang Sinh Nhật</option>
-                            <option value="firework">Pháo Hoa &amp; Kỷ Niệm</option>
-                            <option value="christmas">Thiệp Giáng Sinh 3D</option>
-                        </select>
-                    </div>
-                </div>
-                <details class="compact-guide" id="wgGroqSettings" style="margin-bottom:12px" ${savedKey ? "" : "open"}>
-                    <summary><i class="fas fa-key"></i> Cài đặt Groq AI API Key ${savedKey ? '<span style="color:#4ade80;margin-left:6px">✓ Đã lưu Key</span>' : '<span style="color:#fbbf24;margin-left:6px">(Cần nhập Key miễn phí)</span>'}</summary>
-                    <div style="display:grid;gap:8px;margin-top:10px">
-                        <div style="display:flex;gap:8px;align-items:center">
-                            <input type="password" id="wgGroqKey" value="${esc(savedKey)}" placeholder="Dán Groq API Key (bắt đầu bằng gsk_...)" autocomplete="off" style="flex:1">
-                            <button type="button" class="outline-btn" id="wgToggleKey" title="Hiện / Ẩn API Key" style="padding:8px 11px"><i class="fas fa-eye"></i></button>
+                <div class="wg-scroll-body">
+                    <div class="wg-grid-3">
+                        <div class="form-group">
+                            <label for="wgName">Tên người nhận</label>
+                            <input type="text" id="wgName" maxlength="30" placeholder="VD: Minh Anh">
                         </div>
-                        <div class="form-grid" style="margin-bottom:0">
-                            <select id="wgGroqModel" class="studio-select">${opt(GROQ_MODELS)}</select>
-                            <div style="font-size:0.76rem;color:var(--text-muted);display:flex;align-items:center">
-                                Key lưu riêng trên trình duyệt của bạn. Lấy miễn phí tại&nbsp;<a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:underline">console.groq.com</a>
+                        <div class="form-group">
+                            <label for="wgRelation">Mối quan hệ</label>
+                            <select id="wgRelation" class="studio-select">${opt(RELATIONS)}</select>
+                        </div>
+                        <div class="form-group">
+                            <label for="wgCount">Số câu chúc</label>
+                            <select id="wgCount" class="studio-select">
+                                <option value="3">3 câu</option>
+                                <option value="5" selected>5 câu</option>
+                                <option value="8">8 câu</option>
+                                <option value="10">10 câu</option>
+                                <option value="12">12 câu</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="wg-grid-3">
+                        <div class="form-group">
+                            <label for="wgTone">Tông giọng</label>
+                            <select id="wgTone" class="studio-select">${opt(TONES)}</select>
+                        </div>
+                        <div class="form-group">
+                            <label for="wgOccasion">Dịp</label>
+                            <select id="wgOccasion" class="studio-select">${opt(OCCASIONS)}</select>
+                        </div>
+                        <div class="form-group">
+                            <label for="wgTarget">Thêm vào</label>
+                            <select id="wgTarget" class="studio-select">
+                                <option value="birthday">Trang Sinh Nhật</option>
+                                <option value="firework">Pháo Hoa &amp; Kỷ Niệm</option>
+                                <option value="christmas">Thiệp Giáng Sinh 3D</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wgExtraNote">Ghi chú / kỷ niệm riêng cho Groq AI <span class="opt">(tùy chọn)</span></label>
+                        <input type="text" id="wgExtraNote" maxlength="120" placeholder="VD: thích mèo, hay thức khuya, sắp thi đại học, mới đổi việc...">
+                    </div>
+
+                    <details class="wg-groq-details" id="wgGroqSettings">
+                        <summary>
+                            <i class="fas fa-key"></i>
+                            <span>Cài đặt Groq AI API Key</span>
+                            ${savedKey ? '<span style="color:#4ade80;margin-left:auto">✓ Đã lưu Key</span>' : '<span style="color:#fbbf24;margin-left:auto">Chưa nhập Key</span>'}
+                        </summary>
+                        <div class="wg-groq-inner">
+                            <div class="wg-key-row">
+                                <input type="password" id="wgGroqKey" class="wg-key-input" value="${esc(savedKey)}" placeholder="Dán Groq API Key (bắt đầu bằng gsk_...)" autocomplete="off">
+                                <button type="button" class="wg-eye-btn" id="wgToggleKey" title="Hiện / Ẩn API Key"><i class="fas fa-eye"></i></button>
+                            </div>
+                            <div class="wg-groq-meta-row">
+                                <select id="wgGroqModel" class="studio-select">${opt(GROQ_MODELS)}</select>
+                                <div class="wg-groq-hint">
+                                    Key lưu riêng trên trình duyệt. Lấy miễn phí tại <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a>
+                                </div>
                             </div>
                         </div>
+                    </details>
+
+                    <label class="wg-auto-add-label">
+                        <input type="checkbox" id="wgAutoAdd" checked>
+                        <span>Tự động thêm ngay vào danh sách lời chúc sau khi tạo</span>
+                    </label>
+
+                    <div class="wg-actions-row">
+                        <button type="button" class="primary-cta-btn compact-btn" id="wgGenerateAI"><i class="fas fa-robot"></i><span>Gợi ý bằng Groq AI</span></button>
+                        <button type="button" class="outline-btn" id="wgGenerate"><i class="fas fa-bolt"></i><span>Tạo nhanh Offline</span></button>
                     </div>
-                </details>
-                <label style="display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;font-size:0.84rem;color:var(--text-main);cursor:pointer;user-select:none">
-                    <input type="checkbox" id="wgAutoAdd" checked style="width:16px;height:16px;accent-color:#ec4899;cursor:pointer">
-                    <span>Tự động thêm ngay vào danh sách lời chúc sau khi tạo</span>
-                </label>
-                <div style="display:flex;gap:10px;flex-wrap:wrap">
-                    <button type="button" class="primary-cta-btn compact-btn" id="wgGenerateAI" style="flex:1 1 200px"><i class="fas fa-robot"></i><span>Gợi ý bằng Groq AI</span></button>
-                    <button type="button" class="outline-btn" id="wgGenerate" style="flex:0 1 auto;padding:10px 16px"><i class="fas fa-bolt"></i><span>Tạo nhanh Offline</span></button>
+
+                    <div id="wgResults" class="wg-results-list"></div>
                 </div>
-                <div id="wgResults" style="display:grid;gap:10px;margin-top:14px;max-height:38vh;overflow:auto"></div>
             </div>`;
         document.body.appendChild(modal);
 
