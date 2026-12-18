@@ -37,7 +37,9 @@
     let historyItems = safeParseJSON(localStorage.getItem(KEYS.history), []);
 
     let selectedTheme = "rose";
+    let selectedFinaleEffect = "heart";
     let musicMode = "default";
+    let uploadedAvatarDataUrl = "";
     let lastCreatedFireworkUrl = null;
     let activeHistoryFilter = "all";
     let currentQrUrl = "";
@@ -705,6 +707,34 @@
         });
     }
 
+    function renderFinaleEffectSelector() {
+        const container = document.getElementById("finaleEffectSelector");
+        if (!container || !window.BIRTHDAY_FINALE_EFFECTS) return;
+        container.innerHTML = "";
+
+        Object.values(window.BIRTHDAY_FINALE_EFFECTS).forEach((eff) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "finale-option" + (eff.id === selectedFinaleEffect ? " active" : "");
+            btn.setAttribute("role", "radio");
+            btn.setAttribute("aria-checked", String(eff.id === selectedFinaleEffect));
+            btn.innerHTML = `
+                <span class="finale-option-emoji" aria-hidden="true">${eff.emoji}</span>
+                <span class="finale-option-text">
+                    <span class="finale-option-name">${escapeHtml(eff.name)}</span>
+                    <span class="finale-option-desc">${escapeHtml(eff.desc)}</span>
+                </span>
+            `;
+            btn.addEventListener("click", () => {
+                selectedFinaleEffect = eff.id;
+                renderFinaleEffectSelector();
+                saveBirthdayDraft();
+                updateLivePreview();
+            });
+            container.appendChild(btn);
+        });
+    }
+
     // ===== FIREWORK SKY THEME & WORDS CONTROLS =====
     function renderFwSkyThemeSelector() {
         const container = document.getElementById("fwSkyThemeSelector");
@@ -848,7 +878,7 @@
         const titleVal = document.getElementById("fireworkTitle").value.trim();
         document.getElementById("fwPvTitleLabel").textContent = titleVal || "🎆 Pháo Hoa 3D";
 
-        const imgCount = fireworkImages.filter((u) => u && u.trim() && !u.startsWith("data:image")).length;
+        const imgCount = fireworkImages.filter((u) => u && u.trim()).length;
         const vidCount = fireworkVideos.filter((v) => isSupportedVideoUrl(v)).length;
         const portraitCount = Array.isArray(fwConfig.portraitFireworks) ? fwConfig.portraitFireworks.length : 0;
         const portraitTag = portraitCount > 0 ? ` • ✨ ${portraitCount} chân dung` : "";
@@ -1440,40 +1470,96 @@
         });
     }
 
-    // ===== BIRTHDAY DRAFT PERSISTENCE =====
+    // ===== BIRTHDAY AVATAR & DRAFT PERSISTENCE =====
+    function getActiveAvatarUrl() {
+        if (uploadedAvatarDataUrl) return uploadedAvatarDataUrl;
+        const urlEl = document.getElementById("avatarUrl");
+        return convertToDirectImageUrl(urlEl ? urlEl.value.trim() : "");
+    }
+
+    function updateAvatarUploadUI() {
+        const urlEl = document.getElementById("avatarUrl");
+        const labelEl = document.getElementById("avatarUploadBtnLabel");
+        const statusEl = document.getElementById("avatarUploadStatus");
+        const clearBtn = document.getElementById("btnClearAvatar");
+        const hasUrl = Boolean(urlEl && urlEl.value.trim());
+        const hasAny = Boolean(uploadedAvatarDataUrl || hasUrl);
+
+        if (labelEl) {
+            labelEl.textContent = hasAny ? "Đổi ảnh từ thiết bị" : "Tải ảnh từ thiết bị";
+        }
+        if (statusEl) {
+            if (uploadedAvatarDataUrl) {
+                statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Đã tải ảnh từ thiết bị`;
+                statusEl.classList.remove("hidden");
+            } else if (hasUrl) {
+                statusEl.innerHTML = `<i class="fas fa-link"></i> Đang dùng link dự phòng`;
+                statusEl.classList.remove("hidden");
+            } else {
+                statusEl.classList.add("hidden");
+            }
+        }
+        if (clearBtn) {
+            clearBtn.classList.toggle("hidden", !hasAny);
+        }
+    }
+
+    function setActiveAvatarUrl(rawVal) {
+        const val = typeof rawVal === "string" ? rawVal.trim() : "";
+        const urlEl = document.getElementById("avatarUrl");
+        if (val.startsWith("data:image")) {
+            uploadedAvatarDataUrl = val;
+            if (urlEl) urlEl.value = "";
+        } else {
+            uploadedAvatarDataUrl = "";
+            if (urlEl) urlEl.value = val;
+        }
+        updateAvatarUploadUI();
+    }
+
     function saveBirthdayDraft() {
         const draft = {
             name: document.getElementById("name").value,
             age: document.getElementById("age").value,
             date: document.getElementById("date").value,
             title: document.getElementById("title").value,
-            avatarUrl: document.getElementById("avatarUrl").value,
+            avatarUrl: getActiveAvatarUrl(),
             secretLetter: document.getElementById("secretLetter").value,
             fireworkLink: document.getElementById("fireworkLink").value,
             theme: selectedTheme,
+            finaleEffect: selectedFinaleEffect,
             musicMode,
             customMusicUrl: document.getElementById("customMusicUrl").value,
             customMusicName: document.getElementById("customMusicName").value,
             customMusicStart: document.getElementById("customMusicStart").value
         };
-        localStorage.setItem(KEYS.bdayDraft, JSON.stringify(draft));
-        localStorage.setItem(KEYS.bdayWishes, JSON.stringify(wishes));
+        try {
+            localStorage.setItem(KEYS.bdayDraft, JSON.stringify(draft));
+            localStorage.setItem(KEYS.bdayWishes, JSON.stringify(wishes));
+        } catch (_) {
+            showToast("Bộ nhớ nháp trình duyệt đã đầy — hãy bấm Tạo Link để lưu lên Firebase!", "warning", 3500);
+        }
     }
 
     function loadBirthdayDraft() {
         const draft = safeParseJSON(localStorage.getItem(KEYS.bdayDraft), null);
         if (!draft) {
             document.getElementById("title").value = "Chúc mừng sinh nhật";
+            setActiveAvatarUrl("");
             return;
         }
         document.getElementById("name").value = draft.name || "";
         document.getElementById("age").value = draft.age || "";
         document.getElementById("date").value = draft.date || "";
         document.getElementById("title").value = draft.title || "Chúc mừng sinh nhật";
-        document.getElementById("avatarUrl").value = draft.avatarUrl || "";
+        setActiveAvatarUrl(draft.avatarUrl || "");
         document.getElementById("secretLetter").value = draft.secretLetter || "";
         document.getElementById("fireworkLink").value = draft.fireworkLink || "";
         selectedTheme = draft.theme && window.CELEBRATION_THEMES[draft.theme] ? draft.theme : "rose";
+        selectedFinaleEffect =
+            draft.finaleEffect && window.BIRTHDAY_FINALE_EFFECTS?.[draft.finaleEffect]
+                ? draft.finaleEffect
+                : "heart";
         musicMode = draft.musicMode || "default";
         document.getElementById("customMusicUrl").value = draft.customMusicUrl || "";
         document.getElementById("customMusicName").value = draft.customMusicName || "";
@@ -1494,7 +1580,8 @@
         const nameVal = document.getElementById("name").value.trim() || "Người đặc biệt";
         const ageVal = document.getElementById("age").value.trim() || "22";
         const dateVal = document.getElementById("date").value.trim() || "01.01.00";
-        const avatarVal = convertToDirectImageUrl(document.getElementById("avatarUrl").value.trim());
+        const avatarVal = getActiveAvatarUrl();
+        updateAvatarUploadUI();
         const letterVal = document.getElementById("secretLetter").value.trim();
         const fwLinkVal = document.getElementById("fireworkLink").value.trim();
 
@@ -1532,6 +1619,14 @@
         musicBadge.innerHTML = music.enabled
             ? `<i class="fas fa-music"></i> ${escapeHtml(music.name)}`
             : `<i class="fas fa-volume-xmark"></i> Tắt nhạc`;
+
+        const finaleEff = window.getBirthdayFinaleEffect?.(selectedFinaleEffect);
+        const finaleEmojiEl = document.getElementById("previewFinaleEmoji");
+        const finaleTagEl = document.getElementById("previewFinaleTag");
+        if (finaleEff) {
+            if (finaleEmojiEl) finaleEmojiEl.textContent = finaleEff.emoji;
+            if (finaleTagEl) finaleTagEl.textContent = `Kết thúc: ${finaleEff.emoji} ${finaleEff.name}`;
+        }
 
         const letterEl = document.getElementById("previewLetterStatus");
         letterEl.innerHTML = letterVal
@@ -1657,7 +1752,7 @@
         const age = document.getElementById("age").value.trim();
         const date = document.getElementById("date").value.trim();
         const title = document.getElementById("title").value.trim() || "Chúc mừng sinh nhật";
-        const avatarUrl = convertToDirectImageUrl(document.getElementById("avatarUrl").value.trim());
+        const avatarUrl = getActiveAvatarUrl();
         const secretLetter = document.getElementById("secretLetter").value.trim();
         const fireworkLink = document.getElementById("fireworkLink").value.trim();
         const filteredWishes = wishes.map((w) => w.trim()).filter(Boolean);
@@ -1698,6 +1793,7 @@
             title,
             wishes: filteredWishes.length ? filteredWishes : ["Chúc mừng sinh nhật thật hạnh phúc! ❤️"],
             theme: selectedTheme,
+            finaleEffect: selectedFinaleEffect,
             avatarUrl: avatarUrl || null,
             secretLetter: secretLetter || null,
             fireworkLink: fireworkLink || null,
@@ -1896,19 +1992,27 @@
         }
     }
 
+    function saveFwImagesDraft() {
+        try {
+            localStorage.setItem(KEYS.fwImages, JSON.stringify(fireworkImages));
+        } catch (_) {
+            showToast("Bộ nhớ nháp trình duyệt đã đầy — hãy bấm Lưu & Tạo Link để lưu lên Firebase!", "warning", 3500);
+        }
+    }
+
     function renderFireworkImages() {
         const list = document.getElementById("fireworkImagesList");
         const countPill = document.getElementById("fwImageCountPill");
         if (!list) return;
 
-        const validCount = fireworkImages.filter((u) => u && u.trim() && !u.startsWith("data:image")).length;
+        const validCount = fireworkImages.filter((u) => u && u.trim()).length;
         countPill.textContent = String(validCount);
         list.innerHTML = "";
 
         if (fireworkImages.length === 0) {
             const empty = document.createElement("div");
             empty.className = "empty-list-state";
-            empty.textContent = "Chưa có hình ảnh nào — thêm URL ảnh để ảnh bay lên và bùng nổ hình trái tim!";
+            empty.textContent = "Chưa có hình ảnh nào — bấm \"Tải ảnh từ thiết bị\" để thêm ảnh bay lên và bùng nổ hình trái tim!";
             list.appendChild(empty);
             updateFireworkLivePreview();
             return;
@@ -1917,49 +2021,116 @@
         fireworkImages.forEach((imgUrl, idx) => {
             const row = document.createElement("div");
             row.className = "list-item-row";
+            const isUploaded = typeof imgUrl === "string" && imgUrl.startsWith("data:image");
 
             const thumb = document.createElement("img");
             thumb.className = "media-thumb";
             thumb.alt = "Xem trước ảnh";
-            const direct = convertToDirectImageUrl(imgUrl);
+            const direct = isUploaded ? imgUrl : convertToDirectImageUrl(imgUrl);
             thumb.src = direct || FALLBACK_IMG_SVG;
             thumb.onerror = () => {
                 thumb.src = FALLBACK_IMG_SVG;
             };
 
-            const input = document.createElement("input");
-            input.type = "url";
-            input.value = imgUrl.startsWith("data:image") ? "" : imgUrl;
-            input.placeholder = "https://i.postimg.cc/... hoặc link Google Drive";
-            input.addEventListener("input", () => {
-                fireworkImages[idx] = input.value.trim();
-                localStorage.setItem(KEYS.fwImages, JSON.stringify(fireworkImages));
-                const nextDirect = convertToDirectImageUrl(fireworkImages[idx]);
-                thumb.src = nextDirect || FALLBACK_IMG_SVG;
-                countPill.textContent = String(
-                    fireworkImages.filter((u) => u && u.trim() && !u.startsWith("data:image")).length
-                );
-                updateFireworkLivePreview();
+            const replaceLabel = document.createElement("label");
+            replaceLabel.className = "fw-row-upload-btn";
+            replaceLabel.title = isUploaded ? "Chọn ảnh khác từ thiết bị" : "Tải ảnh từ thiết bị thay cho link";
+            replaceLabel.innerHTML = `<i class="fas fa-upload"></i><span>${isUploaded ? "Đổi ảnh" : "Tải ảnh"}</span>`;
+            const replaceInput = document.createElement("input");
+            replaceInput.type = "file";
+            replaceInput.accept = "image/*";
+            replaceInput.className = "hidden";
+            replaceInput.addEventListener("change", async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                    const dataUrl = await compressUploadedImage(file, 640, 0.74);
+                    fireworkImages[idx] = dataUrl;
+                    saveFwImagesDraft();
+                    renderFireworkImages();
+                    showToast(`Đã cập nhật ảnh #${idx + 1} từ thiết bị!`, "success");
+                } catch (_) {
+                    showToast("Không đọc được tệp ảnh này!", "error");
+                }
+                e.target.value = "";
             });
+            replaceLabel.appendChild(replaceInput);
+
+            let middleEl;
+            if (isUploaded) {
+                const badge = document.createElement("div");
+                badge.className = "fw-uploaded-label";
+                badge.innerHTML = `<i class="fas fa-check-circle" style="color:#22d3ee;"></i><span>Ảnh từ thiết bị #${idx + 1}</span>`;
+                middleEl = badge;
+            } else {
+                const input = document.createElement("input");
+                input.type = "url";
+                input.value = imgUrl || "";
+                input.placeholder = "Link dự phòng: https://i.postimg.cc/... hoặc Google Drive";
+                input.addEventListener("input", () => {
+                    fireworkImages[idx] = input.value.trim();
+                    saveFwImagesDraft();
+                    const nextDirect = convertToDirectImageUrl(fireworkImages[idx]);
+                    thumb.src = nextDirect || FALLBACK_IMG_SVG;
+                    countPill.textContent = String(fireworkImages.filter((u) => u && u.trim()).length);
+                    updateFireworkLivePreview();
+                });
+                middleEl = input;
+            }
 
             const delBtn = createIconBtn("fa-trash", "Xóa", false, () => {
                 fireworkImages.splice(idx, 1);
-                localStorage.setItem(KEYS.fwImages, JSON.stringify(fireworkImages));
+                saveFwImagesDraft();
                 renderFireworkImages();
             }, true);
 
-            row.append(thumb, input, delBtn);
+            row.append(thumb, middleEl, replaceLabel, delBtn);
             list.appendChild(row);
         });
 
         updateFireworkLivePreview();
     }
 
+    async function handleFireworkImageFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && f.type.startsWith("image/"));
+        if (!files.length) {
+            showToast("Vui lòng chọn tệp hình ảnh hợp lệ!", "warning");
+            return;
+        }
+        const MAX_FW_IMAGES = 15;
+        let remaining = Math.max(0, MAX_FW_IMAGES - fireworkImages.length);
+        if (remaining === 0) {
+            showToast(`Tối đa ${MAX_FW_IMAGES} ảnh kỷ niệm để trang tải nhanh trên điện thoại!`, "warning");
+            return;
+        }
+
+        const toProcess = files.slice(0, remaining);
+        let addedCount = 0;
+        for (const file of toProcess) {
+            try {
+                const dataUrl = await compressUploadedImage(file, 640, 0.74);
+                fireworkImages.push(dataUrl);
+                addedCount++;
+            } catch (_) {
+                // Bỏ qua file lỗi
+            }
+        }
+
+        if (addedCount > 0) {
+            saveFwImagesDraft();
+            renderFireworkImages();
+            const extraNote = files.length > toProcess.length ? ` (đạt giới hạn ${MAX_FW_IMAGES} ảnh)` : "";
+            showToast(`Đã tải ${addedCount} ảnh từ thiết bị! 🎆${extraNote}`, "success");
+        } else {
+            showToast("Không đọc được tệp ảnh nào!", "error");
+        }
+    }
+
     function addFireworkImageUrl() {
         fireworkImages.push("");
-        localStorage.setItem(KEYS.fwImages, JSON.stringify(fireworkImages));
+        saveFwImagesDraft();
         renderFireworkImages();
-        const inputs = document.querySelectorAll("#fireworkImagesList input");
+        const inputs = document.querySelectorAll('#fireworkImagesList input[type="url"]');
         if (inputs.length) inputs[inputs.length - 1].focus();
     }
 
@@ -2048,8 +2219,8 @@
         const title = document.getElementById("fireworkTitle").value.trim();
         const filteredWishes = fireworkWishes.map((w) => w.trim()).filter(Boolean);
         const filteredImages = fireworkImages
-            .filter((img) => img && img.trim().length > 0 && !img.startsWith("data:image"))
-            .map((img) => convertToDirectImageUrl(img));
+            .filter((img) => typeof img === "string" && img.trim().length > 0)
+            .map((img) => (img.startsWith("data:image") ? img : convertToDirectImageUrl(img)));
         const filteredVideos = fireworkVideos.map((v) => v.trim()).filter((v) => isSupportedVideoUrl(v));
 
         const portraitFireworks = Array.isArray(fwConfig.portraitFireworks) ? fwConfig.portraitFireworks.slice(0, 4) : [];
@@ -2112,6 +2283,11 @@
             if (filteredVideos.length) parts.push(`${filteredVideos.length} video`);
             const summary = `${window.getFireworkSkyTheme(data.skyTheme).name} • ${parts.join(" • ")}`;
 
+            const lightHistoryPayload = {
+                ...data,
+                images: data.images.filter((u) => !u.startsWith("data:image"))
+            };
+
             addHistoryEntry({
                 id: shortId,
                 type: "firework",
@@ -2119,7 +2295,7 @@
                 subtitle: summary,
                 url: shareUrl,
                 createdAt: data.createdAt,
-                payload: data
+                payload: lightHistoryPayload
             });
 
             renderShareResult("firework-result", {
@@ -2255,10 +2431,14 @@
             document.getElementById("age").value = d.age || "";
             document.getElementById("date").value = d.date || "";
             document.getElementById("title").value = d.title || "Chúc mừng sinh nhật";
-            document.getElementById("avatarUrl").value = d.avatarUrl || "";
+            setActiveAvatarUrl(d.avatarUrl || "");
             document.getElementById("secretLetter").value = d.secretLetter || "";
             document.getElementById("fireworkLink").value = d.fireworkLink || "";
             selectedTheme = d.theme && window.CELEBRATION_THEMES[d.theme] ? d.theme : "rose";
+            selectedFinaleEffect =
+                d.finaleEffect && window.BIRTHDAY_FINALE_EFFECTS?.[d.finaleEffect]
+                    ? d.finaleEffect
+                    : "heart";
             if (d.music && d.music.enabled === false) {
                 musicMode = "none";
             } else if (d.music && d.music.data) {
@@ -2273,6 +2453,7 @@
             wishes = Array.isArray(d.wishes) ? [...d.wishes] : [];
             saveBirthdayDraft();
             renderThemeSelector();
+            renderFinaleEffectSelector();
             updateMusicUI();
             renderWishes();
             switchTab("birthday");
@@ -2297,7 +2478,7 @@
             };
             saveFwConfig();
             localStorage.setItem(KEYS.fwWishes, JSON.stringify(fireworkWishes));
-            localStorage.setItem(KEYS.fwImages, JSON.stringify(fireworkImages));
+            saveFwImagesDraft();
             localStorage.setItem(KEYS.fwVideos, JSON.stringify(fireworkVideos));
             syncFwConfigInputs();
             renderFwSkyThemeSelector();
@@ -2336,7 +2517,7 @@
         }
     }
 
-    function compressStudioGiftImage(file) {
+    function compressUploadedImage(file, maxDim = 640, quality = 0.74) {
         return new Promise((resolve, reject) => {
             if (!file || !file.type.startsWith("image/")) {
                 reject(new Error("Tệp không phải hình ảnh"));
@@ -2346,7 +2527,6 @@
             reader.onload = () => {
                 const img = new Image();
                 img.onload = () => {
-                    const maxDim = 640;
                     let tw = img.width;
                     let th = img.height;
                     if (tw > maxDim || th > maxDim) {
@@ -2358,7 +2538,7 @@
                     c.width = tw;
                     c.height = th;
                     c.getContext("2d").drawImage(img, 0, 0, tw, th);
-                    resolve(c.toDataURL("image/jpeg", 0.74));
+                    resolve(c.toDataURL("image/jpeg", quality));
                 };
                 img.onerror = () => reject(new Error("Không đọc được ảnh"));
                 img.src = reader.result;
@@ -2366,6 +2546,10 @@
             reader.onerror = () => reject(new Error("Lỗi đọc file"));
             reader.readAsDataURL(file);
         });
+    }
+
+    function compressStudioGiftImage(file) {
+        return compressUploadedImage(file, 640, 0.74);
     }
 
     function syncXmasInputs() {
@@ -3587,6 +3771,10 @@
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.addEventListener("input", () => {
+                    if (id === "avatarUrl") {
+                        uploadedAvatarDataUrl = "";
+                        updateAvatarUploadUI();
+                    }
                     saveBirthdayDraft();
                     if (id === "customMusicUrl" || id === "customMusicName" || id === "customMusicStart") {
                         updateMusicUI();
@@ -3596,6 +3784,28 @@
                 });
             }
         );
+
+        document.getElementById("avatarFileInput")?.addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressUploadedImage(file, 560, 0.78);
+                setActiveAvatarUrl(dataUrl);
+                saveBirthdayDraft();
+                updateLivePreview();
+                showToast("Đã tải ảnh đại diện từ thiết bị! 📸", "success");
+            } catch (_) {
+                showToast("Không đọc được tệp ảnh này!", "error");
+            }
+            e.target.value = "";
+        });
+
+        document.getElementById("btnClearAvatar")?.addEventListener("click", () => {
+            setActiveAvatarUrl("");
+            saveBirthdayDraft();
+            updateLivePreview();
+            showToast("Đã xóa ảnh đại diện", "info");
+        });
 
         document.getElementById("birthdayForm").addEventListener("submit", handleBirthdaySubmit);
         document.getElementById("btnAddWish").addEventListener("click", () => addWish());
@@ -3619,12 +3829,15 @@
             localStorage.removeItem(KEYS.bdayDraft);
             localStorage.removeItem(KEYS.bdayWishes);
             document.getElementById("birthdayForm").reset();
+            setActiveAvatarUrl("");
             document.getElementById("title").value = "Chúc mừng sinh nhật";
             selectedTheme = "rose";
+            selectedFinaleEffect = "heart";
             musicMode = "default";
             wishes = [];
             document.getElementById("result").classList.add("hidden");
             renderThemeSelector();
+            renderFinaleEffectSelector();
             updateMusicUI();
             renderWishes();
             showToast("Đã đặt lại biểu mẫu sinh nhật", "info");
@@ -3759,13 +3972,17 @@
             showToast("Đã xóa lời chúc pháo hoa", "info");
         });
 
+        document.getElementById("fwImagesFileInput")?.addEventListener("change", async (e) => {
+            await handleFireworkImageFiles(e.target.files);
+            e.target.value = "";
+        });
         document.getElementById("btnAddFwImage").addEventListener("click", addFireworkImageUrl);
         document.getElementById("btnClearFwImages").addEventListener("click", async () => {
             if (!fireworkImages.length) return;
-            const ok = await showConfirm("Xóa tất cả URL hình ảnh pháo hoa?", "Xóa hình ảnh");
+            const ok = await showConfirm("Xóa tất cả hình ảnh pháo hoa?", "Xóa hình ảnh");
             if (!ok) return;
             fireworkImages = [];
-            localStorage.setItem(KEYS.fwImages, JSON.stringify(fireworkImages));
+            saveFwImagesDraft();
             renderFireworkImages();
             showToast("Đã xóa danh sách hình ảnh", "info");
         });
@@ -3812,6 +4029,7 @@
         initMusicControls();
         initDatePicker();
         renderThemeSelector();
+        renderFinaleEffectSelector();
         renderLetterTemplates();
         renderFwSkyThemeSelector();
         syncFwConfigInputs();

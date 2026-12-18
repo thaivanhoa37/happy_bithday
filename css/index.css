@@ -522,11 +522,216 @@ textarea::placeholder {
     background: rgba(255, 255, 255, 0.06);
 }
 
+/* Primary device photo upload & fallback link */
+.avatar-upload-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.device-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+}
+
+.device-upload-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+.avatar-upload-btn {
+    background: linear-gradient(135deg, #ec4899, #a855f7);
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.28);
+}
+
+.fw-upload-btn {
+    flex: 1 1 220px;
+    background: linear-gradient(135deg, #06b6d4, #3b82f6);
+    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.26);
+}
+
+.upload-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.34);
+}
+
+.compact-clear-btn {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+}
+
+.fallback-link-details {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+.fallback-link-body {
+    margin-top: 8px;
+}
+
+.fw-image-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: stretch;
+}
+
+.fw-fallback-link-btn {
+    flex: 0 1 auto;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.fw-uploaded-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(34, 211, 238, 0.08);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    color: #cffafe;
+    font-size: 0.83rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fw-row-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 11px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(34, 211, 238, 0.38);
+    background: rgba(34, 211, 238, 0.14);
+    color: #a5f3fc;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.fw-row-upload-btn:hover {
+    background: rgba(34, 211, 238, 0.25);
+    border-color: rgba(165, 243, 252, 0.65);
+}
+
 /* ===== THEME SELECTOR ===== */
 .theme-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 10px;
+}
+
+.finale-effect-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.finale-option {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-main);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.finale-option:hover {
+    border-color: rgba(244, 114, 182, 0.5);
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateY(-1px);
+}
+
+.finale-option.active {
+    border-color: var(--pink);
+    background: rgba(236, 72, 153, 0.16);
+    box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.3), 0 8px 20px rgba(236, 72, 153, 0.16);
+}
+
+.finale-option-emoji {
+    font-size: 1.35rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.finale-option-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+.finale-option-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.finale-option-desc {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    line-height: 1.25;
+}
+
+.preview-finale-tag {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+@media (max-width: 640px) {
+    .finale-effect-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .theme-option {

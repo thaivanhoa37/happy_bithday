@@ -135,7 +135,7 @@ async function loadFireworkDataFromFirebase() {
 			const localTitle = localStorage.getItem("happynewyear_title") || "";
 			const localWishes = JSON.parse(localStorage.getItem("happynewyear_wishes") || "[]").filter(Boolean);
 			const localImages = JSON.parse(localStorage.getItem("happynewyear_images") || "[]").filter(
-				(u) => u && !u.startsWith("data:image")
+				(u) => typeof u === "string" && u.trim().length > 0
 			);
 			const localVideos = JSON.parse(localStorage.getItem("happynewyear_videos") || "[]").filter(Boolean);
 			const localCfg = JSON.parse(localStorage.getItem("happynewyear_config_v2") || "{}");

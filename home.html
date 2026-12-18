@@ -64,7 +64,7 @@
             <button type="button" class="hud-btn hud-icon-only" id="confettiBtn" title="Bắn pháo giấy chúc mừng">
                 <i class="fas fa-wand-magic-sparkles"></i>
             </button>
-            <button type="button" class="hud-btn hud-icon-only" id="skipHeartBtn" title="Chuyển nhanh đến trái tim">
+            <button type="button" class="hud-btn hud-icon-only" id="skipHeartBtn" title="Chuyển nhanh đến hiệu ứng kết thúc">
                 <i class="fas fa-heart"></i>
             </button>
             <button type="button" class="hud-btn hud-icon-only" id="replayBtn" title="Xem lại từ đầu">
@@ -97,21 +97,17 @@
         </div>
     </div>
 
-    <!-- Heart Finale Center Wish Carousel -->
-    <div class="heart-wish-stage hidden" id="heartWishStage">
-        <div class="heart-wish-card">
-            <p class="heart-wish-text" id="heartWishText"></p>
-            <div class="heart-wish-nav" id="heartWishNav">
-                <button type="button" class="wish-nav-btn" id="prevWishBtn" aria-label="Lời chúc trước">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <span class="wish-counter" id="wishCounter">1 / 1</span>
-                <button type="button" class="wish-nav-btn" id="nextWishBtn" aria-label="Lời chúc tiếp">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
-            </div>
-        </div>
+    <!-- 3D Orbiting Wishes Layer (arranged in 3D space around the finale sculpture) -->
+    <div class="finale-3d-wishes hidden" id="finale3dWishes" aria-label="Lời chúc xoay 3D"></div>
+
+    <!-- Subtle 3D Orbit Gesture Hint -->
+    <div class="finale-orbit-hint hidden" id="finaleOrbitHint">
+        <i class="fas fa-arrows-rotate"></i>
+        <span>Kéo xoay 360° để ngắm hiệu ứng & đọc lời chúc xung quanh</span>
     </div>
+
+    <!-- Finale Effect Live Switcher (shown during finale) -->
+    <div class="finale-switcher hidden" id="finaleEffectSwitcher" role="radiogroup" aria-label="Đổi hiệu ứng kết thúc"></div>
 
     <!-- Interactive Birthday Card, Secret Letter & Blow Candles Modal -->
     <div class="card-modal hidden" id="birthdayCardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">

@@ -21,6 +21,7 @@
             "Tuổi mới thật nhiều sức khỏe, bình an và niềm vui ❤️"
         ],
         theme: "rose",
+        finaleEffect: "heart",
         avatarUrl: null,
         secretLetter: null,
         fireworkLink: null,
@@ -65,6 +66,7 @@
                     ? raw.wishes
                     : window.customData.wishes,
             theme: raw.theme || "rose",
+            finaleEffect: raw.finaleEffect || "heart",
             avatarUrl: raw.avatarUrl || null,
             secretLetter: raw.secretLetter || null,
             fireworkLink: raw.fireworkLink || null,
@@ -76,6 +78,14 @@
         const d = window.customData;
         document.title = d.title || "Chúc Mừng Sinh Nhật";
         applyTheme(d.theme);
+
+        // Sync skip-to-finale button tooltip & icon
+        const skipBtn = document.getElementById("skipHeartBtn");
+        const finaleEff = window.getBirthdayFinaleEffect?.(d.finaleEffect);
+        if (skipBtn && finaleEff) {
+            skipBtn.title = `Chuyển nhanh đến ${finaleEff.name}`;
+            skipBtn.innerHTML = `<i class="fas ${finaleEff.icon}"></i>`;
+        }
 
         // Update firework links (keep shared birthday recipients in read-only view even on default fireworks)
         const defaultFwHref = shortId ? "HappyNewYeah/index.html?view=1" : "HappyNewYeah/index.html";

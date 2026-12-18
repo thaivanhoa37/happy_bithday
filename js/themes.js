@@ -80,3 +80,60 @@ window.CELEBRATION_THEMES = {
 window.getCelebrationTheme = function (themeId) {
     return window.CELEBRATION_THEMES[themeId] || window.CELEBRATION_THEMES.rose;
 };
+
+// Shared Birthday Finale Effects (selectable in Creator Studio & live-switchable on Birthday Page)
+window.BIRTHDAY_FINALE_EFFECTS = {
+    heart: {
+        id: "heart",
+        name: "Trái Tim 3D",
+        emoji: "❤️",
+        icon: "fa-heart",
+        desc: "Trái tim hạt đập nhịp lãng mạn"
+    },
+    star: {
+        id: "star",
+        name: "Ngôi Sao",
+        emoji: "⭐",
+        icon: "fa-star",
+        desc: "Ngôi sao 5 cánh tỏa sáng lấp lánh"
+    },
+    flower: {
+        id: "flower",
+        name: "Hoa Nở 8 Cánh",
+        emoji: "🌸",
+        icon: "fa-spa",
+        desc: "Đóa hoa ánh sáng bung nở mềm mại"
+    },
+    galaxy: {
+        id: "galaxy",
+        name: "Thiên Hà Xoắn",
+        emoji: "🌌",
+        icon: "fa-hurricane",
+        desc: "Dải ngân hà xoáy tròn huyền ảo"
+    },
+    butterfly: {
+        id: "butterfly",
+        name: "Cánh Bướm",
+        emoji: "🦋",
+        icon: "fa-feather-pointed",
+        desc: "Đôi cánh bướm bụi tiên mộng mơ"
+    },
+    fireworks: {
+        id: "fireworks",
+        name: "Pháo Hoa Vòng",
+        emoji: "🎆",
+        icon: "fa-burst",
+        desc: "Chùm pháo hoa lấp lánh nở liên tiếp"
+    },
+    cosmos: {
+        id: "cosmos",
+        name: "Vũ Trụ Sao Hỏa",
+        emoji: "🪐",
+        icon: "fa-earth-asia",
+        desc: "Sao Hỏa 3D có vòng quang sao & bầu trời tinh hà"
+    }
+};
+
+window.getBirthdayFinaleEffect = function (effectId) {
+    return window.BIRTHDAY_FINALE_EFFECTS[effectId] || window.BIRTHDAY_FINALE_EFFECTS.heart;
+};

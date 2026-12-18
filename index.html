@@ -96,11 +96,25 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="avatarUrl"><i class="fas fa-image"></i> Ảnh đại diện / Kỷ niệm <span class="opt">(tùy chọn)</span></label>
-                            <div class="avatar-input-row">
+                            <label for="avatarFileInput"><i class="fas fa-image"></i> Ảnh đại diện / Kỷ niệm <span class="opt">(tùy chọn)</span></label>
+                            <div class="avatar-upload-bar">
                                 <img id="avatarPreview" class="avatar-thumb hidden" alt="Xem trước ảnh đại diện">
-                                <input type="url" id="avatarUrl" name="avatarUrl" placeholder="Dán link ảnh trực tiếp (Postimg, Google Drive...)">
+                                <label class="device-upload-btn avatar-upload-btn" title="Chọn ảnh trực tiếp từ điện thoại hoặc máy tính">
+                                    <i class="fas fa-camera"></i>
+                                    <span id="avatarUploadBtnLabel">Tải ảnh từ thiết bị</span>
+                                    <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+                                </label>
+                                <span id="avatarUploadStatus" class="upload-status-pill hidden"></span>
+                                <button type="button" id="btnClearAvatar" class="ghost-danger-btn compact-clear-btn hidden" title="Xóa ảnh đại diện">
+                                    <i class="fas fa-times"></i> Xóa ảnh
+                                </button>
                             </div>
+                            <details class="compact-guide fallback-link-details" id="avatarUrlFallback">
+                                <summary><i class="fas fa-link"></i> Hoặc dán link ảnh (dự phòng)</summary>
+                                <div class="fallback-link-body">
+                                    <input type="url" id="avatarUrl" name="avatarUrl" placeholder="Dán link ảnh trực tiếp (Postimg, Google Drive...)">
+                                </div>
+                            </details>
                         </div>
                     </div>
 
@@ -117,6 +131,11 @@
                         <div class="form-group">
                             <label><i class="fas fa-wand-magic-sparkles"></i> Chủ đề màu sắc</label>
                             <div class="theme-grid" id="themeSelector" role="radiogroup" aria-label="Chọn chủ đề màu"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-sparkles"></i> Hiệu ứng cuối trang (sau khi chạy xong lời chúc)</label>
+                            <div class="finale-effect-grid" id="finaleEffectSelector" role="radiogroup" aria-label="Chọn hiệu ứng cuối trang"></div>
                         </div>
 
                         <div class="form-group">
@@ -179,9 +198,12 @@
                         <!-- Quick Templates + Library Trigger -->
                         <div class="template-bar">
                             <button type="button" class="open-library-btn" id="btnOpenBirthdayLibrary">
-                                <i class="fas fa-book-open"></i> Mở Thư Viện Mẫu (84 câu)
+                                <i class="fas fa-book-open"></i> Mở Thư Viện Mẫu (200 câu)
                             </button>
                             <button type="button" class="template-chip" data-bday-tpl="lover">❤️ Người yêu</button>
+                            <button type="button" class="template-chip" data-bday-tpl="younger_brother">👦 Em trai</button>
+                            <button type="button" class="template-chip" data-bday-tpl="younger_sister">👧 Em gái</button>
+                            <button type="button" class="template-chip" data-bday-tpl="friends">🥳 Bạn bè</button>
                             <button type="button" class="template-chip" data-bday-tpl="bestie">👯 Bạn thân</button>
                             <button type="button" class="template-chip" data-bday-tpl="parents">🌸 Bố/Mẹ</button>
                             <button type="button" class="template-chip" data-bday-tpl="funny">😄 Hài hước</button>
@@ -277,9 +299,10 @@
                                     <span class="meta-chip" id="previewDate">28.07.03</span>
                                 </div>
                                 <div class="preview-wish-box" id="previewWishBox">
-                                    <i class="fas fa-heart"></i>
+                                    <span id="previewFinaleEmoji" aria-hidden="true">❤️</span>
                                     <span id="previewWishText">Chúc bạn sinh nhật thật rực rỡ và hạnh phúc!</span>
                                 </div>
+                                <div class="preview-finale-tag" id="previewFinaleTag">Kết thúc: ❤️ Trái Tim 3D</div>
                             </div>
 
                             <div class="preview-hud-bottom">
@@ -509,12 +532,15 @@
 
                         <div class="template-bar">
                             <button type="button" class="open-library-btn open-library-warm" id="btnOpenFireworkLibrary">
-                                <i class="fas fa-book-open"></i> Mở Thư Viện Mẫu (56 câu)
+                                <i class="fas fa-book-open"></i> Mở Thư Viện Mẫu (140 câu)
                             </button>
                             <button type="button" class="template-chip" data-fw-tpl="newyear">🎆 Năm mới</button>
                             <button type="button" class="template-chip" data-fw-tpl="birthday">🎂 Sinh nhật</button>
                             <button type="button" class="template-chip" data-fw-tpl="love">💖 Tình yêu</button>
+                            <button type="button" class="template-chip" data-fw-tpl="family">🏡 Gia đình</button>
+                            <button type="button" class="template-chip" data-fw-tpl="friends">🥂 Bạn bè</button>
                             <button type="button" class="template-chip" data-fw-tpl="fortune">💰 Tài lộc</button>
+                            <button type="button" class="template-chip" data-fw-tpl="funny">😄 Hài hước</button>
                         </div>
 
                         <div id="fireworkWishesList" class="dynamic-list"></div>
@@ -539,19 +565,26 @@
                             </button>
                         </div>
 
-                        <details class="compact-guide">
-                            <summary><i class="fas fa-circle-info"></i> Hướng dẫn lấy link ảnh trực tiếp (Postimg / Google Drive / Dropbox)</summary>
+                        <div id="fireworkImagesList" class="dynamic-list"></div>
+
+                        <div class="fw-image-actions-row">
+                            <label class="device-upload-btn fw-upload-btn" title="Chọn một hoặc nhiều ảnh trực tiếp từ điện thoại hoặc máy tính">
+                                <i class="fas fa-cloud-arrow-up"></i>
+                                <span>Tải ảnh từ thiết bị</span>
+                                <input type="file" id="fwImagesFileInput" accept="image/*" multiple class="hidden">
+                            </label>
+                            <button type="button" class="outline-btn fw-fallback-link-btn" id="btnAddFwImage" title="Dán link ảnh từ Postimg, Google Drive hoặc Dropbox">
+                                <i class="fas fa-link"></i> Dán link ảnh (dự phòng)
+                            </button>
+                        </div>
+
+                        <details class="compact-guide fallback-link-details">
+                            <summary><i class="fas fa-circle-info"></i> Hướng dẫn lấy link ảnh dự phòng (Postimg / Google Drive / Dropbox)</summary>
                             <ol>
                                 <li>Truy cập <a href="https://postimg.cc/" target="_blank" rel="noopener">postimg.cc</a> → Tải ảnh lên → Copy mục <strong>"Liên kết trực tiếp" (Direct link)</strong>.</li>
                                 <li>Hoặc dán link chia sẻ <strong>Google Drive</strong> (chế độ công khai) / <strong>Dropbox</strong> — hệ thống tự chuyển thành link ảnh trực tiếp.</li>
                             </ol>
                         </details>
-
-                        <div id="fireworkImagesList" class="dynamic-list"></div>
-
-                        <button type="button" class="add-item-btn add-item-cyan" id="btnAddFwImage">
-                            <i class="fas fa-link"></i> Thêm URL hình ảnh
-                        </button>
                     </div>
 
                     <!-- Block 5: Firework Videos -->

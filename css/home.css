@@ -101,8 +101,19 @@ body {
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 4;
+    z-index: 10;
     pointer-events: none;
+}
+
+body.finale-3d-active {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body.finale-3d-active.is-dragging {
+    cursor: grabbing;
 }
 
 #confettiCanvas {
@@ -439,6 +450,201 @@ body {
 .wish-nav-btn:hover {
     background: var(--theme-accent);
     transform: scale(1.08);
+}
+
+/* ===== 3D ORBITING WISH CARDS AROUND FINALE ===== */
+.finale-3d-wishes {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: auto;
+}
+
+.finale-3d-wishes.hidden {
+    display: none;
+}
+
+.orbit-wish-card {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(230px, 56vw);
+    padding: 12px 14px 11px;
+    border-radius: 16px;
+    background: rgba(12, 8, 26, 0.58);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    text-align: center;
+    pointer-events: auto;
+    cursor: pointer;
+    will-change: transform, opacity;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.orbit-wish-card:hover {
+    border-color: rgba(255, 255, 255, 0.42);
+    background: rgba(20, 12, 38, 0.72);
+}
+
+.orbit-wish-card.is-front {
+    border-color: var(--theme-accent);
+    background: rgba(18, 10, 34, 0.72);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 0 22px var(--theme-glow);
+}
+
+.orbit-wish-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    margin-bottom: 5px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.orbit-wish-card.is-front .orbit-wish-badge {
+    background: var(--theme-accent);
+    color: #fff;
+}
+
+.orbit-wish-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.08rem, 2.3vw, 1.38rem);
+    font-weight: 700;
+    line-height: 1.32;
+    color: var(--theme-heart-text);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 14px var(--theme-glow);
+    word-break: break-word;
+    margin: 0;
+}
+
+.finale-orbit-hint {
+    position: fixed;
+    bottom: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 24;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(12, 8, 24, 0.48);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.74rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+.finale-orbit-hint.hidden {
+    display: none;
+}
+
+.finale-orbit-hint.faded {
+    opacity: 0.45;
+}
+
+@media (max-width: 640px) {
+    .orbit-wish-card {
+        width: min(195px, 52vw);
+        padding: 9px 11px;
+    }
+    .finale-orbit-hint {
+        bottom: 58px;
+        font-size: 0.68rem;
+        padding: 5px 10px;
+    }
+}
+
+/* ===== FINALE EFFECT LIVE SWITCHER ===== */
+.finale-switcher {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: rgba(12, 8, 24, 0.56);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.finale-switcher::-webkit-scrollbar {
+    display: none;
+}
+
+.finale-switcher.hidden {
+    display: none;
+}
+
+.finale-switch-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.85);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.finale-switch-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.finale-switch-btn.active {
+    background: var(--theme-accent);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #fff;
+    box-shadow: 0 0 14px var(--theme-glow);
+}
+
+@media (max-width: 640px) {
+    .finale-switcher {
+        bottom: 12px;
+        padding: 5px 6px;
+        gap: 4px;
+    }
+    .finale-switch-btn {
+        padding: 6px 9px;
+        font-size: 0.72rem;
+    }
+    .finale-switch-btn .finale-switch-label {
+        display: none;
+    }
+    .finale-switch-btn.active .finale-switch-label {
+        display: inline;
+    }
 }
 
 .wish-counter {

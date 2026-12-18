@@ -16,9 +16,16 @@
 
     const RELATIONS = [
         { id: "lover", label: "❤️ Người yêu", rel: "người thương", you: "em" },
+        { id: "spouse", label: "💍 Vợ / Chồng", rel: "bạn đời", you: "anh/em" },
+        { id: "friends", label: "🥳 Bạn bè", rel: "người bạn", you: "cậu" },
         { id: "bestie", label: "👯 Bạn thân", rel: "bạn thân", you: "cậu" },
+        { id: "younger_brother", label: "👦 Em trai", rel: "em trai", you: "em" },
+        { id: "younger_sister", label: "👧 Em gái", rel: "em gái", you: "em" },
+        { id: "older_brother", label: "🧑 Anh trai", rel: "anh trai", you: "anh" },
+        { id: "older_sister", label: "👩 Chị gái", rel: "chị gái", you: "chị" },
         { id: "parents", label: "🌸 Bố / Mẹ", rel: "bố mẹ", you: "bố mẹ" },
-        { id: "sibling", label: "🤝 Anh chị em", rel: "anh chị em", you: "anh chị" },
+        { id: "grandparents", label: "🌼 Ông / Bà", rel: "ông bà", you: "ông bà" },
+        { id: "child", label: "🧸 Con yêu", rel: "con yêu", you: "con" },
         { id: "colleague", label: "💼 Đồng nghiệp", rel: "đồng nghiệp", you: "bạn" },
         { id: "teacher", label: "📚 Thầy cô", rel: "thầy cô", you: "thầy cô" }
     ];
@@ -37,24 +44,49 @@
                 "Chúc mừng sinh nhật {name}! Mong mỗi ngày của {you} đều ngọt như chiếc bánh kem hôm nay 🎂",
                 "Sinh nhật vui vẻ {name} nhé! Cảm ơn vì đã là {rel} tuyệt vời, mong {you} luôn tươi cười ✨",
                 "Thêm một tuổi mới, thêm thật nhiều niềm vui, bình yên và những điều dịu dàng dành cho {name} 💖",
-                "Chúc {name} tuổi mới rực rỡ như ánh nến: ấm áp, lung linh và luôn có người thương bên cạnh 🕯️"
+                "Chúc {name} tuổi mới rực rỡ như ánh nến: ấm áp, lung linh và luôn có người thương bên cạnh 🕯️",
+                "Mong mọi điều ước nhỏ bé của {name} trong đêm sinh nhật này đều sớm nở hoa thật đẹp 🌸",
+                "Chúc {name} có một ngày sinh nhật thật ấm áp, ngập tràn hoa tươi, quà xinh và tiếng cười 🎈",
+                "Cảm ơn {name} đã luôn mang lại nguồn năng lượng tích cực — chúc {you} tuổi mới thật hạnh phúc ☀️",
+                "Happy Birthday {name}! Chúc {you} mãi trẻ trung, rạng rỡ và luôn được yêu thương trọn vẹn 🌷",
+                "Tuổi mới chúc {name} đi đâu cũng gặp may mắn, làm gì cũng thuận lợi và lòng luôn an yên 🍀",
+                "Hôm nay là ngày đặc biệt nhất của {name}, hãy cứ mỉm cười thật tươi và tận hưởng trọn vẹn nhé 🎁"
             ],
             deep: [
                 "Một năm nữa trôi qua, {name} lại trưởng thành thêm. Mong {you} luôn giữ được trái tim ấm và bước đi vững vàng.",
                 "Sinh nhật là ngày để nhìn lại hành trình đã qua. Chúc {name} mọi điều {you} gieo đều nở hoa 🌱",
                 "Cảm ơn {name} vì đã xuất hiện trong cuộc đời này. Chúc {you} một tuổi mới an yên và đủ đầy.",
-                "Dù thời gian có đi nhanh đến đâu, mong {name} vẫn giữ được ánh sáng trong mắt như hôm nay."
+                "Dù thời gian có đi nhanh đến đâu, mong {name} vẫn giữ được ánh sáng trong mắt như hôm nay.",
+                "Mong thế giới này sẽ luôn đối xử thật dịu dàng với {name} trong chương mới của cuộc đời 🌙",
+                "Chúc {name} đủ dũng cảm để theo đuổi ước mơ và đủ bình yên để tận hưởng từng khoảnh khắc hiện tại 🌿",
+                "Cảm ơn {name} vì tất cả những nỗ lực thầm lặng suốt một năm qua — {you} xứng đáng với mọi điều tốt đẹp nhất 🤍",
+                "Tuổi mới không cần vội vã, chúc {name} cứ bước đi vững vàng theo nhịp tim của riêng mình 💫",
+                "Mong những ngày nắng của {name} sẽ thật rực rỡ và những ngày mưa vẫn luôn ấm áp lòng người ☂️",
+                "Mỗi tuổi mới là một trang sách trắng tinh — chúc {name} viết nên những kỷ niệm thật đáng tự hào 📖"
             ],
             funny: [
                 "Chúc mừng {name} lại già thêm một tuổi nhưng vẫn… chưa chịu lớn! 😆🎉",
                 "Sinh nhật {name}: ăn bánh trước, giảm cân sau, tuổi tác tính… ngày mai! 🍰",
                 "Thêm một tuổi nữa rồi {name} ơi, nếp nhăn chưa thấy nhưng độ “lầy” thì tăng đều đều 😜",
-                "Chúc {name} tuổi mới: lương tăng, deadline giảm, tiền đầy ví, crush trả lời tin nhắn liền! 💸"
+                "Chúc {name} tuổi mới: lương tăng, deadline giảm, tiền đầy ví, crush trả lời tin nhắn liền! 💸",
+                "Chúc mừng {name} chính thức nâng cấp lên phiên bản mới xịn sò và giàu có hơn! 🚀",
+                "Tuổi mới chúc {name} ăn hoài không mập, thức khuya không có quầng thâm, ví lúc nào cũng dày 😄",
+                "Đừng lo già đi {name} ơi, {you} chỉ đang tăng level kinh nghiệm cuộc đời thôi 🎮",
+                "Chúc {name} tuổi mới may mắn tới mức mua trà sữa lúc nào cũng được tặng thêm topping 🧋",
+                "Sinh nhật vui vẻ nha {name}! Hôm nay {you} là nhân vật chính, cứ mạnh dạn khao cả nhóm đi nhé 🍕",
+                "Tuổi mới chúc {name} tiền vào như nước sông Đà, tiền ra nhỏ giọt như cà phê phin ☕💸"
             ],
             formal: [
                 "Nhân dịp sinh nhật, kính chúc {name} sức khỏe dồi dào, hạnh phúc viên mãn và thành công trong mọi dự định.",
                 "Xin gửi đến {name} lời chúc sinh nhật chân thành nhất: mạnh khỏe, bình an và vạn sự như ý.",
-                "Chúc {name} một tuổi mới thật nhiều niềm vui, gặt hái thêm nhiều thành tựu đáng tự hào."
+                "Chúc {name} một tuổi mới thật nhiều niềm vui, gặt hái thêm nhiều thành tựu đáng tự hào.",
+                "Kính chúc {name} bước sang tuổi mới luôn tràn đầy năng lượng, công việc hanh thông và cuộc sống an khang 🌟",
+                "Chúc mừng sinh nhật {name}! Kính chúc {you} luôn giữ vững phong độ, bản lĩnh và gặt hái nhiều thắng lợi mới 🚀",
+                "Nhân ngày đặc biệt hôm nay, xin chúc {name} thật nhiều sức khỏe, may mắn và mọi kế hoạch đều thành công rực rỡ 🏆",
+                "Kính chúc {name} một ngày sinh nhật thật ấm áp, trọn vẹn niềm vui bên gia đình và những người thân yêu 💐",
+                "Chúc {name} tuổi mới thuận buồm xuôi gió, sự nghiệp thăng hoa và gia đình luôn hạnh phúc viên mãn ✨",
+                "Xin gửi lời chúc mừng sinh nhật tốt đẹp nhất đến {name}, mong năm mới sẽ mở ra thật nhiều cơ hội tuyệt vời 🤝",
+                "Happy Birthday {name}! Kính chúc {you} một năm mới an lành, thịnh vượng và tràn ngập tiếng cười 🎉"
             ]
         },
         christmas: {
@@ -153,7 +185,226 @@
         });
     }
 
-    window.WishGenerator = { generate, OCCASIONS, RELATIONS, TONES };
+    const GROQ_KEY_STORAGE = "celebration_groq_api_key";
+    const GROQ_MODEL_STORAGE = "celebration_groq_model";
+    const DEFAULT_GROQ_API_KEY = "";
+    const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+    const GROQ_MODELS_ENDPOINT = "https://api.groq.com/openai/v1/models";
+    const GROQ_MODELS = [
+        { id: "llama-3.1-8b-instant", label: "Llama 3.1 8B Instant (Siêu nhanh)" },
+        { id: "openai/gpt-oss-20b", label: "GPT-OSS 20B" },
+        { id: "openai/gpt-oss-120b", label: "GPT-OSS 120B" },
+        { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B Versatile" }
+    ];
+
+    const NON_CHAT_MODEL_RE = /whisper|tts|orpheus|playai|guard|distil-whisper|embedding/i;
+
+    async function fetchAvailableGroqModels(apiKey) {
+        const key = (apiKey || "").trim();
+        if (!key) return [];
+        const res = await fetch(GROQ_MODELS_ENDPOINT, {
+            method: "GET",
+            headers: { Authorization: `Bearer ${key}` }
+        });
+        if (!res.ok) return [];
+        const json = await res.json();
+        const raw = Array.isArray(json?.data) ? json.data : [];
+        const chatModels = raw
+            .filter((m) => m && m.id && m.active !== false && !NON_CHAT_MODEL_RE.test(m.id))
+            .map((m) => m.id);
+
+        // Ưu tiên các model chat trả lời trực tiếp, nhanh và mượt tiếng Việt (tránh model reasoning tốn token suy luận)
+        const score = (id) => {
+            const s = id.toLowerCase();
+            if (s.includes("llama-3.3-70b")) return 1;
+            if (s.includes("llama-4-maverick")) return 2;
+            if (s.includes("llama-4-scout")) return 3;
+            if (s.includes("llama-3.1-8b")) return 4;
+            if (s.includes("gemma2")) return 5;
+            if (s.includes("gpt-oss-20b")) return 6;
+            if (s.includes("gpt-oss-120b")) return 7;
+            if (s.includes("qwen")) return 8;
+            if (s.includes("compound")) return 9;
+            return 7;
+        };
+        chatModels.sort((a, b) => score(a) - score(b) || a.localeCompare(b));
+        return chatModels.map((id) => ({ id, label: id }));
+    }
+
+    function parseGroqWishes(rawContent, maxCount = 12) {
+        if (!rawContent) return [];
+        // Loại bỏ thẻ suy luận <think>...</think> (nếu dùng model reasoning như Qwen3 / DeepSeek)
+        const cleanedRaw = String(rawContent)
+            .replace(/<think>[\s\S]*?<\/think>/gi, "")
+            .replace(/```(?:json)?/gi, "")
+            .replace(/```/g, "")
+            .trim();
+
+        // 1) Thử parse JSON object { "wishes": [...] } hoặc JSON array [...]
+        const firstBrace = cleanedRaw.indexOf("{");
+        const firstBracket = cleanedRaw.indexOf("[");
+        const tryJson = (snippet) => {
+            try {
+                const parsed = JSON.parse(snippet);
+                if (Array.isArray(parsed)) return parsed;
+                if (parsed && typeof parsed === "object") {
+                    const arrVal = Object.values(parsed).find((v) => Array.isArray(v));
+                    if (arrVal) return arrVal;
+                }
+            } catch (_) {}
+            return null;
+        };
+
+        let arr = null;
+        if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+            const lastBracket = cleanedRaw.lastIndexOf("]");
+            if (lastBracket > firstBracket) arr = tryJson(cleanedRaw.slice(firstBracket, lastBracket + 1));
+        }
+        if (!arr && firstBrace !== -1) {
+            const lastBrace = cleanedRaw.lastIndexOf("}");
+            if (lastBrace > firstBrace) arr = tryJson(cleanedRaw.slice(firstBrace, lastBrace + 1));
+        }
+        if (arr) {
+            const items = arr
+                .map((item) => (typeof item === "string" ? item : item?.text || item?.wish || item?.content || ""))
+                .map((s) => String(s).trim())
+                .filter((s) => s.length >= 6);
+            if (items.length > 0) return items.slice(0, maxCount);
+        }
+
+        // 2) Fallback: tách theo từng dòng (đánh số / gạch đầu dòng)
+        return cleanedRaw
+            .split(/\r?\n/)
+            .map((line) =>
+                line
+                    .replace(/^\s*(?:\d+[\.\)\-:]|[-*•])\s*/, "")
+                    .replace(/^["“]|["”],?$/g, "")
+                    .trim()
+            )
+            .filter((line) => line.length >= 8 && !/^[\[\]\{\},]+$/.test(line) && !/^"?wishes"?\s*:/i.test(line))
+            .slice(0, maxCount);
+    }
+
+    async function generateWithGroq({ name, relation, tone, occasion, extraNote = "", count = 5, apiKey, model }) {
+        const key = (apiKey || "").trim();
+        if (!key) {
+            throw new Error("MISSING_KEY");
+        }
+        const relObj = RELATIONS.find((r) => r.id === relation) || RELATIONS[2];
+        const toneObj = TONES.find((t) => t.id === tone) || TONES[0];
+        const occObj = OCCASIONS.find((o) => o.id === occasion) || OCCASIONS[0];
+        const cleanName = (name || "").trim() || "người nhận";
+        const noteLine = extraNote.trim()
+            ? `- Chi tiết / kỷ niệm riêng cần lồng ghép tự nhiên: ${extraNote.trim()}`
+            : "- Không có ghi chú thêm, hãy viết tự nhiên và giàu cảm xúc.";
+
+        const systemPrompt =
+            "Bạn là chuyên gia viết lời chúc tiếng Việt cực kỳ tinh tế, tự nhiên, ấm áp và đúng xưng hô. " +
+            "Luôn trả về DUY NHẤT một mảng JSON gồm các chuỗi lời chúc (ví dụ: [\"Câu 1\", \"Câu 2\"]), " +
+            "không giải thích thêm, không bọc markdown.";
+
+        const userPrompt =
+            `Hãy viết đúng ${count} lời chúc khác nhau bằng tiếng Việt:\n` +
+            `- Dịp: ${occObj.label}\n` +
+            `- Tên người nhận: ${cleanName}\n` +
+            `- Mối quan hệ: ${relObj.label} (xưng hô tự nhiên phù hợp với ${relObj.rel})\n` +
+            `- Tông giọng: ${toneObj.label}\n` +
+            `${noteLine}\n` +
+            `- Độ dài mỗi câu: 1–2 câu ngắn gọn (tối đa ~25-35 từ), có 1-2 emoji tinh tế, phù hợp hiển thị trên thiệp chúc mừng.\n` +
+            `Trả về mảng JSON đúng ${count} phần tử.`;
+
+        async function callChat(chosenModel) {
+            return fetch(GROQ_ENDPOINT, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${key}`
+                },
+                body: JSON.stringify({
+                    model: chosenModel,
+                    temperature: 0.85,
+                    max_tokens: Math.max(1600, count * 200),
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: userPrompt }
+                    ]
+                })
+            });
+        }
+
+        let activeModel = model || GROQ_MODELS[0].id;
+        let res = await callChat(activeModel);
+
+        // Nếu model không tồn tại / tài khoản không có quyền truy cập, tự động dò model khả dụng và thử lại
+        if (!res.ok && (res.status === 400 || res.status === 404)) {
+            let errMsg = "";
+            try {
+                const errJson = await res.clone().json();
+                errMsg = errJson?.error?.message || "";
+            } catch (_) {}
+            if (/does not exist|not found|decommissioned|access/i.test(errMsg)) {
+                const liveModels = await fetchAvailableGroqModels(key);
+                const fallback = liveModels.find((m) => m.id !== activeModel) || liveModels[0];
+                if (fallback) {
+                    activeModel = fallback.id;
+                    localStorage.setItem(GROQ_MODEL_STORAGE, activeModel);
+                    syncModelSelectOptions(liveModels, activeModel);
+                    res = await callChat(activeModel);
+                }
+            }
+        }
+
+        if (!res.ok) {
+            let detail = "";
+            try {
+                const errJson = await res.json();
+                detail = errJson?.error?.message || "";
+            } catch (_) {}
+            if (res.status === 401) throw new Error("API Key Groq không hợp lệ hoặc đã hết hạn.");
+            if (res.status === 429) throw new Error("Groq đang giới hạn tốc độ (429), vui lòng đợi vài giây rồi thử lại.");
+            throw new Error(detail || `Lỗi Groq API (HTTP ${res.status})`);
+        }
+
+        let data = await res.json();
+        let content = data?.choices?.[0]?.message?.content || "";
+        let wishes = parseGroqWishes(content, count);
+
+        // Nếu model reasoning trả về content rỗng (do hết token suy luận), tự thử lại nhanh với llama-3.1-8b-instant
+        if (!wishes.length && activeModel !== "llama-3.1-8b-instant") {
+            const retryRes = await callChat("llama-3.1-8b-instant");
+            if (retryRes.ok) {
+                activeModel = "llama-3.1-8b-instant";
+                localStorage.setItem(GROQ_MODEL_STORAGE, activeModel);
+                const sel = document.getElementById("wgGroqModel");
+                if (sel && Array.from(sel.options).some((o) => o.value === activeModel)) {
+                    sel.value = activeModel;
+                }
+                data = await retryRes.json();
+                content = data?.choices?.[0]?.message?.content || "";
+                wishes = parseGroqWishes(content, count);
+            }
+        }
+
+        if (!wishes.length) {
+            throw new Error("Groq trả về định dạng không đọc được, hãy thử đổi model khác rồi bấm lại!");
+        }
+        return { wishes, modelUsed: activeModel };
+    }
+
+    function syncModelSelectOptions(modelsList, selectedId) {
+        const sel = document.getElementById("wgGroqModel");
+        if (!sel || !Array.isArray(modelsList) || !modelsList.length) return;
+        const current = selectedId || sel.value;
+        sel.innerHTML = modelsList.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+        if (modelsList.some((m) => m.id === current)) {
+            sel.value = current;
+        } else {
+            sel.value = modelsList[0].id;
+            localStorage.setItem(GROQ_MODEL_STORAGE, sel.value);
+        }
+    }
+
+    window.WishGenerator = { generate, generateWithGroq, fetchAvailableGroqModels, OCCASIONS, RELATIONS, TONES, GROQ_MODELS };
 
     // ---- Giao diện (tự chèn modal + nút mở) --------------------------------
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -167,13 +418,15 @@
         modal.className = "studio-modal hidden";
         modal.setAttribute("role", "dialog");
         modal.setAttribute("aria-modal", "true");
+        const savedKey = localStorage.getItem(GROQ_KEY_STORAGE) || DEFAULT_GROQ_API_KEY;
+        const savedModel = localStorage.getItem(GROQ_MODEL_STORAGE) || GROQ_MODELS[0].id;
         modal.innerHTML = `
             <div class="modal-backdrop" data-wg-close></div>
             <div class="modal-dialog modal-dialog-lg">
                 <button type="button" class="modal-close" data-wg-close aria-label="Đóng"><i class="fas fa-xmark"></i></button>
                 <div class="lib-header">
-                    <h3><i class="fas fa-wand-magic-sparkles"></i> Trình Tạo Lời Chúc</h3>
-                    <p class="modal-subtitle">Nhập tên, chọn mối quan hệ &amp; tông giọng — nhận ngay vài lời chúc gợi ý (tạo ngay trên máy, không cần mạng).</p>
+                    <h3><i class="fas fa-wand-magic-sparkles"></i> Trình Tạo Lời Chúc (Groq AI &amp; Offline)</h3>
+                    <p class="modal-subtitle">Nhập tên, chọn mối quan hệ &amp; tông giọng — tạo lời chúc cá nhân hóa siêu nhanh bằng <strong>Groq AI</strong> hoặc dùng ngay kho mẫu offline.</p>
                 </div>
                 <div class="form-grid" style="margin-top:12px">
                     <div class="form-group"><label for="wgName">Tên người nhận</label><input type="text" id="wgName" maxlength="30" placeholder="VD: Minh Anh"></div>
@@ -184,27 +437,96 @@
                     <div class="form-group"><label for="wgOccasion">Dịp</label><select id="wgOccasion" class="studio-select">${opt(OCCASIONS)}</select></div>
                 </div>
                 <div class="form-group">
-                    <label for="wgTarget">Thêm lời chúc đã chọn vào</label>
-                    <select id="wgTarget" class="studio-select">
-                        <option value="birthday">Trang Sinh Nhật</option>
-                        <option value="firework">Pháo Hoa &amp; Kỷ Niệm</option>
-                        <option value="christmas">Thiệp Giáng Sinh 3D</option>
-                    </select>
+                    <label for="wgExtraNote">Ghi chú / kỷ niệm riêng cho Groq AI <span class="opt">(tùy chọn)</span></label>
+                    <input type="text" id="wgExtraNote" maxlength="120" placeholder="VD: thích mèo, hay thức khuya, sắp thi đại học, mới đổi việc...">
                 </div>
-                <button type="button" class="primary-cta-btn compact-btn" id="wgGenerate"><i class="fas fa-wand-magic-sparkles"></i><span>Tạo gợi ý lời chúc</span></button>
-                <div id="wgResults" style="display:grid;gap:10px;margin-top:14px;max-height:42vh;overflow:auto"></div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="wgCount">Số câu chúc muốn tạo</label>
+                        <select id="wgCount" class="studio-select">
+                            <option value="3">3 câu chúc</option>
+                            <option value="5" selected>5 câu chúc (mặc định)</option>
+                            <option value="8">8 câu chúc</option>
+                            <option value="10">10 câu chúc</option>
+                            <option value="12">12 câu chúc</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wgTarget">Thêm lời chúc đã chọn vào</label>
+                        <select id="wgTarget" class="studio-select">
+                            <option value="birthday">Trang Sinh Nhật</option>
+                            <option value="firework">Pháo Hoa &amp; Kỷ Niệm</option>
+                            <option value="christmas">Thiệp Giáng Sinh 3D</option>
+                        </select>
+                    </div>
+                </div>
+                <details class="compact-guide" id="wgGroqSettings" style="margin-bottom:12px" ${savedKey ? "" : "open"}>
+                    <summary><i class="fas fa-key"></i> Cài đặt Groq AI API Key ${savedKey ? '<span style="color:#4ade80;margin-left:6px">✓ Đã lưu Key</span>' : '<span style="color:#fbbf24;margin-left:6px">(Cần nhập Key miễn phí)</span>'}</summary>
+                    <div style="display:grid;gap:8px;margin-top:10px">
+                        <div style="display:flex;gap:8px;align-items:center">
+                            <input type="password" id="wgGroqKey" value="${esc(savedKey)}" placeholder="Dán Groq API Key (bắt đầu bằng gsk_...)" autocomplete="off" style="flex:1">
+                            <button type="button" class="outline-btn" id="wgToggleKey" title="Hiện / Ẩn API Key" style="padding:8px 11px"><i class="fas fa-eye"></i></button>
+                        </div>
+                        <div class="form-grid" style="margin-bottom:0">
+                            <select id="wgGroqModel" class="studio-select">${opt(GROQ_MODELS)}</select>
+                            <div style="font-size:0.76rem;color:var(--text-muted);display:flex;align-items:center">
+                                Key lưu riêng trên trình duyệt của bạn. Lấy miễn phí tại&nbsp;<a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:underline">console.groq.com</a>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+                <label style="display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;font-size:0.84rem;color:var(--text-main);cursor:pointer;user-select:none">
+                    <input type="checkbox" id="wgAutoAdd" checked style="width:16px;height:16px;accent-color:#ec4899;cursor:pointer">
+                    <span>Tự động thêm ngay vào danh sách lời chúc sau khi tạo</span>
+                </label>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <button type="button" class="primary-cta-btn compact-btn" id="wgGenerateAI" style="flex:1 1 200px"><i class="fas fa-robot"></i><span>Gợi ý bằng Groq AI</span></button>
+                    <button type="button" class="outline-btn" id="wgGenerate" style="flex:0 1 auto;padding:10px 16px"><i class="fas fa-bolt"></i><span>Tạo nhanh Offline</span></button>
+                </div>
+                <div id="wgResults" style="display:grid;gap:10px;margin-top:14px;max-height:38vh;overflow:auto"></div>
             </div>`;
         document.body.appendChild(modal);
+
+        const modelSel = document.getElementById("wgGroqModel");
+        if (modelSel && GROQ_MODELS.some((m) => m.id === savedModel)) {
+            modelSel.value = savedModel;
+        }
+
+        // Tự động tải danh sách model thực tế tài khoản Groq đang có quyền dùng
+        if (savedKey) {
+            fetchAvailableGroqModels(savedKey)
+                .then((list) => {
+                    if (list.length) syncModelSelectOptions(list, savedModel);
+                })
+                .catch(() => {});
+        }
+
+        const keyInput = document.getElementById("wgGroqKey");
+        keyInput.addEventListener("input", () => {
+            const val = keyInput.value.trim();
+            if (val) localStorage.setItem(GROQ_KEY_STORAGE, val);
+            else localStorage.removeItem(GROQ_KEY_STORAGE);
+        });
+        modelSel.addEventListener("change", () => {
+            localStorage.setItem(GROQ_MODEL_STORAGE, modelSel.value);
+        });
+        document.getElementById("wgToggleKey").addEventListener("click", (e) => {
+            const isPw = keyInput.type === "password";
+            keyInput.type = isPw ? "text" : "password";
+            e.currentTarget.innerHTML = isPw ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+        });
 
         modal.querySelectorAll("[data-wg-close]").forEach((el) => el.addEventListener("click", closeModal));
         document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") closeModal();
         });
-        document.getElementById("wgGenerate").addEventListener("click", runGenerate);
+        document.getElementById("wgGenerate").addEventListener("click", runGenerateOffline);
+        document.getElementById("wgGenerateAI").addEventListener("click", runGenerateAI);
         document.getElementById("wgName").addEventListener("keydown", (e) => {
             if (e.key === "Enter") {
                 e.preventDefault();
-                runGenerate();
+                if (keyInput.value.trim()) runGenerateAI();
+                else runGenerateOffline();
             }
         });
     }
@@ -224,39 +546,131 @@
         setTimeout(() => document.getElementById("wgName")?.focus(), 80);
     }
 
-    function addToTarget(text) {
+    function addToTarget(text, silent = false) {
         const b = bridge();
-        if (!b) return;
+        if (!b) return false;
         const target = document.getElementById("wgTarget").value;
         if (target === "birthday") b.addBirthdayWish(text);
         else if (target === "firework") b.addFireworkWish(text);
         else b.addChristmasParagraph(text);
-        b.showToast("Đã thêm lời chúc vào danh sách ✨", "success");
+        if (!silent) b.showToast("Đã thêm lời chúc vào danh sách ✨", "success");
+        return true;
     }
 
-    function runGenerate() {
-        const results = generate({
-            name: document.getElementById("wgName").value,
-            relation: document.getElementById("wgRelation").value,
-            tone: document.getElementById("wgTone").value,
-            occasion: document.getElementById("wgOccasion").value,
-            count: 5
-        });
+    function renderResults(results, sourceLabel, autoAdded = false) {
         const box = document.getElementById("wgResults");
         box.innerHTML = "";
+        if (!results.length) return;
+
+        const bar = document.createElement("div");
+        bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.78rem;color:var(--text-muted)";
+        bar.innerHTML = autoAdded
+            ? `<span>${esc(sourceLabel)} • <strong style="color:#4ade80">✓ Đã tự động thêm vào danh sách!</strong></span>
+               <button type="button" class="share-btn share-btn-primary" id="wgDoneCloseBtn" style="padding:5px 11px;font-size:0.76rem">
+                   <i class="fas fa-check"></i> Xong &amp; Xem danh sách
+               </button>`
+            : `<span>${esc(sourceLabel)}</span>
+               <button type="button" class="share-btn share-btn-primary" id="wgAddAllBtn" style="padding:5px 11px;font-size:0.76rem">
+                   <i class="fas fa-layer-group"></i> Thêm tất cả (${results.length} câu)
+               </button>`;
+
+        bar.querySelector("#wgDoneCloseBtn")?.addEventListener("click", closeModal);
+        bar.querySelector("#wgAddAllBtn")?.addEventListener("click", (e) => {
+            results.forEach((t) => addToTarget(t, true));
+            e.currentTarget.disabled = true;
+            e.currentTarget.innerHTML = '<i class="fas fa-check"></i> Đã thêm tất cả';
+            bridge()?.showToast(`Đã thêm cả ${results.length} lời chúc vào danh sách! ✨`, "success");
+        });
+        box.appendChild(bar);
+
         results.forEach((text) => {
             const row = document.createElement("div");
             row.style.cssText =
                 "padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:grid;gap:8px";
             row.innerHTML = `<div style="line-height:1.55">${esc(text)}</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="share-btn share-btn-primary" data-wg="add"><i class="fas fa-plus"></i> Thêm vào danh sách</button>
+                    <button type="button" class="share-btn ${autoAdded ? "" : "share-btn-primary"}" data-wg="add">
+                        <i class="fas ${autoAdded ? "fa-check" : "fa-plus"}"></i> ${autoAdded ? "Đã thêm (bấm để thêm lần nữa)" : "Thêm vào danh sách"}
+                    </button>
                     <button type="button" class="share-btn" data-wg="copy"><i class="fas fa-copy"></i> Copy</button>
                 </div>`;
-            row.querySelector('[data-wg="add"]').addEventListener("click", () => addToTarget(text));
+            row.querySelector('[data-wg="add"]').addEventListener("click", (e) => {
+                addToTarget(text);
+                e.currentTarget.innerHTML = '<i class="fas fa-check"></i> Đã thêm';
+            });
             row.querySelector('[data-wg="copy"]').addEventListener("click", () => bridge()?.copyText(text, "Đã sao chép lời chúc!"));
             box.appendChild(row);
         });
+
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function getSelectedCount() {
+        const val = parseInt(document.getElementById("wgCount")?.value || "5", 10);
+        return Math.max(1, Math.min(15, isNaN(val) ? 5 : val));
+    }
+
+    function runGenerateOffline() {
+        const count = getSelectedCount();
+        const results = generate({
+            name: document.getElementById("wgName").value,
+            relation: document.getElementById("wgRelation").value,
+            tone: document.getElementById("wgTone").value,
+            occasion: document.getElementById("wgOccasion").value,
+            count
+        });
+        const autoAdd = Boolean(document.getElementById("wgAutoAdd")?.checked);
+        if (autoAdd) {
+            results.forEach((t) => addToTarget(t, true));
+            bridge()?.showToast(`Đã tạo và thêm ${results.length} lời chúc vào danh sách! ✨`, "success");
+        }
+        renderResults(results, `⚡ Gợi ý nhanh từ kho mẫu offline (${results.length} câu)`, autoAdd);
+    }
+
+    async function runGenerateAI() {
+        const keyInput = document.getElementById("wgGroqKey");
+        const apiKey = (keyInput?.value || "").trim();
+        if (!apiKey) {
+            const details = document.getElementById("wgGroqSettings");
+            if (details) details.open = true;
+            keyInput?.focus();
+            bridge()?.showToast("Vui lòng dán Groq API Key (miễn phí tại console.groq.com)!", "warning", 3500);
+            return;
+        }
+
+        const count = getSelectedCount();
+        const btn = document.getElementById("wgGenerateAI");
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Groq AI đang viết ${count} lời chúc...</span>`;
+
+        try {
+            const model = document.getElementById("wgGroqModel")?.value || GROQ_MODELS[0].id;
+            const { wishes: results, modelUsed } = await generateWithGroq({
+                name: document.getElementById("wgName").value,
+                relation: document.getElementById("wgRelation").value,
+                tone: document.getElementById("wgTone").value,
+                occasion: document.getElementById("wgOccasion").value,
+                extraNote: document.getElementById("wgExtraNote")?.value || "",
+                count,
+                apiKey,
+                model
+            });
+            const autoAdd = Boolean(document.getElementById("wgAutoAdd")?.checked);
+            if (autoAdd) {
+                results.forEach((t) => addToTarget(t, true));
+                bridge()?.showToast(`Groq AI đã tạo và tự động thêm ${results.length} lời chúc vào danh sách! ✨`, "success");
+            } else {
+                bridge()?.showToast(`Groq AI đã tạo xong ${results.length} lời chúc — bấm Thêm vào danh sách bên dưới! ✨`, "success");
+            }
+            renderResults(results, `🤖 Gợi ý cá nhân hóa bởi Groq AI (${modelUsed})`, autoAdd);
+        } catch (err) {
+            console.error("[WishGenerator/Groq]", err);
+            bridge()?.showToast(err.message || "Không kết nối được Groq AI!", "error", 4200);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
     }
 
     // Chèn nút "Tạo lời chúc" vào các thanh mẫu nhanh của 3 trang
