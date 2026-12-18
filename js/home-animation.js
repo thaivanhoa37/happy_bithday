@@ -528,7 +528,7 @@
 
         function computeHeartScale() {
             const minDim = Math.min(window.innerWidth, window.innerHeight);
-            return Math.max(0.56, Math.min(1.35, minDim / 520));
+            return Math.max(0.46, Math.min(1.35, minDim / 520));
         }
 
         function onResize() {
@@ -1272,7 +1272,8 @@
             context.globalAlpha = 1;
 
             // Update 3D orbiting wish cards around the sculpture
-            const orbitRadius = (window.innerWidth <= 640 ? 225 : 275) * heartScale;
+            const isSmallViewport = window.innerWidth <= 640 || window.innerHeight <= 460;
+            const orbitRadius = (isSmallViewport ? 210 : 275) * heartScale;
             let frontIdx = -1;
             let maxZ = -Infinity;
             const projectedWishes = [];

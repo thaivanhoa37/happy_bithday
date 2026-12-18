@@ -1180,3 +1180,144 @@ body {
 		display: flex;
 	}
 }
+
+/* ===== SMALL PORTRAIT MOBILE (<= 430px) — KEEP ALL CONTROLS INTACT ===== */
+@media (max-width: 430px) {
+	.controls {
+		top: max(8px, env(safe-area-inset-top));
+		left: max(8px, env(safe-area-inset-left));
+		right: max(8px, env(safe-area-inset-right));
+		gap: 5px;
+	}
+
+	.controls-left,
+	.controls-right {
+		gap: 5px;
+	}
+
+	.btn {
+		min-width: 32px;
+		height: 32px;
+		padding: 0 8px;
+		font-size: 0.74rem;
+	}
+
+	.fw-title-pill {
+		top: 48px;
+		padding: 5px 12px;
+		font-size: 0.76rem;
+		max-width: 90vw;
+	}
+
+	.fw-dock {
+		bottom: max(10px, env(safe-area-inset-bottom));
+		max-width: calc(100vw - 16px);
+		overflow-x: auto;
+		scrollbar-width: none;
+		padding: 5px 6px;
+		gap: 4px;
+	}
+
+	.fw-dock::-webkit-scrollbar {
+		display: none;
+	}
+
+	.dock-btn {
+		width: 34px;
+		height: 32px;
+		flex-shrink: 0;
+	}
+
+	.fw-composer {
+		bottom: 56px;
+		width: min(94vw, 420px);
+	}
+
+	.fw-composer-input {
+		font-size: 0.82rem;
+		padding: 8px 10px;
+	}
+
+	.wish-text {
+		font-size: 0.96rem;
+		padding: 0.3rem 0.85rem;
+		max-width: 90vw;
+	}
+
+	.wish-image {
+		width: 64px;
+		height: 64px;
+	}
+
+	.wish-video {
+		width: 108px;
+		height: 108px;
+	}
+}
+
+/* ===== SHORT LANDSCAPE MOBILE (height <= 520px) ===== */
+@media (max-height: 520px) {
+	.controls {
+		top: max(6px, env(safe-area-inset-top));
+		left: max(10px, env(safe-area-inset-left));
+		right: max(10px, env(safe-area-inset-right));
+	}
+
+	.btn {
+		min-width: 32px;
+		height: 32px;
+		padding: 0 8px;
+		font-size: 0.74rem;
+	}
+
+	.fw-title-pill {
+		top: 8px;
+		padding: 4px 12px;
+		font-size: 0.74rem;
+		max-width: 52vw;
+	}
+
+	.fw-dock {
+		bottom: max(8px, env(safe-area-inset-bottom));
+		padding: 4px 7px;
+		gap: 5px;
+		max-width: calc(100vw - 24px);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.fw-dock::-webkit-scrollbar {
+		display: none;
+	}
+
+	.dock-btn {
+		height: 30px;
+		padding: 0 10px;
+		font-size: 0.72rem;
+		flex-shrink: 0;
+	}
+
+	.fw-composer {
+		bottom: 48px;
+	}
+
+	.wish-text {
+		font-size: 1rem;
+		max-width: 72vw;
+		padding: 0.3rem 0.9rem;
+	}
+
+	.wish-image {
+		width: 72px;
+		height: 72px;
+	}
+
+	.wish-video {
+		width: 112px;
+		height: 112px;
+	}
+
+	.menu__inner-wrap {
+		max-height: 90dvh;
+	}
+}

@@ -360,7 +360,7 @@
 
         .card-3d-wrapper {
             position: relative;
-            width: min(408px, 88vw);
+            width: min(408px, 88vw, calc(78dvh * 0.718));
             aspect-ratio: 3 / 4.18;
             transform-style: preserve-3d;
             transition: transform 0.25s ease-out;
@@ -2083,6 +2083,234 @@
         @media (max-width: 900px) and (orientation: portrait) {
             .xmas-rotate-overlay:not(.dismissed) {
                 display: flex;
+            }
+        }
+
+        /* ===== SMALL PORTRAIT MOBILE (<= 430px) — KEEP ALL ELEMENTS INTACT ===== */
+        @media (max-width: 430px) {
+            .top-hud {
+                padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+                gap: 6px;
+            }
+
+            .hud-group {
+                gap: 5px;
+            }
+
+            .hud-pill {
+                padding: 6px 9px;
+                font-size: 0.7rem;
+                gap: 5px;
+            }
+
+            .cover-stage {
+                padding: 58px 12px 18px;
+            }
+
+            .card-face-front {
+                padding: 20px 16px 18px;
+            }
+
+            .cover-title {
+                font-size: clamp(1.5rem, 6.5vw, 2.05rem);
+            }
+
+            .open-card-btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+            }
+
+            .inside-stage.view-greeting {
+                padding: 58px 10px 20px;
+            }
+
+            .greeting-panel {
+                padding: 20px 16px 18px;
+                border-radius: 22px;
+            }
+
+            .greeting-headline {
+                font-size: clamp(1.45rem, 6.2vw, 1.9rem);
+            }
+
+            .greeting-body {
+                font-size: 0.88rem;
+                line-height: 1.65;
+            }
+
+            .enter-3d-gifts-btn {
+                padding: 11px 16px;
+                font-size: 0.84rem;
+            }
+
+            .gift-modal-card {
+                width: min(94vw, 410px);
+                max-height: 92dvh;
+            }
+
+            .gift-modal-info {
+                padding: 14px 14px 13px;
+            }
+
+            .gift-modal-title {
+                font-size: 1.38rem;
+            }
+
+            .gift-modal-wish {
+                font-size: 0.86rem;
+                padding: 10px 12px;
+            }
+
+            .gift-modal-nav {
+                gap: 6px;
+            }
+
+            .modal-nav-btn {
+                padding: 8px 9px;
+                font-size: 0.72rem;
+            }
+
+            .gift-chat-popover {
+                width: min(260px, calc(100vw - 24px));
+                padding: 11px 12px;
+            }
+        }
+
+        /* ===== SHORT LANDSCAPE MOBILE (height <= 520px) ===== */
+        @media (max-height: 520px) {
+            .top-hud {
+                padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+            }
+
+            .hud-pill {
+                padding: 5px 10px;
+                font-size: 0.72rem;
+            }
+
+            .hanging-ornaments {
+                height: 70px;
+                opacity: 0.35;
+            }
+
+            .cover-stage {
+                padding: 46px 16px 12px;
+            }
+
+            .card-3d-wrapper {
+                width: min(300px, calc(82dvh * 0.718));
+            }
+
+            .card-face-front {
+                padding: 14px 14px 12px;
+            }
+
+            .cover-badge {
+                font-size: 0.6rem;
+                padding: 3px 9px;
+            }
+
+            .cover-title {
+                font-size: 1.35rem;
+            }
+
+            .cover-subtitle,
+            .cover-hint {
+                font-size: 0.68rem;
+            }
+
+            .open-card-btn {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+            }
+
+            .inside-stage.view-greeting {
+                padding: 48px 16px 14px;
+            }
+
+            .inside-stage.view-greeting .greeting-panel {
+                padding: 16px 20px;
+                max-height: calc(100dvh - 64px);
+                overflow-y: auto;
+            }
+
+            .greeting-headline {
+                font-size: 1.4rem;
+                margin-bottom: 6px;
+            }
+
+            .greeting-body {
+                font-size: 0.85rem;
+                line-height: 1.55;
+            }
+
+            .greeting-gift-cta-box {
+                margin-top: 12px;
+                padding-top: 10px;
+                gap: 8px;
+            }
+
+            .enter-3d-gifts-btn {
+                padding: 10px 16px;
+                font-size: 0.84rem;
+            }
+
+            /* Keep crisp 2-column horizontal postcard in landscape mobile */
+            .gift-modal-card {
+                width: min(680px, 94vw);
+                max-height: 90dvh;
+                overflow: hidden;
+            }
+
+            .gift-postcard-grid {
+                grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+                min-height: 0;
+                max-height: 90dvh;
+            }
+
+            .memory-photo-frame,
+            .memory-photo-viewport {
+                min-height: 0;
+                height: 100%;
+                aspect-ratio: auto;
+                border-bottom: none;
+                border-right: 1px solid rgba(250, 214, 130, 0.18);
+            }
+
+            .gift-modal-info {
+                padding: 14px 16px 12px;
+                max-height: 90dvh;
+            }
+
+            .gift-modal-title {
+                font-size: 1.3rem;
+                margin-bottom: 8px;
+            }
+
+            .gift-modal-wish {
+                font-size: 0.82rem;
+                line-height: 1.5;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+            }
+
+            .gift-modal-nav {
+                padding-top: 8px;
+            }
+
+            .modal-nav-btn {
+                padding: 7px 10px;
+                font-size: 0.74rem;
+            }
+
+            .gift-chat-widget {
+                right: max(10px, env(safe-area-inset-right));
+                bottom: max(10px, env(safe-area-inset-bottom));
+            }
+
+            .gift-chat-fab {
+                width: 44px;
+                height: 44px;
+                font-size: 1rem;
             }
         }
     </style>
