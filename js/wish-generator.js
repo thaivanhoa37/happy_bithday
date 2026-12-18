@@ -565,13 +565,37 @@
         }
 
         const keyInput = document.getElementById("wgGroqKey");
+        let cloudSaveTimer = null;
+        function syncGroqSettingsToAccount() {
+            const val = keyInput.value.trim();
+            const badge = document.querySelector("#wgGroqSettings summary span:last-child");
+            const signedIn = Boolean(window.StudioAuth?.getUser?.());
+            if (badge) {
+                if (val) {
+                    badge.style.color = "#4ade80";
+                    badge.textContent = signedIn ? "✓ Đã đồng bộ theo tài khoản" : "✓ Đã lưu Key";
+                } else {
+                    badge.style.color = "#fbbf24";
+                    badge.textContent = "Chưa nhập Key";
+                }
+            }
+            if (signedIn && window.StudioAuth?.saveUserGroqSettings) {
+                clearTimeout(cloudSaveTimer);
+                cloudSaveTimer = setTimeout(() => {
+                    window.StudioAuth.saveUserGroqSettings(val, modelSel.value);
+                }, 450);
+            }
+        }
+
         keyInput.addEventListener("input", () => {
             const val = keyInput.value.trim();
             if (val) localStorage.setItem(GROQ_KEY_STORAGE, val);
             else localStorage.removeItem(GROQ_KEY_STORAGE);
+            syncGroqSettingsToAccount();
         });
         modelSel.addEventListener("change", () => {
             localStorage.setItem(GROQ_MODEL_STORAGE, modelSel.value);
+            syncGroqSettingsToAccount();
         });
         document.getElementById("wgToggleKey").addEventListener("click", (e) => {
             const isPw = keyInput.type === "password";

@@ -156,6 +156,80 @@
         }
     }
 
+    const GROQ_KEY_STORAGE = "celebration_groq_api_key";
+    const GROQ_MODEL_STORAGE = "celebration_groq_model";
+
+    async function saveUserGroqSettings(apiKey, model) {
+        if (!currentUser || !window.db) return false;
+        const cleanKey = String(apiKey || "").trim();
+        const cleanModel = String(model || "").trim();
+        try {
+            const payload = { updatedAt: Date.now() };
+            if (cleanKey !== undefined) payload.groqApiKey = cleanKey;
+            if (cleanModel) payload.groqModel = cleanModel;
+            await window.db.ref(`users/${currentUser.uid}/settings`).update(payload);
+            return true;
+        } catch (err) {
+            if (String(err?.code || err?.message || "").includes("PERMISSION_DENIED")) {
+                showRulesHintOnce();
+            }
+            return false;
+        }
+    }
+
+    function applyGroqSettingsToUI(apiKey, model, isCloud = false) {
+        const keyInput = document.getElementById("wgGroqKey");
+        const modelSel = document.getElementById("wgGroqModel");
+        const summaryBadge = document.querySelector("#wgGroqSettings summary span:last-child");
+        if (keyInput && typeof apiKey === "string") {
+            keyInput.value = apiKey;
+        }
+        if (modelSel && model && Array.from(modelSel.options).some((o) => o.value === model)) {
+            modelSel.value = model;
+        }
+        if (summaryBadge) {
+            if (apiKey) {
+                summaryBadge.style.color = "#4ade80";
+                summaryBadge.textContent = isCloud ? "✓ Đã đồng bộ theo tài khoản" : "✓ Đã lưu Key";
+            } else {
+                summaryBadge.style.color = "#fbbf24";
+                summaryBadge.textContent = "Chưa nhập Key";
+            }
+        }
+    }
+
+    async function syncUserGroqSettings(user) {
+        if (!user || !window.db) return;
+        try {
+            const snap = await Promise.race([
+                window.db.ref(`users/${user.uid}/settings`).once("value"),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4500))
+            ]);
+            const settings = snap.val() || {};
+            const cloudKey = String(settings.groqApiKey || "").trim();
+            const cloudModel = String(settings.groqModel || "").trim();
+            const localKey = String(localStorage.getItem(GROQ_KEY_STORAGE) || "").trim();
+            const localModel = String(localStorage.getItem(GROQ_MODEL_STORAGE) || "").trim();
+
+            if (cloudKey) {
+                localStorage.setItem(GROQ_KEY_STORAGE, cloudKey);
+                if (cloudModel) localStorage.setItem(GROQ_MODEL_STORAGE, cloudModel);
+                applyGroqSettingsToUI(cloudKey, cloudModel || localModel, true);
+                if (window.WishGenerator?.fetchAvailableGroqModels) {
+                    window.WishGenerator.fetchAvailableGroqModels(cloudKey).catch(() => {});
+                }
+            } else if (localKey) {
+                // Đẩy Key đang có trên trình duyệt lên tài khoản Google của người dùng
+                await saveUserGroqSettings(localKey, localModel);
+                applyGroqSettingsToUI(localKey, localModel, true);
+            }
+        } catch (err) {
+            if (String(err?.code || err?.message || "").includes("PERMISSION_DENIED")) {
+                showRulesHintOnce();
+            }
+        }
+    }
+
     async function importGuestLinksToCloud(localItems) {
         if (!currentUser || !window.db || !Array.isArray(localItems) || !localItems.length) return 0;
         let synced = 0;
@@ -261,6 +335,8 @@
         if (!window.auth) return;
         try {
             await window.auth.signOut();
+            localStorage.removeItem(GROQ_KEY_STORAGE);
+            applyGroqSettingsToUI("", "", false);
             notify("Đã đăng xuất khỏi tài khoản.", "info");
         } catch (err) {
             notify("Lỗi khi đăng xuất: " + (err?.message || ""), "error");
@@ -451,6 +527,7 @@
             renderAccountBar(currentUser);
             if (currentUser) {
                 saveUserProfile(currentUser);
+                syncUserGroqSettings(currentUser);
             } else {
                 document.getElementById("authRulesAlert")?.classList.add("hidden");
             }
@@ -477,6 +554,7 @@
         deleteUserLink,
         clearAllUserLinks,
         importGuestLinksToCloud,
+        saveUserGroqSettings,
         showRulesHintOnce
     };
 })();
