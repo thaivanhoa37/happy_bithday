@@ -3550,16 +3550,36 @@ textarea::-webkit-scrollbar-thumb {
 
 /* ===== EDIT EXISTING LINK BANNER & LOADER ===== */
 .edit-mode-banner {
+    position: sticky;
+    top: 10px;
+    z-index: 30;
     margin-bottom: 16px;
     padding: 13px 16px;
     border-radius: 16px;
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.12));
-    border: 1px solid rgba(251, 191, 36, 0.48);
+    background: linear-gradient(135deg, rgba(42, 24, 14, 0.94), rgba(38, 16, 36, 0.94));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(251, 191, 36, 0.58);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 158, 11, 0.16);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+}
+
+.edit-mode-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.edit-save-now-btn {
+    padding: 9px 15px;
+    font-size: 0.82rem;
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
 }
 
 .edit-mode-banner.hidden {

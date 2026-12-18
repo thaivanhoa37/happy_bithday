@@ -4366,7 +4366,20 @@
             window.open(buildRelativeUrl("home.html?preview=local"), "_blank", "noopener");
         });
 
-        // Cancel Edit Mode buttons & Load Existing Link by URL/ID
+        // Quick Save & Cancel Edit Mode buttons + Load Existing Link by URL/ID
+        document.querySelectorAll("[data-save-edit]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const type = btn.dataset.saveEdit;
+                if (type === "birthday") {
+                    document.getElementById("btnSubmitBirthday")?.click();
+                } else if (type === "firework") {
+                    saveFireworkData();
+                } else if (type === "christmas") {
+                    saveChristmasCard();
+                }
+            });
+        });
+
         document.querySelectorAll("[data-cancel-edit]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const type = btn.dataset.cancelEdit;
