@@ -42,6 +42,7 @@
     let uploadedCoverBgDataUrl = "";
     let musicMode = "default";
     const editingLinkIds = { birthday: null, firework: null, christmas: null };
+    let pendingGuestEntryToSync = null;
     let uploadedAvatarDataUrl = "";
     let lastCreatedFireworkUrl = null;
     let activeHistoryFilter = "all";
@@ -2069,6 +2070,31 @@
         const box = document.getElementById(containerId);
         if (!box) return;
 
+        const isSignedIn = Boolean(window.StudioAuth?.getUser?.());
+        const authNudgeHtml = isSignedIn
+            ? ""
+            : `
+            <div class="share-auth-nudge" data-auth-nudge>
+                <div class="share-auth-nudge-text">
+                    <strong><i class="fas fa-cloud-arrow-up"></i> Tạo tài khoản để lưu link &amp; sửa nhanh lần sau!</strong>
+                    <span>Bạn chưa đăng nhập nên link chỉ lưu tạm trên trình duyệt này. Đăng nhập Google ngay để lưu vĩnh viễn và mở ra chỉnh sửa bất cứ lúc nào trên mọi thiết bị.</span>
+                </div>
+                <div class="share-auth-nudge-actions">
+                    <button type="button" class="auth-google-pill-btn" data-action="nudge-google">
+                        <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#EA4335" d="M12 5.04c1.64 0 3.1.57 4.26 1.67l3.18-3.18C17.52 1.73 14.99.72 12 .72 7.31.72 3.25 3.41 1.28 7.34l3.7 2.87C5.86 7.56 8.68 5.04 12 5.04z"/>
+                            <path fill="#4285F4" d="M23.49 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.44c-.28 1.49-1.12 2.75-2.38 3.6l3.67 2.85c2.15-1.98 3.76-4.9 3.76-8.66z"/>
+                            <path fill="#FBBC05" d="M4.98 14.21a7.17 7.17 0 0 1 0-4.42L1.28 6.92a11.98 11.98 0 0 0 0 10.16l3.7-2.87z"/>
+                            <path fill="#34A853" d="M12 23.28c3.24 0 5.96-1.07 7.95-2.9l-3.67-2.85c-1.07.72-2.44 1.15-4.28 1.15-3.32 0-6.14-2.52-7.02-5.47l-3.7 2.87C3.25 20.59 7.31 23.28 12 23.28z"/>
+                        </svg>
+                        <span>Lưu ngay bằng Google</span>
+                    </button>
+                    <button type="button" class="share-btn" data-action="nudge-signup">
+                        <i class="fas fa-user-plus"></i> Tạo tài khoản
+                    </button>
+                </div>
+            </div>`;
+
         box.classList.remove("hidden");
         box.innerHTML = `
             <div class="share-result-header">
@@ -2098,7 +2124,15 @@
                 : ""
             }
             </div>
+            ${authNudgeHtml}
         `;
+
+        box.querySelector('[data-action="nudge-google"]')?.addEventListener("click", () => {
+            window.StudioAuth?.signInWithGoogle?.();
+        });
+        box.querySelector('[data-action="nudge-signup"]')?.addEventListener("click", () => {
+            window.StudioAuth?.openAuthModal?.("signup");
+        });
 
         box.querySelector('[data-action="copy"]').addEventListener("click", () => copyText(url));
         box.querySelector('[data-action="qr"]').addEventListener("click", () => {
@@ -2574,6 +2608,8 @@
         // Đồng bộ ngay lên đám mây nếu đã đăng nhập tài khoản Google / Email
         if (window.StudioAuth?.getUser?.()) {
             window.StudioAuth.saveUserLink(entry);
+        } else {
+            pendingGuestEntryToSync = entry;
         }
     }
 
@@ -2584,6 +2620,22 @@
             renderHistory();
             return;
         }
+
+        // Nếu user vừa tạo link xong rồi bấm đăng nhập từ thông báo nhắc nhở -> lưu ngay link vừa tạo vào tài khoản!
+        if (pendingGuestEntryToSync) {
+            const toSync = pendingGuestEntryToSync;
+            pendingGuestEntryToSync = null;
+            const savedNow = await window.StudioAuth.saveUserLink(toSync);
+            if (savedNow) {
+                showToast(`☁️ Đã lưu link "${toSync.label}" vào tài khoản để lần sau sửa nhanh!`, "success", 4200);
+            }
+        }
+
+        // Cập nhật các banner nhắc nhở đăng nhập đang hiện trên màn hình thành trạng thái đã lưu
+        document.querySelectorAll("[data-auth-nudge]").forEach((el) => {
+            el.className = "share-auth-nudge is-synced";
+            el.innerHTML = `<div class="share-auth-nudge-text"><strong><i class="fas fa-cloud-check"></i> Đã lưu link vào tài khoản của bạn!</strong><span>Lần sau bạn chỉ cần vào tab <strong>Đã Tạo</strong> → bấm <strong>Sửa link này</strong> để cập nhật nhanh nhé.</span></div>`;
+        });
 
         const userKey = `celebration_history_uid_${user.uid}`;
         const localUserCache = safeParseJSON(localStorage.getItem(userKey), []);
