@@ -2022,6 +2022,11 @@
             if (!window.db) {
                 throw new Error("Không thể kết nối Firebase Realtime Database");
             }
+            const signedUser = window.StudioAuth?.getUser?.();
+            if (signedUser) {
+                data.ownerUid = signedUser.uid;
+                data.ownerEmail = signedUser.email || null;
+            }
             await window.db.ref("birthdays/" + shortId).set(data);
             const shareUrl = buildRelativeUrl(`home.html?id=${shortId}`);
 
@@ -2476,6 +2481,11 @@
             if (!window.db) {
                 throw new Error("Không thể kết nối Firebase Realtime Database");
             }
+            const signedUser = window.StudioAuth?.getUser?.();
+            if (signedUser) {
+                data.ownerUid = signedUser.uid;
+                data.ownerEmail = signedUser.email || null;
+            }
             await window.db.ref("fireworks/" + shortId).set(data);
             const shareUrl = buildRelativeUrl(`HappyNewYeah/index.html?id=${shortId}`);
             lastCreatedFireworkUrl = shareUrl;
@@ -2535,23 +2545,89 @@
         if (badge) badge.textContent = String(historyItems.length);
     }
 
+    function getActiveHistoryStorageKey() {
+        const u = window.StudioAuth?.getUser?.();
+        return u ? `celebration_history_uid_${u.uid}` : KEYS.history;
+    }
+
+    function persistHistoryItems() {
+        const storageKey = getActiveHistoryStorageKey();
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(historyItems));
+        } catch (_) {
+            historyItems = historyItems.slice(0, 15).map((item) => ({ ...item, payload: null }));
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(historyItems));
+            } catch (__) { }
+        }
+    }
+
     function addHistoryEntry(entry) {
         const existingIdx = historyItems.findIndex((x) => x.id === entry.id && x.type === entry.type);
         if (existingIdx !== -1) {
             historyItems.splice(existingIdx, 1);
         }
         historyItems.unshift(entry);
-        if (historyItems.length > 40) historyItems = historyItems.slice(0, 40);
-        try {
-            localStorage.setItem(KEYS.history, JSON.stringify(historyItems));
-        } catch (_) {
-            // Nếu vượt hạn mức localStorage, giữ tối đa 15 mục gần nhất và bỏ payload ảnh nặng
-            historyItems = historyItems.slice(0, 15).map((item) => ({ ...item, payload: null }));
-            try {
-                localStorage.setItem(KEYS.history, JSON.stringify(historyItems));
-            } catch (__) { }
-        }
+        if (historyItems.length > 60) historyItems = historyItems.slice(0, 60);
+        persistHistoryItems();
         updateHistoryBadge();
+        // Đồng bộ ngay lên đám mây nếu đã đăng nhập tài khoản Google / Email
+        if (window.StudioAuth?.getUser?.()) {
+            window.StudioAuth.saveUserLink(entry);
+        }
+    }
+
+    async function syncHistoryWithSignedUser(user) {
+        if (!user) {
+            // Quay lại danh sách khách cục bộ (không lộ link tài khoản cũ)
+            historyItems = safeParseJSON(localStorage.getItem(KEYS.history), []);
+            renderHistory();
+            return;
+        }
+
+        const userKey = `celebration_history_uid_${user.uid}`;
+        const localUserCache = safeParseJSON(localStorage.getItem(userKey), []);
+        const cloud = await window.StudioAuth.fetchUserLinks(user.uid);
+        if (cloud.permissionDenied) {
+            window.StudioAuth.showRulesHintOnce();
+        }
+
+        const mergedMap = new Map();
+        const addToMap = (item) => {
+            if (!item || !item.id || !item.type) return;
+            const k = `${item.type}_${item.id}`;
+            const prev = mergedMap.get(k);
+            if (!prev || (item.updatedAt || item.createdAt || 0) >= (prev.updatedAt || prev.createdAt || 0)) {
+                mergedMap.set(k, {
+                    ...prev,
+                    ...item,
+                    payload: item.payload || prev?.payload || null
+                });
+            }
+        };
+
+        localUserCache.forEach(addToMap);
+        if (cloud.ok) {
+            cloud.items.forEach(addToMap);
+        }
+
+        // Lần đầu đăng nhập: nếu tài khoản chưa có link nào trên mây mà trình duyệt đang có link khách, tự đồng bộ lên luôn
+        if (cloud.ok && mergedMap.size === 0) {
+            const guestItems = safeParseJSON(localStorage.getItem(KEYS.history), []);
+            if (guestItems.length > 0) {
+                guestItems.forEach(addToMap);
+                const count = await window.StudioAuth.importGuestLinksToCloud(guestItems);
+                if (count > 0) {
+                    showToast(`☁️ Đã đồng bộ ${count} link trên máy vào tài khoản của bạn!`, "success", 3800);
+                }
+            }
+        }
+
+        historyItems = Array.from(mergedMap.values()).sort(
+            (a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)
+        );
+        persistHistoryItems();
+        renderHistory();
     }
 
     function syncEditLinkUI(type) {
@@ -2761,8 +2837,11 @@
             card.querySelector('[data-act="delete"]').addEventListener("click", async () => {
                 const ok = await showConfirm(`Xóa "${item.label}" khỏi lịch sử trình duyệt?`, "Xóa khỏi lịch sử");
                 if (!ok) return;
-                historyItems = historyItems.filter((x) => !(x.id === item.id && x.createdAt === item.createdAt));
-                localStorage.setItem(KEYS.history, JSON.stringify(historyItems));
+                historyItems = historyItems.filter((x) => !(x.id === item.id && x.type === item.type));
+                persistHistoryItems();
+                if (window.StudioAuth?.getUser?.()) {
+                    window.StudioAuth.deleteUserLink(item.type, item.id);
+                }
                 renderHistory();
                 showToast("Đã xóa khỏi lịch sử", "info");
             });
@@ -3118,6 +3197,11 @@
         try {
             if (!window.db) {
                 throw new Error("Không thể kết nối Firebase Realtime Database");
+            }
+            const signedUser = window.StudioAuth?.getUser?.();
+            if (signedUser) {
+                payload.ownerUid = signedUser.uid;
+                payload.ownerEmail = signedUser.email || null;
             }
             await window.db.ref("christmas/" + shortId).set(payload);
             const shareUrl = buildRelativeUrl(`christmas.html?id=${shortId}`);
@@ -4597,12 +4681,25 @@
 
         document.getElementById("btnClearHistory").addEventListener("click", async () => {
             if (!historyItems.length) return;
-            const ok = await showConfirm("Xóa toàn bộ lịch sử link đã lưu trên trình duyệt này?", "Xóa lịch sử");
+            const signedUser = window.StudioAuth?.getUser?.();
+            const ok = await showConfirm(
+                signedUser
+                    ? "Xóa toàn bộ danh sách link đã lưu trong tài khoản của bạn?"
+                    : "Xóa toàn bộ lịch sử link đã lưu trên trình duyệt này?",
+                "Xóa lịch sử"
+            );
             if (!ok) return;
             historyItems = [];
-            localStorage.setItem(KEYS.history, JSON.stringify(historyItems));
+            persistHistoryItems();
+            if (signedUser) {
+                await window.StudioAuth.clearAllUserLinks();
+            }
             renderHistory();
             showToast("Đã xóa lịch sử", "info");
+        });
+
+        window.StudioAuth?.onChange?.((user) => {
+            syncHistoryWithSignedUser(user);
         });
     }
 

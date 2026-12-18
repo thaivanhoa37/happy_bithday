@@ -57,7 +57,7 @@
         href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/index.css?v=20261218d">
+    <link rel="stylesheet" href="css/index.css?v=20261218e">
 </head>
 
 <body>
@@ -67,6 +67,50 @@
     <div class="bg-stars" aria-hidden="true"></div>
 
     <div class="studio-shell">
+        <!-- Top Account Bar (Google Login / Sign Up & User Sync Status) -->
+        <div class="studio-account-bar" id="studioAccountBar">
+            <div class="account-brand-mini">
+                <i class="fas fa-sparkles"></i>
+                <span>Celebration Studio</span>
+            </div>
+
+            <div id="authGuestActions" class="auth-guest-actions">
+                <button type="button" class="auth-pill-btn" id="btnHeaderLogin">
+                    <i class="fas fa-right-to-bracket"></i>
+                    <span>Đăng nhập</span>
+                </button>
+                <button type="button" class="auth-google-pill-btn" id="btnHeaderGoogleQuick" title="Đăng nhập / Đăng ký nhanh 1 chạm với tài khoản Google">
+                    <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#EA4335" d="M12 5.04c1.64 0 3.1.57 4.26 1.67l3.18-3.18C17.52 1.73 14.99.72 12 .72 7.31.72 3.25 3.41 1.28 7.34l3.7 2.87C5.86 7.56 8.68 5.04 12 5.04z"/>
+                        <path fill="#4285F4" d="M23.49 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.44c-.28 1.49-1.12 2.75-2.38 3.6l3.67 2.85c2.15-1.98 3.76-4.9 3.76-8.66z"/>
+                        <path fill="#FBBC05" d="M4.98 14.21a7.17 7.17 0 0 1 0-4.42L1.28 6.92a11.98 11.98 0 0 0 0 10.16l3.7-2.87z"/>
+                        <path fill="#34A853" d="M12 23.28c3.24 0 5.96-1.07 7.95-2.9l-3.67-2.85c-1.07.72-2.44 1.15-4.28 1.15-3.32 0-6.14-2.52-7.02-5.47l-3.7 2.87C3.25 20.59 7.31 23.28 12 23.28z"/>
+                    </svg>
+                    <span>Google</span>
+                </button>
+                <button type="button" class="auth-pill-btn auth-pill-signup" id="btnHeaderSignup">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Đăng ký</span>
+                </button>
+            </div>
+
+            <div id="authUserChip" class="auth-user-chip hidden">
+                <div class="auth-user-avatar-wrap">
+                    <img id="authUserAvatar" class="hidden" alt="Ảnh đại diện Google">
+                    <span id="authUserAvatarFallback">U</span>
+                </div>
+                <div class="auth-user-meta">
+                    <strong id="authUserName">Người dùng</strong>
+                    <small id="authUserEmail">Đang đồng bộ đám mây</small>
+                </div>
+                <span class="auth-sync-badge" title="Link của bạn đang được lưu riêng theo tài khoản này"><i class="fas fa-cloud"></i></span>
+                <button type="button" class="auth-logout-btn" id="btnHeaderLogout" title="Đăng xuất">
+                    <i class="fas fa-right-from-bracket"></i>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+        </div>
+
         <!-- Hero Header -->
         <header class="studio-hero">
             <div class="hero-badge">
@@ -1148,6 +1192,27 @@
                         </button>
                     </div>
 
+                    <div id="historyAccountBanner" class="history-account-banner is-guest"></div>
+
+                    <div id="authRulesAlert" class="auth-rules-alert hidden">
+                        <div class="auth-rules-title"><i class="fas fa-shield-halved"></i> Cần cấp quyền nhánh <code>users</code> trên Firebase Realtime Database</div>
+                        <p>Để lưu lịch sử link riêng cho từng tài khoản Google, hãy dán thêm nhánh <code>users</code> vào Firebase Console → Realtime Database → Rules:</p>
+                        <pre>{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null &amp;&amp; auth.uid == $uid",
+        ".write": "auth != null &amp;&amp; auth.uid == $uid"
+      }
+    },
+    "birthdays": { ".read": true, "$id": { ".write": true } },
+    "fireworks": { ".read": true, "$id": { ".write": true } },
+    "christmas": { ".read": true, "$id": { ".write": true } },
+    "books": { ".read": true, "$id": { ".write": true } }
+  }
+}</pre>
+                    </div>
+
                     <div class="edit-link-loader-box">
                         <div class="edit-link-loader-label">
                             <i class="fas fa-pen-to-square"></i>
@@ -1576,6 +1641,59 @@
         </div>
     </div>
 
+    <!-- Google & Email Login / Sign Up Modal -->
+    <div id="authModal" class="studio-modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="modal-backdrop" data-close-modal="authModal"></div>
+        <div class="modal-dialog auth-modal-dialog">
+            <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Đóng">
+                <i class="fas fa-xmark"></i>
+            </button>
+
+            <div class="auth-modal-head">
+                <div class="auth-modal-icon"><i class="fas fa-sparkles"></i></div>
+                <h3 id="authModalTitle">Tài khoản Celebration Studio</h3>
+                <p class="modal-subtitle">Đăng nhập để lưu riêng toàn bộ thiệp sinh nhật, pháo hoa &amp; Giáng sinh bạn đã tạo trên mọi thiết bị.</p>
+            </div>
+
+            <div class="auth-mode-tabs" role="tablist">
+                <button type="button" class="auth-tab-btn active" data-auth-tab="login" role="tab" aria-selected="true">Đăng nhập</button>
+                <button type="button" class="auth-tab-btn" data-auth-tab="signup" role="tab" aria-selected="false">Đăng ký tài khoản</button>
+            </div>
+
+            <button type="button" class="auth-google-big-btn" id="btnAuthGoogle">
+                <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#EA4335" d="M12 5.04c1.64 0 3.1.57 4.26 1.67l3.18-3.18C17.52 1.73 14.99.72 12 .72 7.31.72 3.25 3.41 1.28 7.34l3.7 2.87C5.86 7.56 8.68 5.04 12 5.04z"/>
+                    <path fill="#4285F4" d="M23.49 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.44c-.28 1.49-1.12 2.75-2.38 3.6l3.67 2.85c2.15-1.98 3.76-4.9 3.76-8.66z"/>
+                    <path fill="#FBBC05" d="M4.98 14.21a7.17 7.17 0 0 1 0-4.42L1.28 6.92a11.98 11.98 0 0 0 0 10.16l3.7-2.87z"/>
+                    <path fill="#34A853" d="M12 23.28c3.24 0 5.96-1.07 7.95-2.9l-3.67-2.85c-1.07.72-2.44 1.15-4.28 1.15-3.32 0-6.14-2.52-7.02-5.47l-3.7 2.87C3.25 20.59 7.31 23.28 12 23.28z"/>
+                </svg>
+                <span id="authGoogleBtnLabel">Đăng nhập với Google</span>
+            </button>
+
+            <div class="auth-divider"><span>hoặc dùng Email</span></div>
+
+            <form id="authEmailForm" class="auth-email-form" novalidate>
+                <div class="form-group hidden" id="authNameGroup">
+                    <label for="authNameInput">Tên hiển thị</label>
+                    <input type="text" id="authNameInput" maxlength="40" placeholder="VD: Minh Anh">
+                </div>
+                <div class="form-group">
+                    <label for="authEmailInput">Email</label>
+                    <input type="email" id="authEmailInput" autocomplete="email" placeholder="ban@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="authPasswordInput">Mật khẩu</label>
+                    <input type="password" id="authPasswordInput" class="wg-key-input" autocomplete="current-password" placeholder="Ít nhất 6 ký tự">
+                </div>
+                <div id="authErrorBox" class="auth-error-box hidden" role="alert"></div>
+                <button type="submit" class="primary-cta-btn compact-btn" id="btnAuthEmailSubmit">
+                    <i class="fas fa-right-to-bracket"></i>
+                    <span>Đăng nhập bằng Email</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Floating Save Bar when Editing an Existing Link -->
     <div id="floatingEditSaveBar" class="floating-edit-bar hidden" role="region" aria-label="Lưu chỉnh sửa link cũ">
         <div class="floating-edit-meta">
@@ -1595,18 +1713,20 @@
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-    <!-- Firebase SDK + QR Library + App Scripts -->
+    <!-- Firebase SDK + Auth + QR Library + App Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-    <script src="js/firebase-config.js"></script>
-    <script src="js/themes.js?v=20261218d"></script>
-    <script src="js/wish-templates.js?v=20261218d"></script>
+    <script src="js/firebase-config.js?v=20261218e"></script>
+    <script src="js/auth.js?v=20261218e"></script>
+    <script src="js/themes.js?v=20261218e"></script>
+    <script src="js/wish-templates.js?v=20261218e"></script>
     <script src="js/media-player.js"></script>
-    <script src="js/qr-frames.js?v=20261218d"></script>
-    <script src="js/wish-generator.js?v=20261218d"></script>
+    <script src="js/qr-frames.js?v=20261218e"></script>
+    <script src="js/wish-generator.js?v=20261218e"></script>
     <script src="js/memory-book.js"></script>
-    <script src="js/index.js?v=20261218d"></script>
+    <script src="js/index.js?v=20261218e"></script>
 </body>
 
 </html>

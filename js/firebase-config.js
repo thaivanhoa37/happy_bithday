@@ -16,12 +16,15 @@
                 firebase.initializeApp(firebaseConfig);
             }
             window.db = firebase.database();
+            window.auth = typeof firebase.auth === "function" ? firebase.auth() : null;
         } else {
             console.warn("[Firebase] SDK chưa được tải, chuyển sang chế độ local.");
             window.db = null;
+            window.auth = null;
         }
     } catch (err) {
         console.error("[Firebase] Lỗi khởi tạo:", err);
         window.db = null;
+        window.auth = null;
     }
 })();
