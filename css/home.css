@@ -702,7 +702,7 @@ body.finale-3d-active.is-dragging {
 
 .finale-orbit-hint {
     position: fixed;
-    bottom: 68px;
+    bottom: 18px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 24;

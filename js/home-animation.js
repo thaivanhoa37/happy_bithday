@@ -981,44 +981,17 @@
             });
         }
 
-        const urlQuery = new URLSearchParams(window.location.search);
-        const isSharedRecipientView = Boolean(urlQuery.get("id")) || urlQuery.get("view") === "1";
-
         if (hintEl) {
             hintEl.classList.remove("hidden", "faded");
-            hintEl.classList.toggle("solo-hint", isSharedRecipientView);
+            hintEl.classList.add("solo-hint");
         }
 
-        // ===== LIVE EFFECT SWITCHER BAR (only in local preview/editor, hidden on shared links) =====
+        // Luôn ẩn thanh đổi hiệu ứng trên trang sinh nhật (chỉ hiển thị đúng hiệu ứng đã chọn lúc tạo thiệp)
         const switcherEl = document.getElementById("finaleEffectSwitcher");
-        function renderSwitcher() {
-            if (!switcherEl || !window.BIRTHDAY_FINALE_EFFECTS) return;
-            if (isSharedRecipientView) {
-                switcherEl.innerHTML = "";
-                switcherEl.classList.add("hidden");
-                return;
-            }
+        if (switcherEl) {
             switcherEl.innerHTML = "";
-            Object.values(window.BIRTHDAY_FINALE_EFFECTS).forEach((eff) => {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "finale-switch-btn" + (eff.id === activeEffectId ? " active" : "");
-                btn.setAttribute("role", "radio");
-                btn.setAttribute("aria-checked", String(eff.id === activeEffectId));
-                btn.title = `${eff.name} — ${eff.desc}`;
-                btn.innerHTML = `<span aria-hidden="true">${eff.emoji}</span><span class="finale-switch-label">${eff.name}</span>`;
-                btn.addEventListener("click", () => {
-                    if (activeEffectId === eff.id) return;
-                    activeEffectId = eff.id;
-                    build3DShape(activeEffectId);
-                    renderSwitcher();
-                    window.showHomeToast?.(`✨ Hiệu ứng 3D: ${eff.emoji} ${eff.name}`, 1800);
-                });
-                switcherEl.appendChild(btn);
-            });
-            switcherEl.classList.remove("hidden");
+            switcherEl.classList.add("hidden");
         }
-        renderSwitcher();
 
         // ===== POINTER / TOUCH / WHEEL 3D ORBIT CONTROLS =====
         function isInteractiveUI(target) {
