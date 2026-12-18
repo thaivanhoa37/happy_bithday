@@ -795,6 +795,7 @@
         if (tabName === "history") renderHistory();
         if (tabName === "firework") updateFireworkLivePreview();
         if (tabName === "christmas") updateChristmasLivePreview();
+        syncFloatingEditBar(tabName);
     }
 
     function initTabs() {
@@ -2592,10 +2593,32 @@
         }
     }
 
+    function getCurrentActiveTab() {
+        const activeBtn = document.querySelector(".studio-tab.active");
+        return activeBtn?.dataset?.tab || "birthday";
+    }
+
+    function syncFloatingEditBar(tabOverride) {
+        const bar = document.getElementById("floatingEditSaveBar");
+        const labelEl = document.getElementById("floatingEditLabel");
+        if (!bar) return;
+        const tab = tabOverride || getCurrentActiveTab();
+        const id = editingLinkIds[tab];
+        if (!id) {
+            bar.classList.add("hidden");
+            return;
+        }
+        const typeLabel = tab === "birthday" ? "Sinh Nhật" : tab === "firework" ? "Pháo Hoa" : "Giáng Sinh";
+        if (labelEl) labelEl.textContent = `${typeLabel} • ID: ${id}`;
+        bar.dataset.editType = tab;
+        bar.classList.remove("hidden");
+    }
+
     function setEditLinkMode(type, id) {
         if (!Object.prototype.hasOwnProperty.call(editingLinkIds, type)) return;
         editingLinkIds[type] = id || null;
         syncEditLinkUI(type);
+        syncFloatingEditBar();
     }
 
     async function fetchFirebaseRecord(type, shortId) {
@@ -4366,18 +4389,30 @@
             window.open(buildRelativeUrl("home.html?preview=local"), "_blank", "noopener");
         });
 
-        // Quick Save & Cancel Edit Mode buttons + Load Existing Link by URL/ID
+        function triggerSaveForType(type) {
+            if (type === "birthday") {
+                document.getElementById("btnSubmitBirthday")?.click();
+            } else if (type === "firework") {
+                saveFireworkData();
+            } else if (type === "christmas") {
+                saveChristmasCard();
+            }
+        }
+
+        // Quick Save & Cancel Edit Mode buttons + Floating Save Bar + Load Existing Link by URL/ID
         document.querySelectorAll("[data-save-edit]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const type = btn.dataset.saveEdit;
-                if (type === "birthday") {
-                    document.getElementById("btnSubmitBirthday")?.click();
-                } else if (type === "firework") {
-                    saveFireworkData();
-                } else if (type === "christmas") {
-                    saveChristmasCard();
-                }
-            });
+            btn.addEventListener("click", () => triggerSaveForType(btn.dataset.saveEdit));
+        });
+
+        document.getElementById("btnFloatingSaveEdit")?.addEventListener("click", () => {
+            const type = document.getElementById("floatingEditSaveBar")?.dataset.editType || getCurrentActiveTab();
+            triggerSaveForType(type);
+        });
+
+        document.getElementById("btnFloatingCancelEdit")?.addEventListener("click", () => {
+            const type = document.getElementById("floatingEditSaveBar")?.dataset.editType || getCurrentActiveTab();
+            setEditLinkMode(type, null);
+            showToast("Đã chuyển về chế độ tạo link mới!", "info");
         });
 
         document.querySelectorAll("[data-cancel-edit]").forEach((btn) => {

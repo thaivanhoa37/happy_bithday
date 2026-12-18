@@ -57,7 +57,7 @@
         href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/index.css?v=20261218d">
 </head>
 
 <body>
@@ -1576,6 +1576,22 @@
         </div>
     </div>
 
+    <!-- Floating Save Bar when Editing an Existing Link -->
+    <div id="floatingEditSaveBar" class="floating-edit-bar hidden" role="region" aria-label="Lưu chỉnh sửa link cũ">
+        <div class="floating-edit-meta">
+            <span class="edit-mode-badge"><i class="fas fa-pen-to-square"></i> Đang sửa link</span>
+            <span id="floatingEditLabel">ID: —</span>
+        </div>
+        <div class="floating-edit-actions">
+            <button type="button" class="primary-cta-btn compact-btn edit-save-now-btn" id="btnFloatingSaveEdit">
+                <i class="fas fa-floppy-disk"></i> Lưu thay đổi
+            </button>
+            <button type="button" class="outline-btn edit-cancel-btn" id="btnFloatingCancelEdit">
+                <i class="fas fa-xmark"></i> Hủy sửa
+            </button>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
@@ -1584,13 +1600,13 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <script src="js/firebase-config.js"></script>
-    <script src="js/themes.js"></script>
-    <script src="js/wish-templates.js"></script>
+    <script src="js/themes.js?v=20261218d"></script>
+    <script src="js/wish-templates.js?v=20261218d"></script>
     <script src="js/media-player.js"></script>
-    <script src="js/qr-frames.js"></script>
-    <script src="js/wish-generator.js"></script>
+    <script src="js/qr-frames.js?v=20261218d"></script>
+    <script src="js/wish-generator.js?v=20261218d"></script>
     <script src="js/memory-book.js"></script>
-    <script src="js/index.js"></script>
+    <script src="js/index.js?v=20261218d"></script>
 </body>
 
 </html>
